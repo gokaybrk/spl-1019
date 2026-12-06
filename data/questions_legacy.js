@@ -24,7 +24,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Yetkilendirmeyi SPK yaptığı için şikâyet merciini de SPK sanmak klasik tuzaktır. Kapsam dışı şikâyetler münhasıran TDUB'a aittir.",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 1/4)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -62,7 +62,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Emlak komisyonculuğu kesin yasak; mahkeme bilirkişiliği ve eğitmenlik ise tam zamanlılığın iki temel istisnasıdır.",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 14/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -100,7 +100,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Genel yetkilendirme üçlüsü: 1.000.000 TL + %51 (en az 2 SDU) + 10 tam zamanlı GDU (+ %10 GDU Yardımcısı).",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 4/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -138,7 +138,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "III-62.3'te rutin bildirimler 6 iş günü, sigorta 1 ay, eksik belge tamamlama ise 30 gündür.",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 5/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -176,7 +176,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "'Geçmiş yıl ücretinin ödenmemesi' sadece alacak sorunu değil, Tebliğ'de açıkça bağımsızlığı ortadan kaldıran bir durumdur.",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 17/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -214,7 +214,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "SDU pay devri + Esas sözleşme değişikliği = Önceden SPK uygun görüşü şart; diğer pay devirleri = Sonradan 6 iş günü bildirim.",
-    "lawRef": "III-62.3 sayılı SPK Tebliği",
+    "lawRef": "III-62.3 sayılı SPK Tebliği (m. 10/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -252,7 +252,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Yevmiye defteri ve resmi belgeler ana sicil; aziller, düzeltmeler ve kamu orta malları sicili yardımcı sicildir.",
-    "lawRef": "TST m. 7",
+    "lawRef": "4721 sayılı TMK (m. 7)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -290,7 +290,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Tescilsiz kazanma hallerinde dahi malikin satış/ipotek gibi tasarruf işlemi yapabilmesi için açıklayıcı tescil şarttır.",
-    "lawRef": "TMK m. 705/II",
+    "lawRef": "4721 sayılı TMK (m. 705/II)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -328,7 +328,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Olağan (m.712) = 10 yıl + İyi niyet ŞART; Olağanüstü (m.713) = 20 yıl + İyi niyet ARANMAZ.",
-    "lawRef": "TMK m. 712 uyarınca tapu",
+    "lawRef": "4721 sayılı TMK (m. 712)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -366,7 +366,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Feragat = Resmi şekil + şerh; belirli bir satıştan vazgeçme = Yazılı şekil; cebri icrada önalım YOKTUR.",
-    "lawRef": "TMK m. 732-733 uyarınca c",
+    "lawRef": "4721 sayılı TMK (m. 732-733)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -404,7 +404,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Sabit derece ilkesi (kendiliğinden ilerlememe) ile Lex Commissoria yasağı TMK rehin hukukunun en sık sorulan iki kuralıdır.",
-    "lawRef": "TMK m. 871 sabit derece i",
+    "lawRef": "4721 sayılı TMK (m. 871)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -442,7 +442,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Yolsuz tescilin ilk muhatabı (L) = 10 yıl + iyi niyet (m.712); iyi niyetli 3. kişi (M) = DERHAL kazanım (m.1023).",
-    "lawRef": "TMK m. 1023",
+    "lawRef": "4721 sayılı TMK (m. 1023)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -480,7 +480,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Nazım (1/5.000) genel kararlar, Uygulama (1/1.000) parsel/ada/TAKS/KAKS detaylarıdır.",
-    "lawRef": "3194 m. 6 ve MPYY m",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -497,7 +497,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q3_2",
     "ch": 3,
-    "subtopic": "Parselasyon ve DOP/DOPO (m.18)",
+    "subtopic": "Parselasyon ve Arazi Düzenlemesi",
     "diff": "kolay",
     "type": "sure",
     "q": "3194 sayılı İmar Kanunu'nun 29. ve 30. maddeleri ile PAİY hükümlerine göre yapı ruhsatı ve yapı kullanma izni (iskan) sürelerine ilişkin aşağıdakilerden hangisi doğrudur?",
@@ -518,7 +518,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "3194 altın dörtlüsü: Ruhsat verme 30 gün | Başlama 2 yıl | Bitirme 5 yıl | İskan verme 30 gün.",
-    "lawRef": "3194 m. 29",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 29)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -556,7 +556,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Güncel DOP üst sınırı %45'tir (eski %40 bilgisine düşme!) ve kapanan yollar önce DOP'tan düşülür.",
-    "lawRef": "3194 m. 18/3 gereği kapana",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 18/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -594,7 +594,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "PAİY yüzde şifresi: Belirsiz TAKS %40 | Çekme+KAKS TAKS %60 | Emsal harici alan tavanı %30.",
-    "lawRef": "PAİY m. 5/6",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 5/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -632,7 +632,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Plan onaylanınca yürürlüğe girer ama parselasyon için mutlaka 'kesinleşmesi' gerekir.",
-    "lawRef": "MPYY m. 32/1 gereği uygula",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 32/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -649,7 +649,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q3_6",
     "ch": 3,
-    "subtopic": "Parselasyon ve DOP/DOPO (m.18)",
+    "subtopic": "Parselasyon ve Arazi Düzenlemesi",
     "diff": "zor",
     "type": "oncul",
     "q": "3194 sayılı İmar Kanunu'nun 32. ve 42. maddelerindeki yaptırımlara ilişkin aşağıdakilerden hangileri doğrudur?\nI. Ruhsatsız/aykırı yapı mühürlendiğinde durum en geç 7 gün içinde tapunun beyanlar hanesine bildirilir.\nII. 1 ay içinde aykırılık giderilmezse, 2 ay içinde yıkım kararı alınmayan veya karar alınıp 6 ay içinde yıkılmayan yapıyı Bakanlık yıkar ve maliyeti %100 fazlasıyla idareden tahsil eder.\nIII. Ruhsatsız inşa edilen yapıda m. 42 temel idari para cezasına yalnızca %50 artırım uygulanır.",
@@ -670,7 +670,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "m.42 artırım rekoru: Ruhsatsız yapı %180 | Can-mal güvenliği tehdidi %100 | Yasak alan %80.",
-    "lawRef": "3194 m. 32 gereği I ve II",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 32)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -708,7 +708,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Eski Ek m. 8'deki %100 oranı güncellendi! Güncel oran %90 + peşin %10 indirim + 4 taksit.",
-    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 8)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -746,7 +746,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "%30 sınırını parsel alanından (1.000 × %30 = 300 m²) hesaplamak en büyük sınav tuzağıdır! Her zaman emsale esas alandan (KAKS × Net Parsel) hesaplanır.",
-    "lawRef": "PAİY m. 5/8 gereği emsal h",
+    "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY (m. 5/8)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -763,7 +763,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q4_1",
     "ch": 4,
-    "subtopic": "Hak Sahipliği ve Temlik Kısıtlamaları (10 Yıl)",
+    "subtopic": "Hak Sahipliği ve Temlik Kısıtlamaları",
     "diff": "orta",
     "type": "oran",
     "q": "5543 sayılı İskân Kanunu'na göre borçlandırma yoluyla hak sahiplerine verilen taşınmaz mallarla ilgili aşağıdaki ifadelerden hangisi yanlıştır?",
@@ -784,7 +784,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "İskân'da hem takyit kaldırma sınırı hem borçlandırma ödemesiz dönemi (60 ay) 5 yıldır.",
-    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği",
+    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği (m. 21/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -822,7 +822,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Kamusal/ortak işler karşılıksız; bireysel krediler (işletme, donatım, konut) faizli borçlandırmaya tabidir.",
-    "lawRef": "5543 m. 30",
+    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği (m. 30)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -860,7 +860,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "SPL sınavı olduğu için 6362 SPKn ve GDK'ya doğrudan atıf yapan bu hüküm (2/3 itiraz + 2 GDK + ortalama) çok yüksek sınav değerine sahiptir.",
-    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği",
+    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği (m. 15/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -877,7 +877,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q4_4",
     "ch": 4,
-    "subtopic": "Hak Sahipliği ve Temlik Kısıtlamaları (10 Yıl)",
+    "subtopic": "Hak Sahipliği ve Temlik Kısıtlamaları",
     "diff": "orta",
     "type": "oncul",
     "q": "5543 sayılı İskân Kanunu'ndaki başvuru sürelerinden hangileri doğru eşleştirilmiştir?\nI. İskânlı göçmenlerin Türkiye'ye gelişten itibaren iskân talep süresi: 2 yıl\nII. Göçebelerin iskân duyurusu bitiminden itibaren müracaat süresi: 180 gün\nIII. Yerleri kamulaştırılanların iskân duyurusu bitiminden itibaren müracaat süresi: 90 gün",
@@ -898,7 +898,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Büyükten küçüğe kodla: Göçmen 2 yıl → Göçebe 180 gün → Kamulaştırılan 90 gün.",
-    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği",
+    "lawRef": "5543 sayılı İskân Kanunu ve Yönetmeliği (m. 10)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -936,7 +936,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "KMK'da hem olağanüstü toplantı istemi hem bir malikin azami oy sınırı 1/3'tür.",
-    "lawRef": "634 KMK m. 29/2 gereği olağan",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 29/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -974,7 +974,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "KMK'da Beyanlar hanesine yazılan 4 klasik kayıt: Yönetim planı, Eklentiler, Kat irtifakı bilgileri, Devre mülk.",
-    "lawRef": "634 KMK m. 28/son uyarınca yö",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 28/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -991,7 +991,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q5_3",
     "ch": 5,
-    "subtopic": "Kat Malikleri Kurulu ve Çoğunluklar (4/5, 5/5)",
+    "subtopic": "Kat Malikleri Kurulu ve Karar Yeter Sayıları",
     "diff": "orta",
     "type": "mevzuat",
     "q": "634 sayılı Kat Mülkiyeti Kanunu'na göre arsa payına ilişkin aşağıdaki ifadelerden hangisi doğrudur?",
@@ -1012,7 +1012,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Arsa payı düzeltimi yalnızca kuruluş tarihindeki oransızlık için açılır; sonradan metro gelmesi/tadilat gerekçe olamaz.",
-    "lawRef": "634 KMK m. 3 uyarınca yalnızc",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1050,7 +1050,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Fiilen tamamlanma + 2/3 fiili kullanım = Kat Mülkiyeti yönetimi (m.17/son); iskân alınınca geçiş re'sen ve döner sermayeden muaftır (m.10/5).",
-    "lawRef": "634 KMK m. 17/son gereği yapı",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 17/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1088,7 +1088,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "En klasik tuzak yönetici aylığıdır! 4 personel (kapıcı-kaloriferci-bahçıvan-bekçi) = Eşit; Yönetici aylığı = Arsa payı!",
-    "lawRef": "634 KMK m. 20/1",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 20/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1126,7 +1126,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Sağlık kurumları = KESİN YASAK (muayenehane hariç); ticari/gıda/eğlence yerleri (meskende) = OYBİRLİĞİ.",
-    "lawRef": "634 KMK m. 24/1 gereği hastan",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 24/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1143,7 +1143,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q5_7",
     "ch": 5,
-    "subtopic": "Kat Malikleri Kurulu ve Çoğunluklar (4/5, 5/5)",
+    "subtopic": "Kat Malikleri Kurulu ve Karar Yeter Sayıları",
     "diff": "orta",
     "type": "oran",
     "q": "634 sayılı Kat Mülkiyeti Kanunu'na göre yöneticiye ilişkin aşağıdaki ifadelerden hangisi yanlıştır?",
@@ -1164,7 +1164,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Kat maliki yönetici kuralı: Karar yoksa normal yönetim giderlerinin yarısına katılmaz (tamamına değil!).",
-    "lawRef": "634 KMK m. 40/son uyarınca ka",
+    "lawRef": "634 sayılı Kat Mülkiyeti Kanunu (m. 40/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1202,7 +1202,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "5393'te 5'ler kuralı: Kuruluş 5.000 nüfus | Mesafe 5.000 metre | Sınır değiştirilememe 5 yıl.",
-    "lawRef": "5393 sayılı Belediye Kanunu",
+    "lawRef": "5393 sayılı Belediye Kanunu (m. 6/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1240,7 +1240,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "İmar planı, 3+ yıl kiralama, 30 yıl sınırlı ayni hak = MECLİS; Kamulaştırma kararı, ≤3 yıl kiralama = ENCÜMEN.",
-    "lawRef": "5393 m. 34/b gereği kamula",
+    "lawRef": "5393 sayılı Belediye Kanunu (m. 34/b)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1257,7 +1257,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q6_3",
     "ch": 6,
-    "subtopic": "Kuruluş ve Sınır Tespiti (6 Ay)",
+    "subtopic": "Kuruluş ve Sınır Tespiti",
     "diff": "orta",
     "type": "oran",
     "q": "5393 sayılı Belediye Kanunu'nun 73. maddesi kapsamında ilan edilecek kentsel dönüşüm ve gelişim proje alanlarına ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -1278,7 +1278,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "m.73 rakamları: 5–500 hektar + harçların 1/4'ü + kamu mülkiyetinde Cumhurbaşkanı kararı.",
-    "lawRef": "5393 m. 73/6 uyarınca yıkı",
+    "lawRef": "5393 sayılı Belediye Kanunu (m. 73/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1316,7 +1316,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "m.69'da iki 'hariç' vardır: (1) Tarım arazileri hariç arsa üretimi, (2) Arsalar hariç konut/işyeri satışında 2886 muafiyeti.",
-    "lawRef": "5393 m. 69 gereği tarım ar",
+    "lawRef": "5393 sayılı Belediye Kanunu (m. 69)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1354,7 +1354,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Borç sınırı: 1 kat / 1,5 kat; iç borçlanma Bakanlık onay eşiği: %10; Cumhurbaşkanı onaylı büyük altyapı projeleri sınır dışı!",
-    "lawRef": "5393 m. 68/f uyarınca Cumh",
+    "lawRef": "5393 sayılı Belediye Kanunu (m. 68/f)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1371,7 +1371,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q7_1",
     "ch": 7,
-    "subtopic": "Kuruluş Şartı (750.000 Nüfus) ve Sınır",
+    "subtopic": "Kuruluş Şartları ve Sınırlar",
     "diff": "kolay",
     "type": "mevzuat",
     "q": "5216 sayılı Büyükşehir Belediyesi Kanunu'na göre kuruluş, sınır ve organlarla ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -1392,7 +1392,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "İlçe belediye başkanları meclisin doğal üyesidir AMA büyükşehir başkan vekili olamazlar!",
-    "lawRef": "5216 m. 17/2 açıkça büyükş",
+    "lawRef": "5216 sayılı Büyükşehir Belediyesi Kanunu (m. 17/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1430,7 +1430,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Büyükşehir ilçe planını 'aynen veya değiştirerek' onaylayabilir; OSB ve sivil havaalanları kapsam dışıdır.",
-    "lawRef": "5216 m. 7/b gereği büyükşe",
+    "lawRef": "5216 sayılı Büyükşehir Belediyesi Kanunu (m. 7/b)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1468,7 +1468,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "5393 vs 5216 klasiği: İade süresi 5 gün vs 7 gün; toplantı haftası 1. hafta vs 2. hafta!",
-    "lawRef": "5216 m. 14/1 uyarınca büyü",
+    "lawRef": "5216 sayılı Büyükşehir Belediyesi Kanunu (m. 14/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1485,7 +1485,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q7_4",
     "ch": 7,
-    "subtopic": "Kuruluş Şartı (750.000 Nüfus) ve Sınır",
+    "subtopic": "Kuruluş Şartları ve Sınırlar",
     "diff": "orta",
     "type": "mevzuat",
     "q": "5216 sayılı Büyükşehir Belediyesi Kanunu'nun 7. maddesine göre aşağıdaki görevlerden hangisi büyükşehir belediyesine değil, ilçe belediyesine aittir?",
@@ -1506,7 +1506,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Katı atık kuralı: Toplama + aktarma istasyonuna taşıma = İLÇE; gerisi (bertaraf/depolama/tıbbi) = BÜYÜKŞEHİR.",
-    "lawRef": "5216 m. 7/2-b uyarınca kat",
+    "lawRef": "5216 sayılı Büyükşehir Belediyesi Kanunu (m. 7/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1544,7 +1544,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Onay makamları: Üniversite → Rektör | YÖK → YÖK Başkanı | Cumhurbaşkanı & Bakanlık → Onaysız kesin!",
-    "lawRef": "2942 m. 5-6 uyarınca ünive",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 5-6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1561,7 +1561,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q8_2",
     "ch": 8,
-    "subtopic": "Satın Alma Usulü ve Bedel Tespiti (m.10)",
+    "subtopic": "Satın Alma Usulü ve Bedel Tespiti",
     "diff": "orta",
     "type": "hesaplama",
     "q": "2942 sayılı Kamulaştırma Kanunu'nun 3. maddesine göre taksitle ödenebilecek kamulaştırma bedellerine ilişkin aşağıdakilerden hangisi doğrudur?",
@@ -1582,7 +1582,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Taksit şifresi: 1/6 peşin + max 5 yıl + en yüksek Devlet borcu faizi + Küçük çiftçiye istisnasız peşin!",
-    "lawRef": "2942 m. 3 uyarınca yalnızc",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1599,7 +1599,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q8_3",
     "ch": 8,
-    "subtopic": "Taksitle Ödeme (1/6 Peşin, 5 Yıl) ve Küçük Çiftçi",
+    "subtopic": "Bedel Ödeme Esasları ve Taksitlendirme",
     "diff": "orta",
     "type": "mevzuat",
     "q": "2942 sayılı Kamulaştırma Kanunu'nun 10. ve 15. maddelerine göre bedel tespiti ve tescil davasına ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -1620,7 +1620,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "SPL'nin favori tuzağı: Değerleme tarihi daima DAVA TARİHİDİR (belgelerin mahkemeye verildiği gün).",
-    "lawRef": "2942 m. 15/son gereği değe",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 15/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1658,7 +1658,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Acele kamulaştırma = Kıymet takdiri hariç işlemler sonra + mahkeme süresi 7 gün!",
-    "lawRef": "2942 m. 27 uyarınca her üç",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 27)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1696,7 +1696,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Trampa = Kamu hizmetine tahsisli OLMAYAN mal + Max %120 + Fark nakit!",
-    "lawRef": "2942 m. 26 gereği trampa y",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 26)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1713,7 +1713,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q8_6",
     "ch": 8,
-    "subtopic": "Satın Alma Usulü ve Bedel Tespiti (m.10)",
+    "subtopic": "Satın Alma Usulü ve Bedel Tespiti",
     "diff": "orta",
     "type": "oran",
     "q": "2942 sayılı Kamulaştırma Kanunu'nun 23. maddesine göre mal sahibinin geri alma hakkına ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -1734,7 +1734,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Geri alma hakkı = 5 yıl bekle + 1 yıl içinde kullan + kanuni faizle öde; ancak m. 3/2 projelerinde UYGULANMAZ!",
-    "lawRef": "2942 m. 23/son uyarınca 11",
+    "lawRef": "2942 sayılı Kamulaştırma Kanunu (m. 23/son)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1751,7 +1751,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q9_1",
     "ch": 9,
-    "subtopic": "Yabancıların Taşınmaz Edinimi (%10 / 30-60 ha)",
+    "subtopic": "Yabancıların Taşınmaz Edinimi",
     "diff": "kolay",
     "type": "oran",
     "q": "2644 sayılı Tapu Kanunu'nun 35. maddesine göre yabancı uyruklu gerçek kişilerin Türkiye'de taşınmaz edinimlerine ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -1772,7 +1772,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Hem m. 35'te hem m. 36'da taşınmaz rehni (ipotek) sınırlamalardan istisnadır!",
-    "lawRef": "2644 m. 35/2 uyarınca yaba",
+    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü (m. 35/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1810,7 +1810,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "'Tapu işleri idari emirlerle durdurulamaz' (m.28) en klasik sınav maddelerinden biridir.",
-    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü",
+    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü (m. 28)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1848,7 +1848,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Tanık zorunlu haller: Okuma-yazma bilmeme, imza atamama, kimlik şüphesi, ölünceye kadar bakma. Engellilerde İSTEĞE BAĞLI!",
-    "lawRef": "TST m. 18/4",
+    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü (m. 18/4)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1865,7 +1865,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q9_4",
     "ch": 9,
-    "subtopic": "Yabancıların Taşınmaz Edinimi (%10 / 30-60 ha)",
+    "subtopic": "Yabancıların Taşınmaz Edinimi",
     "diff": "orta",
     "type": "olumsuz",
     "q": "Tapu kütüğünün şerhler sütununa yazılan kayıtlardan hangisi tasarruf hakkını yasaklayan şerhlerden biri değildir?",
@@ -1886,7 +1886,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Haciz = Kısıtlar (satılabilir) | İhtiyati tedbir, İflas, Konkordato, 31/b = Yasaklar (devredilemez).",
-    "lawRef": "TST m. 48-49 ayrımına gör",
+    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü (m. 48-49)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1924,7 +1924,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Satış vaadi = Noterde düzenlenir + Tek tarafın talebiyle şerh edilir + 5 yılda re'sen terkin!",
-    "lawRef": "2644 m. 26 uyarınca noterd",
+    "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü (m. 26)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1941,7 +1941,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q10_1",
     "ch": 10,
-    "subtopic": "Kadastro Çalışma Alanı ve İlan (15 Gün)",
+    "subtopic": "Kadastro Çalışma Alanı ve Başlangıç Duyurusu",
     "diff": "orta",
     "type": "mevzuat",
     "q": "3402 sayılı Kadastro Kanunu'nun 3. ve 10. maddelerine göre Kadastro Komisyonu ile ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -1962,7 +1962,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Kadastro komisyonu: 3 kişi (tam üye) + oy çokluğu + belgeye karşı tanık dinlenmez!",
-    "lawRef": "3402 sayılı Kadastro Kanunu",
+    "lawRef": "3402 sayılı Kadastro Kanunu (m. 10/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -1979,7 +1979,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q10_2",
     "ch": 10,
-    "subtopic": "Askı İlanı (30 Gün) ve İtirazlar",
+    "subtopic": "Askı İlanı ve İtiraz Süreci",
     "diff": "kolay",
     "type": "oran",
     "q": "3402 sayılı Kadastro Kanunu'nun 11. ve 12. maddelerine göre kadastro sonuçlarının ilanı ve kesinleşmesine ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -2000,7 +2000,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Askı süresi (30 gün) → Kadastro Mahkemesi | Kesinleşme sonrası (10 yıl) → Asliye Hukuk | m.41 teknik hata (30 gün) → Sulh Hukuk!",
-    "lawRef": "3402 m. 11/1 uyarınca 30 g",
+    "lawRef": "3402 sayılı Kadastro Kanunu (m. 11/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2017,7 +2017,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q10_3",
     "ch": 10,
-    "subtopic": "10 Yıllık Hak Düşürücü Süre (m.12)",
+    "subtopic": "Kadastro Sonrası Hak Düşürücü Süre",
     "diff": "orta",
     "type": "oncul",
     "q": "3402 sayılı Kadastro Kanunu'nun 12. ve 41. maddelerine göre 10 yıllık hak düşürücü süre hakkında hangileri doğrudur?\nI. Tutanakların kesinleşmesinden itibaren 10 yıl geçtikten sonra kadastro öncesi hukuki sebeplere dayanarak itiraz edilemez ve dava açılamaz.\nII. m. 41 kapsamında ölçü, sınırlandırma, tersimat ve hesaplama hatalarının düzeltilmesinde 10 yıllık hak düşürücü süre aranmaz.\nIII. Kadastrosu tamamlanan çalışma alanındaki eski tapu kayıtları işleme tabi kayıt niteliğini kaybeder.",
@@ -2038,7 +2038,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "10 yıllık hak düşürücü süre kesinleşme tarihinden başlar, kadastro öncesi sebepleri kapatır ama m. 41 teknik hatalarda uygulanmaz!",
-    "lawRef": "3402 m. 12/3, m",
+    "lawRef": "3402 sayılı Kadastro Kanunu (m. 12/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2055,7 +2055,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q10_4",
     "ch": 10,
-    "subtopic": "Kadastro Çalışma Alanı ve İlan (15 Gün)",
+    "subtopic": "Kadastro Çalışma Alanı ve Başlangıç Duyurusu",
     "diff": "orta",
     "type": "hesaplama",
     "q": "Tapuda kayıtlı olmayan ve aynı çalışma alanındaki 55 dönüm sulu tarım arazisini 25 yıldır çekişmesiz, aralıksız ve malik sıfatıyla kullanan çiftçi (M)'nin 31/12/1981 öncesi vergi kaydı veya kanunda sayılan belgelerinden hiçbiri yoktur. 3402 m. 14'e göre bu taşınmaz nasıl tespit edilir?",
@@ -2076,7 +2076,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Zilyetlik şifresi: 20 yıl + Sulu 40 / Kuru 100 dönüm!",
-    "lawRef": "3402 m. 14 gereği tapusuz",
+    "lawRef": "3402 sayılı Kadastro Kanunu (m. 14)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2093,7 +2093,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q10_5",
     "ch": 10,
-    "subtopic": "Askı İlanı (30 Gün) ve İtirazlar",
+    "subtopic": "Askı İlanı ve İtiraz Süreci",
     "diff": "orta",
     "type": "olumsuz",
     "q": "3402 sayılı Kadastro Kanunu Ek m. 4'te düzenlenen 2/B (orman sınırı dışına çıkarılan yerler) kadastrosu ile ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -2114,7 +2114,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "2/B kadastrosu: Mülkiyet = Hazine | Fiili kullanıcı & muhdesat = Beyanlar hanesi!",
-    "lawRef": "3402 sayılı Kadastro Kanunu",
+    "lawRef": "3402 sayılı Kadastro Kanunu (m. 4/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2152,7 +2152,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "200 m² istisnası tek parseldeki tüm müstakil yapıların TOPLAM alanı üzerinden kontrol edilir!",
-    "lawRef": "4708 m. 1/2 son cümle gere",
+    "lawRef": "4708 sayılı Yapı Denetimi Kanunu (m. 1/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2169,7 +2169,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q11_2",
     "ch": 11,
-    "subtopic": "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli (%1,5)",
+    "subtopic": "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli",
     "diff": "zor",
     "type": "oran",
     "q": "4708 sayılı Kanun m. 5/5 (7534 s. Kanun ile değişik) ve Yönetmelik m. 26'ya göre, 1 yılda bitirilmesi öngörülen yapıların güncel hizmet bedeli oranları hangi seçenekte doğru verilmiştir?",
@@ -2190,7 +2190,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Eski sabit %1,5 ezberi artık TUZAKTIR! Güncel merdiven: %1,75 → %1,50 → %1,25.",
-    "lawRef": "4708 m. 5/5 oranları 1 yıl",
+    "lawRef": "4708 sayılı Yapı Denetimi Kanunu (m. 5/5)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2207,7 +2207,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q11_3",
     "ch": 11,
-    "subtopic": "Taşıyıcı (15 Yıl) ve Taşıyıcı Olmayan (2 Yıl) Sorumluluk",
+    "subtopic": "Yapı Denetim Sorumluluk Süreleri",
     "diff": "kolay",
     "type": "mevzuat",
     "q": "4708 sayılı Yapı Denetimi Hakkında Kanun'un 3. maddesine göre yapı denetim kuruluşunun kusurlu yapı hasarından sorumluluk süresi aşağıdakilerden hangisidir?",
@@ -2228,7 +2228,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Başlangıç tarihine dikkat: Yapı ruhsatı değil, YAPI KULLANMA İZNİ (iskân) tarihi! (15 yıl / 2 yıl).",
-    "lawRef": "4708 m. 3/2 uyarınca sorum",
+    "lawRef": "4708 sayılı Yapı Denetimi Kanunu (m. 3/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2266,7 +2266,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Teminat haczedilemez + Yİ-ÜFE/TÜFE ortalamasıyla güncellenir + belge iptalinde İRAT KAYDEDİLİR!",
-    "lawRef": "4708 m. 8 ve Yönetmelik m",
+    "lawRef": "4708 sayılı Yapı Denetimi Kanunu (m. 8)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2283,7 +2283,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q11_5",
     "ch": 11,
-    "subtopic": "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli (%1,5)",
+    "subtopic": "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli",
     "diff": "zor",
     "type": "vaka",
     "q": "(X) Yapı Denetim Ltd. Şti., son 10 takvim yılı içinde 2020 ve 2023 yıllarında statik projeye aykırı imalat nedeniyle iki kez 1 yıl yeni iş almaktan men cezası almış, 2025 yılında aynı nitelikte üçüncü bir fiil işlemiş ve ceza ilan edilmiştir. 4708 m. 8'e göre uygulanacak yaptırım nedir?",
@@ -2304,7 +2304,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Men cezasında teklif İl Komisyonu, belge iptalinde teklif Merkez Komisyonu; ortak yasağı belge iptalinde 3 yıldır!",
-    "lawRef": "4708 m. 8/1-h ve m",
+    "lawRef": "4708 sayılı Yapı Denetimi Kanunu (m. 8/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2321,7 +2321,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q12_1",
     "ch": 12,
-    "subtopic": "Yıkım Süresi (Max 90 Gün) ve Salt Çoğunluk (%50+1)",
+    "subtopic": "Yıkım Süreci ve Malik Karar Çoğunluğu",
     "diff": "kolay",
     "type": "oran",
     "q": "6306 sayılı Kanun'un (7471 sayılı Kanun ile değişik) 3. maddesine göre riskli yapı tespiti, tebligatı ve itirazına ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -2342,7 +2342,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "7471 değişikliğiyle hem tespit (m.3) hem tahliyede (m.5) engelleme olursa mülki idare amiri izni + kolluk kuvvetiyle kapı açılabilir!",
-    "lawRef": "6306 m. 3/1 uyarınca tespi",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 3/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2380,7 +2380,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Eski 60+30 gün ezberi artık TUZAK! Güncel kural: '90 günden fazla olmamak üzere'!",
-    "lawRef": "6306 m. 5/3 açıkça",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 5/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2397,7 +2397,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q12_3",
     "ch": 12,
-    "subtopic": "Riskli Yapı Tespiti, Tapu Bildirimi (10 Gün) ve İtiraz",
+    "subtopic": "Riskli Yapı Tespiti, Bildirim ve İtiraz",
     "diff": "orta",
     "type": "mevzuat",
     "q": "6306 sayılı Kanun'un (7471 sayılı Kanun ile değişik) 6. maddesine göre riskli yapı parsellerinde alınacak kararlara ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -2418,7 +2418,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Yeni 6306'da her şey salt çoğunluk (%50+1) — izale-i şüyu bile durduramaz! Sadece boş parsel tevhidinde boş parselde oybirliği gerekir.",
-    "lawRef": "6306 m. 6/16",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 6/16)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2435,7 +2435,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q12_4",
     "ch": 12,
-    "subtopic": "Yıkım Süresi (Max 90 Gün) ve Salt Çoğunluk (%50+1)",
+    "subtopic": "Yıkım Süreci ve Malik Karar Çoğunluğu",
     "diff": "orta",
     "type": "oncul",
     "q": "6306 sayılı Kanun'a göre Rezerv Yapı Alanı hakkında aşağıdakilerden hangileri doğrudur?\nI. TOKİ/İdare talebiyle veya re'sen Çevre, Şehircilik ve İklim Değişikliği Bakanlığınca belirlenir.\nII. Özel mülkiyetteki taşınmazın rezerv alan talep edilebilmesi için yapılaşmaya esas arsa m²'sinin %30'unun devrine muvafakat veya bedelinin özel hesaba ödenmesi gerekir.\nIII. Rezerv yapı alanlarında imar ve yapılaşma işlemleri 2 yıl geçici durdurulabilir ve gerekirse 1 yıl daha uzatılabilir.",
@@ -2456,7 +2456,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Yetki ayrımı: Riskli Alan → Cumhurbaşkanı | Rezerv Yapı Alanı → Bakanlık (%30 şartı).",
-    "lawRef": "6306 m. 2/1-c, m",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 2/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2494,7 +2494,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Malik 18 / 48 ay | Kiracı 2 kat | Sınırlı ayni hak & Kapıcı 5 kat | Başvuru 1 yıl | Kira + Faiz birlikte OLMAZ!",
-    "lawRef": "6306 sayılı Afet Riski Kanunu (7471 ile değişik)",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 16)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2511,7 +2511,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q12_6",
     "ch": 12,
-    "subtopic": "Riskli Yapı Tespiti, Tapu Bildirimi (10 Gün) ve İtiraz",
+    "subtopic": "Riskli Yapı Tespiti, Bildirim ve İtiraz",
     "diff": "orta",
     "type": "olumsuz",
     "q": "6306 sayılı Kanun'un 7. maddesi ve Yönetmelik m. 16'daki vergi, harç ve ücret muafiyetleriyle ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -2532,7 +2532,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Belediye harç muafiyeti = mevcut alanın 1,5 katı; mevcut yapının imara uygun olması şart değildir!",
-    "lawRef": "6306 sayılı Afet Riski Kanunu (7471 ile değişik)",
+    "lawRef": "6306 sayılı Afet Riski Kanunu (m. 16/9)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2570,7 +2570,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "TBK m. 342 iki üçlüsü: En fazla 3 aylık kira + bitimden 3 ay içinde bildirim yoksa iade!",
-    "lawRef": "TBK m. 342/3 uyarınca kir",
+    "lawRef": "6098 sayılı TBK (m. 342/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2608,7 +2608,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Kira artışında TÜFE (12 aylık ortalama), GVK değer artış kazancı endekslemesinde ÜFE kullanılır!",
-    "lawRef": "TBK m. 344 uyarınca yenil",
+    "lawRef": "6098 sayılı TBK (m. 344)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2625,7 +2625,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q13_3",
     "ch": 13,
-    "subtopic": "Kira Sözleşmesi, Ayıp ve Güvence Bedeli (3 Ay)",
+    "subtopic": "Kira Sözleşmesi, Ayıp ve Güvence Bedeli",
     "diff": "zor",
     "type": "vaka",
     "q": "01.05.2015 başlangıç tarihli ve 1 yıl belirli süreli konut kira sözleşmesinde kiracı hiç bildirim yapmamış ve sözleşme her yıl uzamıştır. Kiraya veren sebep göstermeksizin sözleşmeyi en erken hangi tarihte ve ne kadar süre önce bildirimle sona erdirebilir?",
@@ -2646,7 +2646,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Altın formül: İlk sözleşme süresi + 10 uzama yılı + 1 izleyen uzama yılı = 1 yıllık sözleşmede 12. yıl sonu (3 ay önce yazılı)!",
-    "lawRef": "TBK m. 347/1 gereği",
+    "lawRef": "6098 sayılı TBK (m. 347/1)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2684,7 +2684,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Konut/çatılı işyerinde tüm fesih bildirimleri yazılı şekle (geçerlilik şartı) tabidir.",
-    "lawRef": "TBK m. 347, m",
+    "lawRef": "6098 sayılı TBK (m. 347)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2722,7 +2722,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Gereksinim çevresi: Kendisi + eşi + altsoy + üstsoy + kanunen bakmakla yükümlü olduğu kişiler.",
-    "lawRef": "TBK m. 351 uyarınca yeni",
+    "lawRef": "6098 sayılı TBK (m. 351)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2760,7 +2760,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Büyükşehirde 2 ile çarp: Konut 1→2 | Arazi 1→2 | İşyeri 2→4 | Arsa 3→6.",
-    "lawRef": "EVK m. 8 ve m",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 8)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2798,7 +2798,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "EVK m. 5 süreleri neredeyse hep 5 yıl; yalnızca doğal afet binaları 10 yıldır!",
-    "lawRef": "EVK m. 5/d uyarınca fuar/",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 5/d)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2836,7 +2836,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Son 3 ayda gerçekleşen olay → olaydan itibaren 3 ay içinde bildirim!",
-    "lawRef": "EVK m. 23 uyarınca bildir",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 23)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2874,7 +2874,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Emlak Vergisi = Mart-Mayıs & Kasım (Belediye) | Değerli Konut = Şubat & Ağustos (Vergi Dairesi).",
-    "lawRef": "EVK m. 30",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 30)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2912,7 +2912,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "DKV'de 1 mesken (en düşük değerli) her zaman muaf; matrah tüm değer değil, 2026 alt sınırı 17.711.000 TL'yi AŞAN kısımdır!",
-    "lawRef": "EVK m. 46/b uyarınca en d",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 46/b)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2950,7 +2950,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Paylı mülkiyette mükellefiyet hisse oranında olsa da DKV eşiği/matrahı TOPLAM DEĞER üzerinden belirlenir!",
-    "lawRef": "EVK m. 44/3, m",
+    "lawRef": "1319 sayılı Emlak Vergisi Kanunu (m. 44/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -2967,7 +2967,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q15_1",
     "ch": 15,
-    "subtopic": "Değer Artış Kazancı (5 Yıl, 150.000 TL, %10 ÜFE)",
+    "subtopic": "Değer Artış Kazancı",
     "diff": "kolay",
     "type": "hesaplama",
     "q": "Gerçek kişi Bay (A), 10.03.2023'te satın aldığı konutu 15.05.2026'da satmış ve endeksleme sonrası 240.000 TL safi değer artış kazancı elde etmiştir. 193 sayılı GVK ve Seri No: 332 Tebliğ (2026) uyarınca vergiye tabi matrah kaç TL'dir?",
@@ -2988,7 +2988,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "2025 istisnası 120.000 TL, 2026 istisnası 150.000 TL! Eski yıl tutarına düşme.",
-    "lawRef": "193 sayılı GVK (Seri No:332), 5520 KVK, 3065 KDVK",
+    "lawRef": "193 sayılı GVK (m. 80/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3026,7 +3026,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "5 yıl içinde parselleme = TİCARİ KAZANÇ; Miras/bağış (kat karşılığı dahil) = DEĞER ARTIŞ KAZANCI YOK!",
-    "lawRef": "193 sayılı GVK (Seri No:332), 5520 KVK, 3065 KDVK",
+    "lawRef": "193 sayılı GVK (m.37/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3043,7 +3043,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q15_3",
     "ch": 15,
-    "subtopic": "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar (m.17/4-p)",
+    "subtopic": "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar",
     "diff": "kolay",
     "type": "oran",
     "q": "193 sayılı GVK Mükerrer m. 81 uyarınca gayrimenkullerin elden çıkarılmasında maliyet bedelinin ÜFE artış oranında endekslenebilmesi için aranan şart nedir?",
@@ -3064,7 +3064,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Endeksleme barajı %10 ve satış ayı HARİÇ!",
-    "lawRef": "193 sayılı GVK (Seri No:332), 5520 KVK, 3065 KDVK",
+    "lawRef": "193 sayılı GVK (m. 81)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3081,7 +3081,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q15_4",
     "ch": 15,
-    "subtopic": "Değer Artış Kazancı (5 Yıl, 150.000 TL, %10 ÜFE)",
+    "subtopic": "Değer Artış Kazancı",
     "diff": "orta",
     "type": "olumsuz",
     "q": "5520 sayılı Kurumlar Vergisi Kanunu'nun güncel hükümlerine göre aşağıdakilerden hangisi yanlıştır?",
@@ -3102,7 +3102,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Gelir Vergisi = 3. ay (Mart) | Kurumlar Vergisi = 4. ay (Nisan)! Ayrıca güncel KVK m. 5/1-e'de genel taşınmaz satış istisnası yoktur!",
-    "lawRef": "KVK m. 14/3 uyarınca kuru",
+    "lawRef": "193 sayılı GVK (m. 14/3)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3157,7 +3157,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q15_6",
     "ch": 15,
-    "subtopic": "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar (m.17/4-p)",
+    "subtopic": "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar",
     "diff": "zor",
     "type": "olumsuz",
     "q": "3065 sayılı KDVK m. 13/1-i ve m. 17/4 kapsamındaki istisnalara ilişkin aşağıdakilerden hangisi yanlıştır?",
@@ -3178,7 +3178,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "TOKİ KDV istisnası = Sadece Arsa ve Arazi! (Kamulaştırma devri istisnası 02.04.2026-7577 s.K. ile eklendi).",
-    "lawRef": "KDVK m. 17/4-p uyarınca TO",
+    "lawRef": "193 sayılı GVK (m. 17/4)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3195,7 +3195,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q16_1",
     "ch": 16,
-    "subtopic": "GMSİ Kapsamı ve Mesken İstisnası (2026: 58.000 TL)",
+    "subtopic": "GMSİ Kapsamı ve Mesken İstisnası",
     "diff": "kolay",
     "type": "mevzuat",
     "q": "193 sayılı GVK m. 21'de düzenlenen konut (mesken) kira geliri istisnası ile ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -3216,7 +3216,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Çok ortak + 1 konut = Her ortağa ayrı istisna | 1 kişi + çok konut = Toplama TEK istisna!",
-    "lawRef": "GVK m. 21 uyarınca bir mü",
+    "lawRef": "193 sayılı GVK (m. 21)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3233,7 +3233,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q16_2",
     "ch": 16,
-    "subtopic": "Götürü (%15 / 2 Yıl) ve Gerçek Gider (Konut Faizi Hariç)",
+    "subtopic": "Götürü ve Gerçek Gider Yöntemleri",
     "diff": "kolay",
     "type": "oran",
     "q": "GMSİ tespitinde götürü gider yöntemini seçen bir mükellef ile ilgili aşağıdakilerden hangisi doğrudur?",
@@ -3254,7 +3254,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Eski %25 oranı çeldiricidir! Güncel oran %15, bağlayıcılık 2 yıl, hak kiralarında uygulanmaz.",
-    "lawRef": "GVK m. 74 uyarınca haklar",
+    "lawRef": "193 sayılı GVK (m. 74)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3271,7 +3271,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q16_3",
     "ch": 16,
-    "subtopic": "Emsal Kira (%5), Stopaj ve Beyan",
+    "subtopic": "Emsal Kira Bedeli, Stopaj ve Beyan",
     "diff": "kolay",
     "type": "hesaplama",
     "q": "Bay (K), emlak vergisi değeri 1.200.000 TL olan apartman dairesini bedelsiz olarak yakın arkadaşının ikametine bırakmıştır. GVK m. 73'e göre hesaplanması gereken yıllık emsal kira bedeli kaç TL'dir?",
@@ -3292,7 +3292,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Emsal kira: Bina/arazi %5, diğer mal/haklar %10. Bedelsiz istisna sadece usul, füru ve kardeş (tek konut)!",
-    "lawRef": "GVK m. 73 istisnaları",
+    "lawRef": "193 sayılı GVK (m. 73)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3309,7 +3309,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q16_4",
     "ch": 16,
-    "subtopic": "GMSİ Kapsamı ve Mesken İstisnası (2026: 58.000 TL)",
+    "subtopic": "GMSİ Kapsamı ve Mesken İstisnası",
     "diff": "orta",
     "type": "sure",
     "q": "193 sayılı GVK m. 94 ve m. 98 uyarınca işyeri kira ödemelerinde vergi tevkifatı (stopaj) ile ilgili aşağıdakilerden hangisi yanlıştır?",
@@ -3330,7 +3330,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Muhtasar = Beyan 23, Ödeme 26 | Yıllık GV = Beyan 1–25 Mart, Ödeme Mart & Temmuz!",
-    "lawRef": "GVK m. 98 uyarınca muhtas",
+    "lawRef": "193 sayılı GVK (m. 98)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3347,7 +3347,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q16_5",
     "ch": 16,
-    "subtopic": "Götürü (%15 / 2 Yıl) ve Gerçek Gider (Konut Faizi Hariç)",
+    "subtopic": "Götürü ve Gerçek Gider Yöntemleri",
     "diff": "orta",
     "type": "oncul",
     "q": "193 sayılı GVK m. 92, 117 ve 3065 sayılı KDVK m. 17/4 hükümlerine göre hangileri doğrudur?\nI. Yıllık GV beyannamesi 1–25 Mart'ta verilir; vergi Mart ve Temmuz aylarında 2 eşit taksitte ödenir.\nII. Takvim yılı içinde ölüm halinde beyanname ölümden itibaren 4 ay içinde mirasçılarca verilir.\nIII. İktisadi işletmelere dahil olmayan gayrimenkullerin kiralanması KDV'den istisnadır.",
@@ -3368,7 +3368,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Özel beyan süreleri: Ülkeyi terk = önceki 15 gün | Ölüm = 4 ay.",
-    "lawRef": "GVK m. 92, m",
+    "lawRef": "193 sayılı GVK (m. 92)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3406,7 +3406,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Üyelik askıya alma/silmede YK kararı gerekir; TEK istisna aidat ödenmemesidir (kendiliğinden askıya alınır)!",
-    "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
+    "lawRef": "TDUB Statüsü (m. 8/10-11)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3444,7 +3444,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "29.08.2025 güncel değişikliği: TDUB Olağan Genel Kurulu artık her yıl KASIM ayında toplanır!",
-    "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
+    "lawRef": "TDUB Statüsü (m. 11/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3461,7 +3461,7 @@ const QUESTIONS_LEGACY = [
   {
     "id": "q17_3",
     "ch": 17,
-    "subtopic": "Genel Kurul, Yönetim ve Denetleme Kurulu (3 Yıl)",
+    "subtopic": "Genel Kurul, Yönetim ve Denetleme Kurulu",
     "diff": "orta",
     "type": "oncul",
     "q": "TDUB Statüsü m. 16 ve m. 18'e göre Yönetim Kurulu hakkında hangileri doğrudur?\nI. 2 gerçek kişi, 2 tüzel kişi, 2 bağımsız üye ve 1 TSPB temsilcisi olmak üzere 7 asıl ve 7 yedek üyeden oluşur.\nII. Görev süresi 3 yıldır ve üyeler üst üste en fazla 3 dönem görev alabilir.\nIII. Toplanabilmesi için en az 5 üye, karar alabilmesi için en az 4 üyenin olumlu oyu gerekir.",
@@ -3482,7 +3482,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Eski kaynaklardaki 8 üye bilgisi geçersiz! Güncel YK = 7 asıl + 7 yedek (2+2+2+1), nisap 5 / karar 4.",
-    "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
+    "lawRef": "TDUB Statüsü (m. 16)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3520,7 +3520,7 @@ const QUESTIONS_LEGACY = [
       null
     ],
     "tip": "Disiplin Komitesi = 7 asıl + 7 yedek, 3 yıl görev; ancak tüm komite kararları gibi YK onayı şart!",
-    "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
+    "lawRef": "TDUB Statüsü (m. 27/2)",
     "splPage": null,
     "pdfPage": null,
     "sources": [
@@ -3558,7 +3558,7 @@ const QUESTIONS_LEGACY = [
       "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir."
     ],
     "tip": "Giriş 2 / 20 | Aidat 1 / (‰2–‰3, min 10) | Ödeme Ocak sonu | Ayrılmada İADE YOK!",
-    "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
+    "lawRef": "TDUB Statüsü (m. 30/6)",
     "splPage": null,
     "pdfPage": null,
     "sources": [

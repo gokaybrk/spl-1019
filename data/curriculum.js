@@ -74,7 +74,7 @@ const CHAPTERS = [
     "lawRef": "3194 sayılı İmar Kanunu, PAİY, MPYY",
     "subtopics": [
       "Mekânsal Planlama Kademeleri",
-      "Parselasyon ve DOP/DOPO (m.18)",
+      "Parselasyon ve Arazi Düzenlemesi",
       "Yapı Ruhsatı ve İskân (Yapı Kullanma)",
       "İmar Cezaları ve Yıkım"
     ],
@@ -99,7 +99,7 @@ const CHAPTERS = [
     "subtopics": [
       "Göçmen ve İskân Kavramları",
       "Arazi/Arsa Temini ve Şartları",
-      "Hak Sahipliği ve Temlik Kısıtlamaları (10 Yıl)"
+      "Hak Sahipliği ve Temlik Kısıtlamaları"
     ],
     "splPageStart": null,
     "splPageEnd": null
@@ -124,7 +124,7 @@ const CHAPTERS = [
     "subtopics": [
       "Bağımsız Bölüm, Eklenti ve Ortak Yerler",
       "Kat İrtifakı ve Kat Mülkiyeti Kurulması",
-      "Kat Malikleri Kurulu ve Çoğunluklar (4/5, 5/5)",
+      "Kat Malikleri Kurulu ve Karar Yeter Sayıları",
       "Yönetim Planı ve Giderlere Katılma"
     ],
     "splPageStart": null,
@@ -146,7 +146,7 @@ const CHAPTERS = [
     "splCode": "4.6",
     "lawRef": "5393 sayılı Belediye Kanunu",
     "subtopics": [
-      "Kuruluş ve Sınır Tespiti (6 Ay)",
+      "Kuruluş ve Sınır Tespiti",
       "Belediye Meclisi, Encümen ve Başkan",
       "Taşınmaz Tasarrufu ve Kiralama Yetkileri"
     ],
@@ -169,7 +169,7 @@ const CHAPTERS = [
     "splCode": "4.7",
     "lawRef": "5216 sayılı Büyükşehir Belediyesi Kanunu",
     "subtopics": [
-      "Kuruluş Şartı (750.000 Nüfus) ve Sınır",
+      "Kuruluş Şartları ve Sınırlar",
       "Büyükşehir ve İlçe Belediyesi Yetki Paylaşımı",
       "UKOME ve AYKOME"
     ],
@@ -194,8 +194,8 @@ const CHAPTERS = [
     "lawRef": "2942 sayılı Kamulaştırma Kanunu",
     "subtopics": [
       "Kamu Yararı Kararı ve Onay Mercileri",
-      "Satın Alma Usulü ve Bedel Tespiti (m.10)",
-      "Taksitle Ödeme (1/6 Peşin, 5 Yıl) ve Küçük Çiftçi",
+      "Satın Alma Usulü ve Bedel Tespiti",
+      "Bedel Ödeme Esasları ve Taksitlendirme",
       "Acele Kamulaştırma ve Geri Alma Hakkı"
     ],
     "splPageStart": null,
@@ -219,7 +219,7 @@ const CHAPTERS = [
     "lawRef": "2644 sayılı Tapu Kanunu ve Tapu Sicili Tüzüğü",
     "subtopics": [
       "Resmî Şekil ve Tescil Yetkilileri",
-      "Yabancıların Taşınmaz Edinimi (%10 / 30-60 ha)",
+      "Yabancıların Taşınmaz Edinimi",
       "Köy Mezarlıkları ve Özel Tescil Hükümleri"
     ],
     "splPageStart": null,
@@ -241,9 +241,9 @@ const CHAPTERS = [
     "splCode": "4.10",
     "lawRef": "3402 sayılı Kadastro Kanunu",
     "subtopics": [
-      "Kadastro Çalışma Alanı ve İlan (15 Gün)",
-      "Askı İlanı (30 Gün) ve İtirazlar",
-      "10 Yıllık Hak Düşürücü Süre (m.12)"
+      "Kadastro Çalışma Alanı ve Başlangıç Duyurusu",
+      "Askı İlanı ve İtiraz Süreci",
+      "Kadastro Sonrası Hak Düşürücü Süre"
     ],
     "splPageStart": null,
     "splPageEnd": null
@@ -264,8 +264,8 @@ const CHAPTERS = [
     "splCode": "4.11",
     "lawRef": "4708 sayılı Yapı Denetimi Kanunu",
     "subtopics": [
-      "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli (%1,5)",
-      "Taşıyıcı (15 Yıl) ve Taşıyıcı Olmayan (2 Yıl) Sorumluluk",
+      "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli",
+      "Yapı Denetim Sorumluluk Süreleri",
       "Denetçi Yasakları ve İdari Yaptırımlar"
     ],
     "splPageStart": null,
@@ -273,7 +273,7 @@ const CHAPTERS = [
   },
   {
     "id": 12,
-    "short": "6306 Kentsel Dönüşüm",
+    "short": "Kentsel Dönüşüm (6306)",
     "weight": 7,
     "title": "12. Afet Riski Altındaki Alanların Dönüştürülmesi (6306)",
     "notes": [
@@ -288,8 +288,8 @@ const CHAPTERS = [
     "splCode": "4.12",
     "lawRef": "6306 sayılı Afet Riski Kanunu (7471 ile değişik)",
     "subtopics": [
-      "Riskli Yapı Tespiti, Tapu Bildirimi (10 Gün) ve İtiraz",
-      "Yıkım Süresi (Max 90 Gün) ve Salt Çoğunluk (%50+1)",
+      "Riskli Yapı Tespiti, Bildirim ve İtiraz",
+      "Yıkım Süreci ve Malik Karar Çoğunluğu",
       "Rezerv Yapı Alanı, Kira Yardımı ve Muafiyetler"
     ],
     "splPageStart": null,
@@ -312,7 +312,7 @@ const CHAPTERS = [
     "splCode": "4.13",
     "lawRef": "6098 sayılı TBK (m.299-356) & Kamu Taşınmazları",
     "subtopics": [
-      "Kira Sözleşmesi, Ayıp ve Güvence Bedeli (3 Ay)",
+      "Kira Sözleşmesi, Ayıp ve Güvence Bedeli",
       "Alt Kira, Kira Artışı ve Tahliye Sebepleri",
       "Hazine Taşınmazlarının Kiralanması"
     ],
@@ -358,9 +358,9 @@ const CHAPTERS = [
     "splCode": "4.15",
     "lawRef": "193 sayılı GVK (Seri No:332), 5520 KVK, 3065 KDVK",
     "subtopics": [
-      "Değer Artış Kazancı (5 Yıl, 150.000 TL, %10 ÜFE)",
+      "Değer Artış Kazancı",
       "Kurumlar Vergisi İstisnaları ve Beyan",
-      "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar (m.17/4-p)"
+      "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar"
     ],
     "splPageStart": null,
     "splPageEnd": null
@@ -382,9 +382,9 @@ const CHAPTERS = [
     "splCode": "4.16",
     "lawRef": "193 sayılı GVK (7566 ile değişik m.74/4, m.21, m.73, m.94)",
     "subtopics": [
-      "GMSİ Kapsamı ve Mesken İstisnası (2026: 58.000 TL)",
-      "Götürü (%15 / 2 Yıl) ve Gerçek Gider (Konut Faizi Hariç)",
-      "Emsal Kira (%5), Stopaj ve Beyan"
+      "GMSİ Kapsamı ve Mesken İstisnası",
+      "Götürü ve Gerçek Gider Yöntemleri",
+      "Emsal Kira Bedeli, Stopaj ve Beyan"
     ],
     "splPageStart": null,
     "splPageEnd": null
@@ -407,7 +407,7 @@ const CHAPTERS = [
     "lawRef": "TDUB Statüsü (RG 29.08.2025 - 10288 CBK)",
     "subtopics": [
       "Birlik Üyeliği, Aidat ve Askıya Alma",
-      "Genel Kurul, Yönetim ve Denetleme Kurulu (3 Yıl)",
+      "Genel Kurul, Yönetim ve Denetleme Kurulu",
       "Standartlar & Disiplin Komiteleri ve Cezalar"
     ],
     "splPageStart": null,

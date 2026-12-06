@@ -1,249 +1,214 @@
-// SPL 1019 Sayısal Tuzaklar ve Aralıklı Tekrar Kartları
+// SPL 1019 Sayısal Tuzaklar ve Aralıklı Tekrar Kartları (41 Tuzak, 68 Kart)
 const TRAPS = [
   {
-    "id": "t1",
     "ch": 1,
-    "q": "III-62.3 Tebliği'ne göre KDU, GDU ve SDU için asgari tecrübe süreleri kaç yıldır?",
-    "a": "KDU: 1 yıl | GDU: 3 yıl | SDU: 5 yıl",
-    "tag": "Süre"
+    "topic": "III-62.3 Tebliği'ne göre KDU, GDU ve SDU için asgari tecrübe süreleri kaç yıldır?",
+    "val": "Süre",
+    "trap": "KDU: 1 yıl | GDU: 3 yıl | SDU: 5 yıl"
   },
   {
-    "id": "t2",
     "ch": 1,
-    "q": "Değerleme kuruluşu asgari ödenmiş sermayesi, SDU asgari payı ve toplam SDU pay/oy oranı nedir?",
-    "a": "1.000.000 TL nakit | Her SDU en az %10 | En az 2 SDU toplam %51",
-    "tag": "Oran/Tutar"
+    "topic": "Değerleme kuruluşu asgari ödenmiş sermayesi, SDU asgari payı ve toplam SDU pay/oy oranı nedir?",
+    "val": "Oran/Tutar",
+    "trap": "1.000.000 TL nakit | Her SDU en az %10 | En az 2 SDU toplam %51"
   },
   {
-    "id": "t3",
     "ch": 1,
-    "q": "Asgari değerleme kadrosu ve GDU Yardımcısı oranı nedir?",
-    "a": "En az 2'si SDU olmak üzere 10 tam zamanlı GDU + kadronun en az %10'u GDU Yardımcısı",
-    "tag": "Kadro"
+    "topic": "Asgari değerleme kadrosu ve GDU Yardımcısı oranı nedir?",
+    "val": "Kadro",
+    "trap": "En az 2'si SDU olmak üzere 10 tam zamanlı GDU + kadronun en az %10'u GDU Yardımcısı"
   },
   {
-    "id": "t4",
     "ch": 1,
-    "q": "Dışarıdan hizmet alımı hasılat sınırı vs. tek müşteriden bağımsızlığı kaldıran hasılat sınırı?",
-    "a": "Dışarıdan hizmet: yıllık max %25 | Tek müşteri (son 5 yıl): %40'ı aşarsa bağımsızlık kalkar",
-    "tag": "Karıştırılan"
+    "topic": "Dışarıdan hizmet alımı hasılat sınırı vs. tek müşteriden bağımsızlığı kaldıran hasılat sınırı?",
+    "val": "Karıştırılan",
+    "trap": "Dışarıdan hizmet: yıllık max %25 | Tek müşteri (son 5 yıl): %40'ı aşarsa bağımsızlık kalkar"
   },
   {
-    "id": "t5",
     "ch": 1,
-    "q": "III-62.3 rutin bildirim süresi, eksik belge tamamlama süresi ve rapor saklama süresi?",
-    "a": "Rutin bildirim: 6 iş günü | Eksik belge: 30 gün | Rapor saklama: en az 10 yıl (sitede 5 yıl finansal)",
-    "tag": "Süre"
+    "topic": "III-62.3 rutin bildirim süresi, eksik belge tamamlama süresi ve rapor saklama süresi?",
+    "val": "Süre",
+    "trap": "Rutin bildirim: 6 iş günü | Eksik belge: 30 gün | Rapor saklama: en az 10 yıl (sitede 5 yıl finansal)"
   },
   {
-    "id": "t6",
     "ch": 2,
-    "q": "TMK Olağan vs. Olağanüstü kazandırıcı zamanaşımı süreleri ve iyi niyet farkı?",
-    "a": "Olağan (m.712): 10 yıl + iyi niyet ŞART | Olağanüstü (m.713): 20 yıl (iyi niyet aranmaz)",
-    "tag": "Karıştırılan"
+    "topic": "TMK Olağan vs. Olağanüstü kazandırıcı zamanaşımı süreleri ve iyi niyet farkı?",
+    "val": "Karıştırılan",
+    "trap": "Olağan (m.712): 10 yıl + iyi niyet ŞART | Olağanüstü (m.713): 20 yıl (iyi niyet aranmaz)"
   },
   {
-    "id": "t7",
     "ch": 2,
-    "q": "Zilyetlik davası (TMK m.984) vs. 3091 sayılı Kanun idari koruma süreleri?",
-    "a": "TMK m.984: 2 ay / 1 yıl | 3091 s.K.: 60 gün / 1 yıl (kamu malında süre yok)",
-    "tag": "Karıştırılan"
+    "topic": "Zilyetlik davası (TMK m.984) vs. 3091 sayılı Kanun idari koruma süreleri?",
+    "val": "Karıştırılan",
+    "trap": "TMK m.984: 2 ay / 1 yıl | 3091 s.K.: 60 gün / 1 yıl (kamu malında süre yok)"
   },
   {
-    "id": "t8",
     "ch": 2,
-    "q": "Yasal önalım (şufa) hakkı süresi vs. sözleşmesel alım/geri alım/önalım şerh etkisi?",
-    "a": "Yasal önalım: bildirimden 3 ay, her halde 2 yıl | Şerh etkisi: en fazla 10 yıl",
-    "tag": "Süre"
+    "topic": "Yasal önalım (şufa) hakkı süresi vs. sözleşmesel alım/geri alım/önalım şerh etkisi?",
+    "val": "Süre",
+    "trap": "Yasal önalım: bildirimden 3 ay, her halde 2 yıl | Şerh etkisi: en fazla 10 yıl"
   },
   {
-    "id": "t9",
     "ch": 2,
-    "q": "Bağımsız-sürekli irtifakın tapuya kaydı için min süre, üst hakkı ve tüzel kişi intifa max süresi?",
-    "a": "Tapuya ayrı sayfa: min 30 yıl | Üst hakkı & tüzel intifa: max 100 yıl (üst hakkı 3/4 dolunca uzatılır)",
-    "tag": "Süre"
+    "topic": "Bağımsız-sürekli irtifakın tapuya kaydı için min süre, üst hakkı ve tüzel kişi intifa max süresi?",
+    "val": "Süre",
+    "trap": "Tapuya ayrı sayfa: min 30 yıl | Üst hakkı & tüzel intifa: max 100 yıl (üst hakkı 3/4 dolunca uzatılır)"
   },
   {
-    "id": "t10",
     "ch": 2,
-    "q": "Kanuni ipotek tescil süresi ve süreli ipotekte terkin bekleme süresi?",
-    "a": "Kanuni ipotek: 3 ay (hak düşürücü) | Süreli ipotek terkin: süre bitiminden 30 gün",
-    "tag": "Süre"
+    "topic": "Kanuni ipotek tescil süresi ve süreli ipotekte terkin bekleme süresi?",
+    "val": "Süre",
+    "trap": "Kanuni ipotek: 3 ay (hak düşürücü) | Süreli ipotek terkin: süre bitiminden 30 gün"
   },
   {
-    "id": "t11",
     "ch": 3,
-    "q": "3194 İmar Kanunu güncel DOP üst sınırı ve parselasyon planı yapma süresi?",
-    "a": "DOP üst sınırı: %45 (eski %40 değil!) | Parselasyon süresi: plan kesinleşmesinden 5 yıl",
-    "tag": "2026 Güncel"
+    "topic": "3194 İmar Kanunu güncel DOP üst sınırı ve parselasyon planı yapma süresi?",
+    "val": "2026 Güncel",
+    "trap": "DOP üst sınırı: %45 (eski %40 değil!) | Parselasyon süresi: plan kesinleşmesinden 5 yıl"
   },
   {
-    "id": "t12",
     "ch": 3,
-    "q": "Yapı ruhsatı başlama, bitirme, yenileme sayısı ve iskan inceleme süresi?",
-    "a": "Başlama: 2 yıl | Bitirme: 5 yıl | Yenileme: max 2 kez (5'er yıl) | Ruhsat & İskan inceleme: 30 gün",
-    "tag": "Süre"
+    "topic": "Yapı ruhsatı başlama, bitirme, yenileme sayısı ve iskan inceleme süresi?",
+    "val": "Süre",
+    "trap": "Başlama: 2 yıl | Bitirme: 5 yıl | Yenileme: max 2 kez (5'er yıl) | Ruhsat & İskan inceleme: 30 gün"
   },
   {
-    "id": "t13",
     "ch": 3,
-    "q": "PAİY belirsiz TAKS sınırı, çekme+KAKS'lı TAKS sınırı ve emsal harici alan tavanı?",
-    "a": "Belirsiz TAKS: %40 | Çekme+KAKS TAKS: %60 | Emsal harici: emsale esas alanın max %30'u",
-    "tag": "Oran/Tutar"
+    "topic": "PAİY belirsiz TAKS sınırı, çekme+KAKS'lı TAKS sınırı ve emsal harici alan tavanı?",
+    "val": "Oran/Tutar",
+    "trap": "Belirsiz TAKS: %40 | Çekme+KAKS TAKS: %60 | Emsal harici: emsale esas alanın max %30'u"
   },
   {
-    "id": "t14",
     "ch": 3,
-    "q": "3194 Ek m.8 Değer Artış Payı güncel oranı, peşin indirimi ve GDK sayısı?",
-    "a": "Değer farkının %90'ı | Peşin %10 indirim (1 ay) | 4 taksit | En az 2 lisanslı GDK ortalaması",
-    "tag": "2026 Güncel"
+    "topic": "3194 Ek m.8 Değer Artış Payı güncel oranı, peşin indirimi ve GDK sayısı?",
+    "val": "2026 Güncel",
+    "trap": "Değer farkının %90'ı | Peşin %10 indirim (1 ay) | 4 taksit | En az 2 lisanslı GDK ortalaması"
   },
   {
-    "id": "t15",
     "ch": 3,
-    "q": "3194 m.32 ruhsatsız yapı tapuya bildirim, uygun hale getirme ve Bakanlık yıkım süreleri?",
-    "a": "Tapuya: 7 gün | Uygun hale getirme: 1 ay | Bakanlık: 2 ay karar yoksa / 6 ay yıkılmazsa (%100 fazla tahsil)",
-    "tag": "Süre"
+    "topic": "3194 m.32 ruhsatsız yapı tapuya bildirim, uygun hale getirme ve Bakanlık yıkım süreleri?",
+    "val": "Süre",
+    "trap": "Tapuya: 7 gün | Uygun hale getirme: 1 ay | Bakanlık: 2 ay karar yoksa / 6 ay yıkılmazsa (%100 fazla tahsil)"
   },
   {
-    "id": "t16",
     "ch": 3,
-    "q": "3194 m.42 ruhsatsız yapı ceza artırımı ve hazır beton üreticisi cezası?",
-    "a": "Ruhsatsız artırım: %180 | Can-mal tehdidi: %100 | Hazır beton cezası: 500.000 TL",
-    "tag": "Oran/Tutar"
+    "topic": "3194 m.42 ruhsatsız yapı ceza artırımı ve hazır beton üreticisi cezası?",
+    "val": "Oran/Tutar",
+    "trap": "Ruhsatsız artırım: %180 | Can-mal tehdidi: %100 | Hazır beton cezası: 500.000 TL"
   },
   {
-    "id": "t17",
     "ch": 4,
-    "q": "5543 İskân Kanunu başvuru süreleri (Göçmen / Göçebe / Kamulaştırılan)?",
-    "a": "Göçmen: 2 yıl | Göçebe: 180 gün | Kamulaştırılan: 90 gün (duyuru 30 gün)",
-    "tag": "Süre"
+    "topic": "5543 İskân Kanunu başvuru süreleri (Göçmen / Göçebe / Kamulaştırılan)?",
+    "val": "Süre",
+    "trap": "Göçmen: 2 yıl | Göçebe: 180 gün | Kamulaştırılan: 90 gün (duyuru 30 gün)"
   },
   {
-    "id": "t18",
     "ch": 4,
-    "q": "İskân taşınmaz borçlandırması vadesi, peşin ödeme indirimi ve takyit kaldırma süresi?",
-    "a": "Faizsiz, 60. ayda ilk taksit, 15 yılda 15 taksit | Peşin indirim: %65 | Takyit kaldırma: 5. yıl sonu",
-    "tag": "Oran/Tutar"
+    "topic": "İskân taşınmaz borçlandırması vadesi, peşin ödeme indirimi ve takyit kaldırma süresi?",
+    "val": "Oran/Tutar",
+    "trap": "Faizsiz, 60. ayda ilk taksit, 15 yılda 15 taksit | Peşin indirim: %65 | Takyit kaldırma: 5. yıl sonu"
   },
   {
-    "id": "t19",
     "ch": 5,
-    "q": "KMK Yönetim planı değişikliği, ortak yerlerde dış cephe boyası ve meskende lokanta çoğunluğu?",
-    "a": "Yönetim planı & dış cephe boyası: 4/5 | Meskende lokanta/dükkân/reklam: Oybirliği",
-    "tag": "Çoğunluk"
+    "topic": "KMK Yönetim planı değişikliği, ortak yerlerde dış cephe boyası ve meskende lokanta çoğunluğu?",
+    "val": "Çoğunluk",
+    "trap": "Yönetim planı & dış cephe boyası: 4/5 | Meskende lokanta/dükkân/reklam: Oybirliği"
   },
   {
-    "id": "t20",
     "ch": 5,
-    "q": "KMK azami oy hakkı, vekâlet sınırı, yönetici zorunluluğu ve gecikme tazminatı?",
-    "a": "Max oy: 1/3 | Vekâlet: %5 (≤40 bölümde max 2 kişi) | Yönetici: 8+ bölüm | Gecikme: aylık %5",
-    "tag": "Karıştırılan"
+    "topic": "KMK azami oy hakkı, vekâlet sınırı, yönetici zorunluluğu ve gecikme tazminatı?",
+    "val": "Karıştırılan",
+    "trap": "Max oy: 1/3 | Vekâlet: %5 (≤40 bölümde max 2 kişi) | Yönetici: 8+ bölüm | Gecikme: aylık %5"
   },
   {
-    "id": "t21",
     "ch": 5,
-    "q": "Kat irtifakında kat mülkiyeti yönetimine geçiş eşiği ve devre mülk en az süresi?",
-    "a": "Fiilen tamamlanma + 2/3 fiili kullanım | Devre mülk: en az 7 gün (sadece mesken)",
-    "tag": "Oran/Tutar"
+    "topic": "Kat irtifakında kat mülkiyeti yönetimine geçiş eşiği ve devre mülk en az süresi?",
+    "val": "Oran/Tutar",
+    "trap": "Fiilen tamamlanma + 2/3 fiili kullanım | Devre mülk: en az 7 gün (sadece mesken)"
   },
   {
-    "id": "t22",
     "ch": 6,
-    "q": "5393 Belediye kuruluş nüfusu, köye dönüşme nüfusu ve kentsel dönüşüm alanı büyüklüğü?",
-    "a": "Kuruluş: 5.000+ | Köye dönüşüm (2025): <2.000 | Kentsel dönüşüm: 5–500 hektar (harç 1/4)",
-    "tag": "2026 Güncel"
+    "topic": "5393 Belediye kuruluş nüfusu, köye dönüşme nüfusu ve kentsel dönüşüm alanı büyüklüğü?",
+    "val": "2026 Güncel",
+    "trap": "Kuruluş: 5.000+ | Köye dönüşüm (2025): <2.000 | Kentsel dönüşüm: 5–500 hektar (harç 1/4)"
   },
   {
-    "id": "t23",
     "ch": 6,
-    "q": "5393 Belediye vs. 5216 Büyükşehir: Toplantı haftası, karar iade süresi, encümen üyesi?",
-    "a": "5393: 1. hafta / 5 gün iade / 5-7 encümen | 5216: 2. hafta / 7 gün iade / 11 encümen",
-    "tag": "Karıştırılan"
+    "topic": "5393 Belediye vs. 5216 Büyükşehir: Toplantı haftası, karar iade süresi, encümen üyesi?",
+    "val": "Karıştırılan",
+    "trap": "5393: 1. hafta / 5 gün iade / 5-7 encümen | 5216: 2. hafta / 7 gün iade / 11 encümen"
   },
   {
-    "id": "t24",
     "ch": 7,
-    "q": "5216 Büyükşehir kuruluş nüfusu, ilçe imar zımni onay ve uygulama planı yapma süresi?",
-    "a": "Nüfus: >750.000 (kanunla) | Zımni onay: 3 ay | İlçe uygulama planı süresi: 1 yıl",
-    "tag": "Süre"
+    "topic": "5216 Büyükşehir kuruluş nüfusu, ilçe imar zımni onay ve uygulama planı yapma süresi?",
+    "val": "Süre",
+    "trap": "Nüfus: >750.000 (kanunla) | Zımni onay: 3 ay | İlçe uygulama planı süresi: 1 yıl"
   },
   {
-    "id": "t25",
     "ch": 8,
-    "q": "2942 Kamulaştırma taksitlendirme, 7. madde şerhi ve geri alma hakkı süreleri?",
-    "a": "Taksit: min 1/6 peşin + max 5 yıl | m.7 şerhi: 6 ay | Geri alma: 5 yıl bekle + 1 yıl içinde kullan",
-    "tag": "Süre"
+    "topic": "2942 Kamulaştırma taksitlendirme, 7. madde şerhi ve geri alma hakkı süreleri?",
+    "val": "Süre",
+    "trap": "Taksit: min 1/6 peşin + max 5 yıl | m.7 şerhi: 6 ay | Geri alma: 5 yıl bekle + 1 yıl içinde kullan"
   },
   {
-    "id": "t26",
     "ch": 8,
-    "q": "Kamulaştırmada trampa üst sınırı, kısmen kamulaştırma indirimi ve acele kamulaştırma süresi?",
-    "a": "Trampa: max %120 | Kısmen değer artışı indirimi: max %50 | Acele kıymet takdiri: 7 gün",
-    "tag": "Oran/Tutar"
+    "topic": "Kamulaştırmada trampa üst sınırı, kısmen kamulaştırma indirimi ve acele kamulaştırma süresi?",
+    "val": "Oran/Tutar",
+    "trap": "Trampa: max %120 | Kısmen değer artışı indirimi: max %50 | Acele kıymet takdiri: 7 gün"
   },
   {
-    "id": "t27",
     "ch": 9,
-    "q": "2644 Tapu Kanunu yabancı gerçek kişi alan sınırları, proje süresi ve satış vaadi şerhi?",
-    "a": "Kişi başı 30 ha (CB 60 ha) | İlçe özel mülkiyet %10 | Proje: 2 yıl | Satış vaadi şerhi: 5 yılda re'sen terkin",
-    "tag": "Süre"
+    "topic": "2644 Tapu Kanunu yabancı gerçek kişi alan sınırları, proje süresi ve satış vaadi şerhi?",
+    "val": "Süre",
+    "trap": "Kişi başı 30 ha (CB 60 ha) | İlçe özel mülkiyet %10 | Proje: 2 yıl | Satış vaadi şerhi: 5 yılda re'sen terkin"
   },
   {
-    "id": "t28",
     "ch": 10,
-    "q": "3402 Kadastro askı süresi, hak düşürücü süre ve zilyetlikle iktisap dönüm sınırları?",
-    "a": "Askı: 30 gün (Kadastro Mah.) | Hak düşürücü: 10 yıl (m.41 hariç) | 20 yıl: Sulu 40 / Kuru 100 dönüm",
-    "tag": "Karıştırılan"
+    "topic": "3402 Kadastro askı süresi, hak düşürücü süre ve zilyetlikle iktisap dönüm sınırları?",
+    "val": "Karıştırılan",
+    "trap": "Askı: 30 gün (Kadastro Mah.) | Hak düşürücü: 10 yıl (m.41 hariç) | 20 yıl: Sulu 40 / Kuru 100 dönüm"
   },
   {
-    "id": "t29",
     "ch": 11,
-    "q": "4708 Yapı Denetimi güncel hizmet bedeli oranları (7534 s.K.) ve sorumluluk süreleri?",
-    "a": "≤1.000 m²: %1,75 | 1.001–50.000 m²: %1,50 | >50.000 m²: %1,25 || Taşıyıcı 15 yıl / Diğer 2 yıl",
-    "tag": "2026 Güncel"
+    "topic": "4708 Yapı Denetimi güncel hizmet bedeli oranları (7534 s.K.) ve sorumluluk süreleri?",
+    "val": "2026 Güncel",
+    "trap": "≤1.000 m²: %1,75 | 1.001–50.000 m²: %1,50 | >50.000 m²: %1,25 || Taşıyıcı 15 yıl / Diğer 2 yıl"
   },
   {
-    "id": "t30",
     "ch": 12,
-    "q": "6306 Kentsel Dönüşüm güncel karar çoğunluğu, yıkım süresi, itiraz süresi ve kira yardımı?",
-    "a": "Salt çoğunluk (%50+1) | Yıkım: max 90 gün | İtiraz: 15 gün (7 kişi heyet) | Kira: 18 / 48 ay (kiracı 2 kat)",
-    "tag": "2026 Güncel"
+    "topic": "6306 Kentsel Dönüşüm güncel karar çoğunluğu, yıkım süresi, itiraz süresi ve kira yardımı?",
+    "val": "2026 Güncel",
+    "trap": "Salt çoğunluk (%50+1) | Yıkım: max 90 gün | İtiraz: 15 gün (7 kişi heyet) | Kira: 18 / 48 ay (kiracı 2 kat)"
   },
   {
-    "id": "t31",
     "ch": 13,
-    "q": "TBK Depozito üst sınırı, kiracı fesih bildirimi, 10 yıl uzama bildirimi ve yeni malik tahliyesi?",
-    "a": "Depozito: 3 kira (iade 3 ay) | Kiracı: 15 gün | 10 yıl uzama: 3 ay | Yeni malik: 1 ay bildirim + 6 ay",
-    "tag": "Süre"
+    "topic": "TBK Depozito üst sınırı, kiracı fesih bildirimi, 10 yıl uzama bildirimi ve yeni malik tahliyesi?",
+    "val": "Süre",
+    "trap": "Depozito: 3 kira (iade 3 ay) | Kiracı: 15 gün | 10 yıl uzama: 3 ay | Yeni malik: 1 ay bildirim + 6 ay"
   },
   {
-    "id": "t32",
     "ch": 14,
-    "q": "Emlak vergisi oranları (Normal/Büyükşehir), taksit ayları ve 2026 Değerli Konut Vergisi sınırı?",
-    "a": "Konut ‰1-2, İşyeri ‰2-4, Arsa ‰3-6, Arazi ‰1-2 | Mart-Mayıs & Kasım | 2026 DKV: 17.711.000 TL (‰3-6-10, 20 Şubat)",
-    "tag": "2026 Güncel"
+    "topic": "Emlak vergisi oranları (Normal/Büyükşehir), taksit ayları ve 2026 Değerli Konut Vergisi sınırı?",
+    "val": "2026 Güncel",
+    "trap": "Konut ‰1-2, İşyeri ‰2-4, Arsa ‰3-6, Arazi ‰1-2 | Mart-Mayıs & Kasım | 2026 DKV: 17.711.000 TL (‰3-6-10, 20 Şubat)"
   },
   {
-    "id": "t33",
     "ch": 15,
-    "q": "2026 Değer Artış Kazancı istisnası, elde tutma süresi, ÜFE eşiği ve güncel KDV oranları?",
-    "a": "5 yıl | 2026 istisna: 150.000 TL | ÜFE eşiği: %10 | KDV: %1 (6306 ≤150 m²) / %10 (≤150 m² & arsa) / %20",
-    "tag": "2026 Güncel"
+    "topic": "2026 Değer Artış Kazancı istisnası, elde tutma süresi, ÜFE eşiği ve güncel KDV oranları?",
+    "val": "2026 Güncel",
+    "trap": "5 yıl | 2026 istisna: 150.000 TL | ÜFE eşiği: %10 | KDV: %1 (6306 ≤150 m²) / %10 (≤150 m² & arsa) / %20"
   },
   {
-    "id": "t34",
     "ch": 16,
-    "q": "GMSİ götürü gider oranı, emsal kira bedeli, işyeri stopajı ve 2026 tevkifatsız beyan sınırı?",
-    "a": "Götürü: %15 (2 yıl) | Emsal: %5 (bina/arazi) | Stopaj: %20 (Muhtasar 23/26) | 2026 beyan sınırı: 22.000 TL",
-    "tag": "2026 Güncel"
+    "topic": "GMSİ götürü gider oranı, emsal kira bedeli, işyeri stopajı ve 2026 tevkifatsız beyan sınırı?",
+    "val": "2026 Güncel",
+    "trap": "Götürü: %15 (2 yıl) | Emsal: %5 (bina/arazi) | Stopaj: %20 (Muhtasar 23/26) | 2026 beyan sınırı: 22.000 TL"
   },
   {
-    "id": "t35",
     "ch": 17,
-    "q": "TDUB üyelik süresi, güncel YK üye/nisap sayıları, disiplin itirazı ve 2025 aidat kuralı?",
-    "a": "Üyelik: 3 ay | YK: 7 asıl+7 yedek (nisap 5/4) | Disiplin itiraz: 10 iş günü | Giriş: 2/20, Aidat: 1 / ‰2-‰3 (min 10)",
-    "tag": "2026 Güncel"
+    "topic": "TDUB üyelik süresi, güncel YK üye/nisap sayıları, disiplin itirazı ve 2025 aidat kuralı?",
+    "val": "2026 Güncel",
+    "trap": "Üyelik: 3 ay | YK: 7 asıl+7 yedek (nisap 5/4) | Disiplin itiraz: 10 iş günü | Giriş: 2/20, Aidat: 1 / ‰2-‰3 (min 10)"
   },
   {
     "ch": 16,

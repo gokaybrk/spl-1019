@@ -157,7 +157,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 3: İMAR KANUNU (3194) ====================
   {
-    id: "p11", ch: 3, subtopic: "Parselasyon ve DOP/DOPO (m.18)", diff: "orta", type: "hesaplama",
+    id: "p11", ch: 3, subtopic: "Parselasyon ve Arazi Düzenlemesi", diff: "orta", type: "hesaplama",
     q: "3194 sayılı İmar Kanunu m.18 uyarınca yapılan bir arazi ve arsa düzenlemesinde, düzenleme sınırı içinde kalan kadastral parsellerin toplam yüzölçümü 80.000 m², imar planı gereği dağıtıma konu imar parsellerinin toplam yüzölçümü ise 56.000 m²'dir. Bu düzenlemede Düzenleme Ortaklık Payı Oranı (DOPO) yüzde kaçtır?",
     opts: ["%25", "%30", "%35", "%40", "%45"],
     ans: 1,
@@ -205,7 +205,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch3_g3", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p14", ch: 3, subtopic: "Parselasyon ve DOP/DOPO (m.18)", diff: "orta", type: "merci",
+    id: "p14", ch: 3, subtopic: "Parselasyon ve Arazi Düzenlemesi", diff: "orta", type: "merci",
     q: "3194 sayılı İmar Kanunu m.19 uyarınca parselasyon planları belediye ve mücavir alan sınırları içinde hangi merciin onayı ile yürürlüğe girer ve kaç gün süreyle askıya çıkarılır?",
     opts: [
       "Belediye Encümeni — 1 ay",
@@ -237,7 +237,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 4: İSKÂN KANUNU (5543) ====================
   {
-    id: "p16", ch: 4, subtopic: "Hak Sahipliği ve Temlik Kısıtlamaları (10 Yıl)", diff: "kolay", type: "sure",
+    id: "p16", ch: 4, subtopic: "Hak Sahipliği ve Temlik Kısıtlamaları", diff: "kolay", type: "sure",
     q: "5543 sayılı İskân Kanunu m.21 uyarınca hak sahiplerine verilen taşınmaz malların temlik tarihinden itibaren satış, bağışlama, rehin ve haciz işlemlerine konu edilememesi için tapu kütüğüne konulan takyit (kısıtlama) süresi kaç yıldır?",
     opts: ["3 yıl", "5 yıl", "10 yıl", "15 yıl", "20 yıl"],
     ans: 2,
@@ -287,7 +287,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 5: KAT MÜLKİYETİ KANUNU (634) ====================
   {
-    id: "p19", ch: 5, subtopic: "Kat Malikleri Kurulu ve Çoğunluklar (4/5, 5/5)", diff: "kolay", type: "oran",
+    id: "p19", ch: 5, subtopic: "Kat Malikleri Kurulu ve Karar Yeter Sayıları", diff: "kolay", type: "oran",
     q: "634 sayılı Kat Mülkiyeti Kanunu'na göre yönetim planının değiştirilebilmesi ile ana gayrimenkulün dış cephesinde değişik renkte boya veya badana yaptırılabilmesi için bütün kat maliklerinin en az hangi oranda oyu/yazılı rızası gerekir?",
     opts: ["1/2 (Salt çoğunluk)", "4/5", "2/3", "3/4", "5/5 (Oybirliği)"],
     ans: 1,
@@ -299,7 +299,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch5_g3", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p20", ch: 5, subtopic: "Kat Malikleri Kurulu ve Çoğunluklar (4/5, 5/5)", diff: "kolay", type: "sure",
+    id: "p20", ch: 5, subtopic: "Kat Malikleri Kurulu ve Karar Yeter Sayıları", diff: "kolay", type: "sure",
     q: "634 sayılı Kat Mülkiyeti Kanunu m.30 uyarınca kat malikleri kurulunun ilk toplantısında yeter sayı sağlanamadığı takdirde yapılacak ikinci toplantı, ilk toplantıdan en az kaç gün sonra ve en geç kaç gün içinde yapılır?",
     opts: [
       "En az 3 gün — En geç 10 gün",
@@ -349,7 +349,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 6: BELEDİYE KANUNU (5393) ====================
   {
-    id: "p23", ch: 6, subtopic: "Kuruluş ve Sınır Tespiti (6 Ay)", diff: "kolay", type: "merci",
+    id: "p23", ch: 6, subtopic: "Kuruluş ve Sınır Tespiti", diff: "kolay", type: "merci",
     q: "5393 sayılı Belediye Kanunu m.6 uyarınca belediye sınırları hangi mercilerin karar, görüş ve onayı ile kesinleşir?",
     opts: [
       "Belediye encümeninin kararı ve valinin görüşü üzerine İçişleri Bakanlığının onayı ile",
@@ -385,7 +385,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch6_g3", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p25", ch: 6, subtopic: "Kuruluş ve Sınır Tespiti (6 Ay)", diff: "orta", type: "sure",
+    id: "p25", ch: 6, subtopic: "Kuruluş ve Sınır Tespiti", diff: "orta", type: "sure",
     q: "5393 sayılı Belediye Kanunu m.6'ya göre yeni kurulan bir belediyenin sınırları kuruluşunu izleyen ne kadar süre içinde tespit edilir ve kesinleşen sınırlar zorunlu nedenler olmadıkça kaç yıl süreyle değiştirilemez?",
     opts: [
       "3 ay içinde tespit edilir — 5 yıl değiştirilemez",
@@ -405,7 +405,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 7: BÜYÜKŞEHİR BELEDİYESİ KANUNU (5216) ====================
   {
-    id: "p26", ch: 7, subtopic: "Kuruluş Şartı (750.000 Nüfus) ve Sınır", diff: "kolay", type: "olumsuz",
+    id: "p26", ch: 7, subtopic: "Kuruluş Şartları ve Sınırlar", diff: "kolay", type: "olumsuz",
     q: "5216 sayılı Büyükşehir Belediyesi Kanunu hükümlerine göre aşağıdakilerden hangisi yanlıştır?",
     opts: [
       "Toplam nüfusu 750.000'den fazla olan illerin il belediyeleri kanunla büyükşehir belediyesine dönüştürülebilir.",
@@ -491,7 +491,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch8_g4", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p31", ch: 8, subtopic: "Taksitle Ödeme (1/6 Peşin, 5 Yıl) ve Küçük Çiftçi", diff: "orta", type: "istisna",
+    id: "p31", ch: 8, subtopic: "Bedel Ödeme Esasları ve Taksitlendirme", diff: "orta", type: "istisna",
     q: "2942 sayılı Kamulaştırma Kanunu m.3 uyarınca büyük enerji ve sulama projeleri ile iskân projelerinin gerçekleştirilmesi amacıyla yapılan kamulaştırmalarda taksitle ödeme imkânı bulunmasına karşın, kamulaştırılan toprak kime aitse bedelin tamamı her hâlükârda peşin ödenir?",
     opts: [
       "O toprağı doğrudan doğruya işleten küçük çiftçiye",
@@ -511,7 +511,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 9: TAPU KANUNU (2644) ====================
   {
-    id: "p32", ch: 9, subtopic: "Yabancıların Taşınmaz Edinimi (%10 / 30-60 ha)", diff: "kolay", type: "oran",
+    id: "p32", ch: 9, subtopic: "Yabancıların Taşınmaz Edinimi", diff: "kolay", type: "oran",
     q: "2644 sayılı Tapu Kanunu m.35 uyarınca yabancı uyruklu gerçek kişilerin edindikleri taşınmazlar ile bağımsız ve sürekli sınırlı ayni hakların toplam alanı, özel mülkiyete konu ilçe yüzölçümünün en fazla yüzde kaçını geçemez ve kişi başına ülke genelinde azami kaç hektardır?",
     opts: [
       "%5 — 15 hektar",
@@ -567,7 +567,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 10: KADASTRO KANUNU (3402) ====================
   {
-    id: "p35", ch: 10, subtopic: "Kadastro Çalışma Alanı ve İlan (15 Gün)", diff: "kolay", type: "sure",
+    id: "p35", ch: 10, subtopic: "Kadastro Çalışma Alanı ve Başlangıç Duyurusu", diff: "kolay", type: "sure",
     q: "3402 sayılı Kadastro Kanunu m.4 ve m.11 uyarınca kadastrosuna başlanacak mahalle veya köy en az kaç gün önceden duyurulur ve kadastro tutanaklarına göre düzenlenen askı cetvelleri kaç gün süreyle ilan edilir?",
     opts: [
       "15 gün önce duyurulur — 30 gün askıda kalır",
@@ -585,7 +585,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch10_g1", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p36", ch: 10, subtopic: "10 Yıllık Hak Düşürücü Süre (m.12)", diff: "kolay", type: "sure",
+    id: "p36", ch: 10, subtopic: "Kadastro Sonrası Hak Düşürücü Süre", diff: "kolay", type: "sure",
     q: "3402 sayılı Kadastro Kanunu m.12 uyarınca kesinleşen kadastro tutanaklarında belirtilen haklara, sınırlandırma ve tespitlere karşı tutanakların kesinleştiği tarihten itibaren kaç yıl geçtikten sonra kadastrodan önceki hukuki sebeplere dayanarak itiraz olunamaz ve dava açılamaz?",
     opts: ["5 yıl", "10 yıl", "15 yıl", "20 yıl", "3 yıl"],
     ans: 1,
@@ -597,7 +597,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch10_g3", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p37", ch: 10, subtopic: "Askı İlanı (30 Gün) ve İtirazlar", diff: "orta", type: "merci",
+    id: "p37", ch: 10, subtopic: "Askı İlanı ve İtiraz Süreci", diff: "orta", type: "merci",
     q: "3402 sayılı Kadastro Kanunu'na göre 30 günlük askı ilanı süresi içinde kadastro tespitlerine karşı açılacak davalar hangi mahkemede görülür?",
     opts: [
       "Asliye Hukuk Mahkemesi",
@@ -617,7 +617,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 11: YAPI DENETİMİ KANUNU (4708) ====================
   {
-    id: "p38", ch: 11, subtopic: "Taşıyıcı (15 Yıl) ve Taşıyıcı Olmayan (2 Yıl) Sorumluluk", diff: "kolay", type: "sure",
+    id: "p38", ch: 11, subtopic: "Yapı Denetim Sorumluluk Süreleri", diff: "kolay", type: "sure",
     q: "4708 sayılı Yapı Denetimi Hakkında Kanun m.3 uyarınca yapı denetim kuruluşları, yapı kullanma izninin alındığı tarihten itibaren yapının taşıyıcı sisteminden ve taşıyıcı olmayan diğer kısımlarından dolayı sırasıyla kaç yıl süreyle sorumludur?",
     opts: [
       "Taşıyıcı: 10 yıl — Taşıyıcı olmayan: 2 yıl",
@@ -635,7 +635,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch11_g2", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p39", ch: 11, subtopic: "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli (%1,5)", diff: "orta", type: "olumsuz",
+    id: "p39", ch: 11, subtopic: "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli", diff: "orta", type: "olumsuz",
     q: "4708 sayılı Yapı Denetimi Hakkında Kanun hükümlerine göre aşağıdakilerden hangisi yanlıştır?",
     opts: [
       "Yapı denetim hizmet bedeli, yapı yaklaşık maliyetinin %1,5'inden az olamaz.",
@@ -653,7 +653,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch11_g1", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p40", ch: 11, subtopic: "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli (%1,5)", diff: "orta", type: "oncul",
+    id: "p40", ch: 11, subtopic: "Yapı Denetim Kuruluşu Şartları ve Hizmet Bedeli", diff: "orta", type: "oncul",
     q: "4708 sayılı Yapı Denetimi Hakkında Kanun m.5 uyarınca yapı denetimi hizmet sözleşmesinde aşağıdakilerden hangilerinin yer alması zorunludur?\nI. Taahhüt edilen hizmetin konusu, yeri ve inşaat alanı\nII. Hizmet süresi ve yapı denetimi hizmet bedeli\nIII. Yapı denetiminde görev alacak teknik personel listesi",
     opts: ["Yalnız I", "I ve II", "I ve III", "II ve III", "I, II ve III"],
     ans: 4,
@@ -667,7 +667,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 12: 6306 AFET RİSKİ KANUNU ====================
   {
-    id: "p41", ch: 12, subtopic: "Riskli Yapı Tespiti, Tapu Bildirimi (10 Gün) ve İtiraz", diff: "kolay", type: "sure",
+    id: "p41", ch: 12, subtopic: "Riskli Yapı Tespiti, Bildirim ve İtiraz", diff: "kolay", type: "sure",
     q: "6306 sayılı Afet Riski Altındaki Alanların Dönüştürülmesi Hakkında Kanun m.3 uyarınca riskli olarak tespit edilen yapılar, tapu kütüğünün beyanlar hanesinde belirtilmek üzere tespit tarihinden itibaren en geç kaç iş günü içinde ilgili tapu müdürlüğüne bildirilir?",
     opts: ["10 iş günü", "5 iş günü", "15 iş günü", "20 iş günü", "30 gün"],
     ans: 0,
@@ -679,7 +679,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch12_g1", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p42", ch: 12, subtopic: "Yıkım Süresi (Max 90 Gün) ve Salt Çoğunluk (%50+1)", diff: "orta", type: "oran",
+    id: "p42", ch: 12, subtopic: "Yıkım Süreci ve Malik Karar Çoğunluğu", diff: "orta", type: "oran",
     q: "7471 sayılı Kanun ile değişik 6306 sayılı Kanun m.6 uyarınca, üzerindeki riskli yapı yıkıldıktan sonra arsa hâline gelen taşınmazda yeniden bina yaptırılması, kat karşılığı anlaşma veya satış konularında karar alınabilmesi için paydaşların hisseleri oranında hangi çoğunluk yeterlidir?",
     opts: [
       "En az 2/3 çoğunluk",
@@ -717,7 +717,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 13: TAŞINMAZ KİRALARI (TBK) ====================
   {
-    id: "p44", ch: 13, subtopic: "Kira Sözleşmesi, Ayıp ve Güvence Bedeli (3 Ay)", diff: "kolay", type: "sure",
+    id: "p44", ch: 13, subtopic: "Kira Sözleşmesi, Ayıp ve Güvence Bedeli", diff: "kolay", type: "sure",
     q: "6098 sayılı Türk Borçlar Kanunu m.342 uyarınca konut ve çatılı işyeri kiralarında sözleşmeyle kiracıya güvence (depozito) verme borcu getirilmişse, bu güvence en fazla kaç aylık kira bedelini aşamaz?",
     opts: ["1 aylık", "2 aylık", "4 aylık", "3 aylık", "6 aylık"],
     ans: 3,
@@ -817,7 +817,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 15: ALIM-SATIM & İNŞA VERGİLENDİRME ====================
   {
-    id: "p50", ch: 15, subtopic: "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar (m.17/4-p)", diff: "zor", type: "mevzuat",
+    id: "p50", ch: 15, subtopic: "Taşınmaz Teslimlerinde KDV Oranları ve İstisnalar", diff: "zor", type: "mevzuat",
     q: "7555 sayılı Kanun (20.07.2025) ve 7566 sayılı Kanun (yürürlük 01.01.2026) ile güncellenen 3065 sayılı KDV Kanunu m.17/4-p kapsamında taşınmaz satışlarında KDV istisnası tanınan kurumlar arasına yeni eklenenler aşağıdakilerden hangisinde doğru verilmiştir?",
     opts: [
       "Yalnızca serbest bölgeler ve organize sanayi bölgeleri",
@@ -855,7 +855,7 @@ const QUESTIONS_PILOT = [
 
   // ==================== BÖLÜM 16: KİRA GELİRİ VERGİLENDİRME (GMSİ) ====================
   {
-    id: "p52", ch: 16, subtopic: "Götürü (%15 / 2 Yıl) ve Gerçek Gider (Konut Faizi Hariç)", diff: "zor", type: "mevzuat",
+    id: "p52", ch: 16, subtopic: "Götürü ve Gerçek Gider Yöntemleri", diff: "zor", type: "mevzuat",
     q: "19.12.2025 tarihinde yürürlüğe giren 7566 sayılı Kanun m.1 ile 193 sayılı Gelir Vergisi Kanunu m.74/4'te yapılan değişiklik uyarınca, gayrimenkul sermaye iradında gerçek gider yöntemini seçen bir mükellefin kredi faizi indirimi hakkında aşağıdakilerden hangisi doğrudur?",
     opts: [
       "Hem konut hem işyeri kiralarında kredi faizlerinin tamamı gider olarak indirilebilir.",
@@ -873,7 +873,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch16_g2", pastPattern: false, origin: "pilot_2026"
   },
   {
-    id: "p53", ch: 16, subtopic: "GMSİ Kapsamı ve Mesken İstisnası (2026: 58.000 TL)", diff: "orta", type: "hesaplama",
+    id: "p53", ch: 16, subtopic: "GMSİ Kapsamı ve Mesken İstisnası", diff: "orta", type: "hesaplama",
     q: "Başka herhangi bir beyana tabi geliri bulunmayan Bayan (S), 2026 takvim yılında tek konutundan toplam 258.000 TL kira geliri elde etmiş ve götürü gider yöntemini seçmiştir. 332 Seri No.lu GVK Tebliği (2026 mesken istisnası: 58.000 TL) uyarınca Bayan (S)'nin beyan edeceği safi kira geliri (vergi matrahı) kaç TL'dir?",
     opts: [
       "170.000 TL",
@@ -891,7 +891,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch16_g1", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p54", ch: 16, subtopic: "GMSİ Kapsamı ve Mesken İstisnası (2026: 58.000 TL)", diff: "orta", type: "istisna",
+    id: "p54", ch: 16, subtopic: "GMSİ Kapsamı ve Mesken İstisnası", diff: "orta", type: "istisna",
     q: "193 sayılı Gelir Vergisi Kanunu m.70 uyarınca aşağıdakilerden hangisinden elde edilen gelir Gayrimenkul Sermaye İradı (GMSİ) olarak nitelendirilmez?",
     opts: [
       "Vakfın gelirinden hizmet karşılığı olmayarak alınan hisseler",
@@ -929,7 +929,7 @@ const QUESTIONS_PILOT = [
     verifiedAt: "2026-12-06", verifyStatus: "verified", groupId: "ch17_g3", pastPattern: true, origin: "pilot_2026"
   },
   {
-    id: "p56", ch: 17, subtopic: "Genel Kurul, Yönetim ve Denetleme Kurulu (3 Yıl)", diff: "orta", type: "coklu",
+    id: "p56", ch: 17, subtopic: "Genel Kurul, Yönetim ve Denetleme Kurulu", diff: "orta", type: "coklu",
     q: "29.08.2025 tarihli 10288 sayılı CBK ile değişik TDUB Statüsü (m.16, m.20, m.28) uyarınca aşağıdakilerden hangisi doğrudur?",
     opts: [
       "Yönetim Kurulu ve Denetleme Kurulu üyelerinin görev süresi 2 yıldır.",
