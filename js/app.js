@@ -1,24 +1,22 @@
-// SPL 1019 Akıllı Sınav Hazırlık Platformu — Modüler Uygulama Motoru
-// Tüm veri localStorage'da saklanır; mevcut spl_1019_study_state_v1 verisi korunur.
+// SPL 1019 Gayrimenkul Mevzuatı — Redesign Engine (Linear / Notion / UWorld / Swiss)
+// Tüm kullanıcı verileri localStorage (spl_1019_study_state_v1) içinde otomatik korunur.
 
 const QUESTIONS = [...QUESTIONS_LEGACY, ...QUESTIONS_PILOT].filter(q => q.verifyStatus === "verified");
 const STORAGE_KEY = "spl_1019_study_state_v1";
 const LETTERS = ["A", "B", "C", "D", "E"];
 const DIFF_LABELS = { kolay: "Kolay", orta: "Orta", zor: "Zor" };
+const GENERIC_WRONG_EXP = "Bu seçenek ilgili mevzuat hükmüyle (bkz. çözüm) çelişmektedir.";
 
-const STUDY_MODES = [
-  { id: "all", label: "Genel Tekrar", desc: "Tüm doğrulanmış sorular" },
-  { id: "chapter", label: "Konu Bazlı", desc: "Seçili bölüm soruları" },
-  { id: "page_range", label: "Sayfa Aralığı", desc: "SPL PDF sayfa aralığı" },
-  { id: "mistakes", label: "Yanlış Konular", desc: "Hata yaptığın soru ve konular" },
-  { id: "due_sr", label: "Akıllı Tekrar (Varyasyon)", desc: "1-3-7 gün vadesi gelen kavramlar" },
-  { id: "sure", label: "Süre & Zamanaşımı", desc: "Gün, ay ve yıl süreleri" },
-  { id: "oran", label: "Oran & Çoğunluk", desc: "Yüzde, nisap ve pay oranları" },
-  { id: "merci", label: "Yetkili Kurumlar", desc: "Onay ve karar mercileri" },
-  { id: "istisna", label: "İstisna & Olumsuz", desc: "İstisnalar ve 'değildir' kökleri" },
-  { id: "zor", label: "Zor Sorular", desc: "Yüksek zorluk düzeyi" },
-  { id: "past_pattern", label: "Geçmiş Sınav Tarzı", desc: "Finansed 2017–2022 analizinden özgün" }
-];
+const NAV_TITLES = {
+  overview: "Genel Bakış",
+  curriculum: "Müfredat",
+  solve: "Soru Çöz",
+  exams: "Deneme Sınavları",
+  review: "Tekrar Kuyruğu",
+  performance: "Performans",
+  sources: "Kaynaklar",
+  settings: "Ayarlar"
+};
 
 function todayStr() {
   const d = new Date();
@@ -38,17 +36,45 @@ function defaultState() {
     theme: "system",
     chapterPages: {},
     readChapters: {},
-    candidateNotes: []
+    candidateNotes: [],
+    flaggedQuestions: {},
+    reportedIssues: [],
+    savedPresets: [],
+    activeSession: null,
+    lastCompletedExam: null
   };
 }
 
 let state = loadState();
+let currentRoute = "overview";
+let examTimerHandle = null;
+let expandedChapters = new Set();
+let uiState = {
+  solveView: "builder", // "builder" | "session"
+  builder: {
+    scope: "all",       // "all" | "chapter" | "page_range"
+    ch: "1",
+    pageStart: "",
+    pageEnd: "",
+    count: 10,
+    diff: "all",
+    type: "all",
+    mode: "practice"    // "practice" | "exam"
+  },
+  reviewTab: "queue",   // "queue" | "cards" | "traps"
+  reviewGroup: "chapter", // "chapter" | "error" | "due"
+  fcFilter: "all",
+  fcFlipped: false,
+  trapSearch: "",
+  sourcesTab: "updates", // "updates" | "experience" | "inventory"
+  reportOpenFor: null
+};
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    return { ...defaultState(), ...JSON.parse(raw) };
   } catch (e) {
     return defaultState();
   }
@@ -58,13 +84,20 @@ function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (e) {}
-  updateHeaderAndBadges();
+  updateChrome();
+}
+
+function esc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function daysUntilExam() {
   const target = new Date((state.examDate || EXAM_RULES.examDate) + "T09:00:00");
-  const now = new Date();
-  return Math.max(0, Math.ceil((target - now) / 86400000));
+  return Math.max(0, Math.ceil((target - new Date()) / 86400000));
 }
 
 function applyTheme() {
@@ -72,20 +105,69 @@ function applyTheme() {
   if (state.theme === "dark") root.setAttribute("data-theme", "dark");
   else if (state.theme === "light") root.setAttribute("data-theme", "light");
   else root.removeAttribute("data-theme");
-  const btn = document.getElementById("theme-toggle-btn");
-  if (btn) {
-    const labels = { system: "Tema: Oto", light: "Tema: Açık", dark: "Tema: Koyu" };
-    btn.textContent = labels[state.theme] || "Tema";
-  }
 }
 
-function cycleTheme() {
-  const order = ["system", "light", "dark"];
-  state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
+function setTheme(theme) {
+  state.theme = theme;
   applyTheme();
   saveState();
+  if (currentRoute === "settings") render();
 }
 
+// ==================== MOBILE DRAWER & ROUTING ====================
+function openMobileMenu() {
+  document.getElementById("app-sidebar").classList.add("open");
+  document.getElementById("drawer-backdrop").classList.add("open");
+}
+
+function closeMobileMenu() {
+  document.getElementById("app-sidebar").classList.remove("open");
+  document.getElementById("drawer-backdrop").classList.remove("open");
+}
+
+function navigate(route) {
+  currentRoute = route;
+  closeMobileMenu();
+  if (typeof window !== "undefined" && window.scrollTo) window.scrollTo(0, 0);
+  if (route === "solve" && state.activeSession && !state.activeSession.finished && state.activeSession.kind !== "official_exam") {
+    uiState.solveView = "session";
+  }
+  updateChrome();
+  render();
+}
+
+function updateChrome() {
+  const rem = daysUntilExam();
+  const cdText = rem > 0 ? `${rem} gün` : "Bugün";
+  const sbCd = document.getElementById("sb-countdown");
+  const mbCd = document.getElementById("mobile-countdown");
+  if (sbCd) sbCd.textContent = cdText;
+  if (mbCd) mbCd.textContent = rem > 0 ? `Sınava ${rem} gün` : "Sınav Günü";
+
+  const today = todayStr();
+  const xp = state.dailyXP.date === today ? state.dailyXP.xp : 0;
+  const sbXp = document.getElementById("sb-xp");
+  if (sbXp) sbXp.textContent = `${xp}/${state.dailyXP.goal || 50} XP`;
+
+  const qBadge = document.getElementById("nav-q-badge");
+  if (qBadge) qBadge.textContent = QUESTIONS.length;
+
+  const reviewCount = getReviewQueueItems().length;
+  const rBadge = document.getElementById("nav-review-badge");
+  if (rBadge) {
+    rBadge.textContent = reviewCount;
+    rBadge.classList.toggle("hidden", reviewCount === 0);
+  }
+
+  const mTitle = document.getElementById("mobile-view-title");
+  if (mTitle) mTitle.textContent = NAV_TITLES[currentRoute] || "SPL 1019";
+
+  document.querySelectorAll("[data-nav]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.nav === currentRoute);
+  });
+}
+
+// ==================== LEARNING ENGINE (STATS, SR, ERRORS) ====================
 function addXP(amount) {
   const today = todayStr();
   if (state.dailyXP.date !== today) {
@@ -93,22 +175,19 @@ function addXP(amount) {
   }
   state.dailyXP.xp += amount;
   if (state.streak.lastDate !== today) {
-    if (!state.streak.lastDate) {
-      state.streak.count = 1;
-    } else {
+    if (!state.streak.lastDate) state.streak.count = 1;
+    else {
       const prev = new Date(state.streak.lastDate + "T00:00:00");
       const curr = new Date(today + "T00:00:00");
-      const diffDays = Math.round((curr - prev) / 86400000);
-      state.streak.count = diffDays === 1 ? state.streak.count + 1 : 1;
+      state.streak.count = Math.round((curr - prev) / 86400000) === 1 ? state.streak.count + 1 : 1;
     }
     state.streak.lastDate = today;
   }
-  saveState();
 }
 
 function getQStat(qid) {
   if (!state.qStats[qid]) {
-    state.qStats[qid] = { attempts: 0, correct: 0, wrongStreak: 0, lastResult: null, lastConf: null, highConfWrong: 0, lastAt: 0 };
+    state.qStats[qid] = { attempts: 0, correct: 0, wrongStreak: 0, lastResult: null, lastAt: 0 };
   }
   return state.qStats[qid];
 }
@@ -125,33 +204,30 @@ function inferErrorCategory(q) {
 
 function scheduleQuestionSR(qid, isCorrect) {
   const now = Date.now();
-  const remDays = daysUntilExam();
-  // 1 gün -> 3 gün -> 7 gün; sınav 10 günden azsa aralıklar dinamik sıkıştırılır
-  const scale = remDays <= 5 ? 0.4 : remDays <= 14 ? 0.65 : 1;
-  const baseIntervals = [1, 3, 7];
+  const rem = daysUntilExam();
+  const scale = rem <= 5 ? 0.4 : rem <= 14 ? 0.65 : 1;
+  const intervals = [1, 3, 7];
   const prev = state.qSR[qid] || { stage: 0, nextDue: 0, lastCorrect: false };
   if (!isCorrect) {
-    const days = Math.max(0.5, baseIntervals[0] * scale);
-    state.qSR[qid] = { stage: 0, nextDue: now + days * 86400000, lastCorrect: false };
+    const days = Math.max(0.5, intervals[0] * scale);
+    state.qSR[qid] = { stage: 0, nextDue: now + days * 86400000, lastCorrect: false, intervalLabel: "1 gün" };
   } else {
     const nextStage = Math.min(2, prev.lastCorrect ? prev.stage + 1 : 1);
-    const days = Math.max(1, Math.round(baseIntervals[nextStage] * scale));
-    state.qSR[qid] = { stage: nextStage, nextDue: now + days * 86400000, lastCorrect: true };
+    const days = Math.max(1, Math.round(intervals[nextStage] * scale));
+    state.qSR[qid] = { stage: nextStage, nextDue: now + days * 86400000, lastCorrect: true, intervalLabel: `${days} gün` };
   }
 }
 
-function recordAnswer(qid, isCorrect, confidence) {
+function recordAnswer(qid, isCorrect) {
   const s = getQStat(qid);
   s.attempts += 1;
   s.lastResult = isCorrect;
-  s.lastConf = confidence || "orta";
   s.lastAt = Date.now();
   if (isCorrect) {
     s.correct += 1;
     s.wrongStreak = 0;
   } else {
     s.wrongStreak += 1;
-    if (confidence === "emin") s.highConfWrong += 1;
     const q = QUESTIONS.find(x => x.id === qid);
     if (q) {
       state.errorLogs.push({
@@ -163,14 +239,15 @@ function recordAnswer(qid, isCorrect, confidence) {
         confirmed: false,
         ts: Date.now()
       });
-      if (state.errorLogs.length > 500) state.errorLogs = state.errorLogs.slice(-500);
+      if (state.errorLogs.length > 600) state.errorLogs = state.errorLogs.slice(-600);
     }
   }
   scheduleQuestionSR(qid, isCorrect);
   addXP(isCorrect ? 5 : 2);
+  saveState();
 }
 
-function updateLastErrorCategory(qid, cat) {
+function updateErrorCategory(qid, cat) {
   for (let i = state.errorLogs.length - 1; i >= 0; i--) {
     if (state.errorLogs[i].qid === qid) {
       state.errorLogs[i].cat = cat;
@@ -179,480 +256,112 @@ function updateLastErrorCategory(qid, cat) {
     }
   }
   saveState();
-  if (currentTab === "practice") renderPracticeView();
+  render();
 }
 
-function getDueSRQuestions() {
+function getReviewQueueItems() {
   const now = Date.now();
-  const dueGroups = new Set();
-  const dueDirect = [];
-  for (const [qid, sr] of Object.entries(state.qSR || {})) {
-    if (sr.nextDue && sr.nextDue <= now) {
-      const q = QUESTIONS.find(x => x.id === qid);
-      if (q) {
-        dueDirect.push(q);
-        if (q.groupId) dueGroups.add(q.groupId);
-      }
+  const items = [];
+  const seen = new Set();
+  for (const q of QUESTIONS) {
+    const st = state.qStats[q.id];
+    const sr = state.qSR[q.id];
+    const isWrong = st && st.attempts > 0 && (st.lastResult === false || st.wrongStreak > 0);
+    const isDue = sr && sr.nextDue && sr.nextDue <= now;
+    if ((isWrong || isDue) && !seen.has(q.id)) {
+      seen.add(q.id);
+      const lastErr = [...(state.errorLogs || [])].reverse().find(e => e.qid === q.id);
+      const errObj = ERROR_CATEGORIES.find(e => e.id === (lastErr ? lastErr.cat : inferErrorCategory(q)));
+      const variations = QUESTIONS.filter(x => x.groupId === q.groupId && x.id !== q.id);
+      const reason = isWrong
+        ? `Son çözüm yanlış (${errObj ? errObj.label : "Bilgi eksikliği"})`
+        : `Tekrar vadesi geldi (${sr.intervalLabel || "1-3-7 gün"})`;
+      items.push({
+        q,
+        isWrong,
+        isDue,
+        errorCat: lastErr ? lastErr.cat : inferErrorCategory(q),
+        errorLabel: errObj ? errObj.label : "Bilgi eksikliği",
+        reason,
+        nextDue: sr ? sr.nextDue : now,
+        variationCount: variations.length,
+        variationId: variations.length > 0 ? variations[0].id : null
+      });
     }
   }
-  // Akıllı varyasyon: Aynı kavram grubundaki (groupId) FARKLI bir soruyu öne çıkar!
-  const picked = [];
-  const used = new Set();
-  for (const dq of dueDirect) {
-    const variations = QUESTIONS.filter(x => x.groupId === dq.groupId && x.id !== dq.id && !used.has(x.id));
-    if (variations.length > 0) {
-      // En az çözülen varyasyonu seç
-      variations.sort((a, b) => getQStat(a.id).attempts - getQStat(b.id).attempts);
-      picked.push({ ...variations[0], _isVariationOf: dq.id });
-      used.add(variations[0].id);
-    } else if (!used.has(dq.id)) {
-      picked.push(dq);
-      used.add(dq.id);
-    }
-  }
-  return picked;
+  return items.sort((a, b) => (b.isWrong - a.isWrong) || (a.nextDue - b.nextDue));
 }
 
-function getFCStat(fid) {
-  if (!state.fcStats[fid]) {
-    state.fcStats[fid] = { ease: 2.5, interval: 0, reps: 0, due: 0 };
-  }
-  return state.fcStats[fid];
+function getChapterPageRange(chId) {
+  const c = state.chapterPages && state.chapterPages[chId];
+  if (c && c.start && c.end) return { start: Number(c.start), end: Number(c.end), calibrated: true };
+  return { start: null, end: null, calibrated: false };
 }
 
-function rateFlashcard(fid, quality) {
-  const s = getFCStat(fid);
-  const now = Date.now();
-  const remDays = daysUntilExam();
-  const scale = remDays <= 10 ? 0.6 : 1;
-  if (quality === 0) {
-    s.reps = 0;
-    s.interval = 0;
-    s.ease = Math.max(1.3, s.ease - 0.2);
-    s.due = now + 5 * 60 * 1000;
-  } else {
-    if (s.reps === 0) s.interval = 1;
-    else if (s.reps === 1) s.interval = Math.max(1, Math.round(3 * scale));
-    else {
-      const mult = quality === 1 ? 1.2 : quality === 2 ? s.ease : s.ease * 1.3;
-      s.interval = Math.max(1, Math.round(s.interval * mult * scale));
-    }
-    s.reps += 1;
-    if (quality === 1) s.ease = Math.max(1.3, s.ease - 0.15);
-    if (quality === 3) s.ease = Math.min(3.0, s.ease + 0.15);
-    s.due = now + s.interval * 86400000;
-  }
-  addXP(3);
-}
-
-function getDueFlashcards(chapterFilter) {
-  const now = Date.now();
-  return FLASHCARDS.filter(c => {
-    if (chapterFilter && chapterFilter !== "all" && c.ch !== Number(chapterFilter)) return false;
-    const s = getFCStat(c.id);
-    return s.due <= now;
-  });
-}
-
-function getMistakeQuestions() {
-  return QUESTIONS.filter(q => {
-    const s = state.qStats[q.id];
-    return s && s.attempts > 0 && (s.lastResult === false || s.wrongStreak > 0);
-  });
-}
-
-function getHighConfWrongQuestions() {
-  return QUESTIONS.filter(q => {
-    const s = state.qStats[q.id];
-    return s && s.highConfWrong > 0;
-  });
-}
-
-function computeChapterMastery(chId) {
+function computeChapterStats(chId) {
   const qs = QUESTIONS.filter(q => q.ch === chId);
-  let attempted = 0, correctTotal = 0, attemptsTotal = 0, mastered = 0;
+  let solved = 0, correct = 0, attempts = 0, mastered = 0, due = 0;
+  const now = Date.now();
   for (const q of qs) {
     const s = state.qStats[q.id];
+    const sr = state.qSR[q.id];
     if (s && s.attempts > 0) {
-      attempted++;
-      correctTotal += s.correct;
-      attemptsTotal += s.attempts;
-      if (s.lastResult === true && s.correct / s.attempts >= 0.65) mastered++;
+      solved++;
+      correct += s.correct;
+      attempts += s.attempts;
+      if (s.lastResult === true && s.correct / s.attempts >= 0.7) mastered++;
+      if (s.lastResult === false || (sr && sr.nextDue && sr.nextDue <= now)) due++;
     }
   }
-  const acc = attemptsTotal > 0 ? Math.round((correctTotal / attemptsTotal) * 100) : 0;
-  const pct = qs.length > 0 ? Math.round((mastered / qs.length) * 100) : 0;
-  return { total: qs.length, attempted, mastered, acc, pct };
+  const acc = attempts > 0 ? Math.round((correct / attempts) * 100) : null;
+  let status = "Başlanmadı";
+  let statusTone = "";
+  if (solved > 0) {
+    if (mastered >= Math.ceil(qs.length * 0.7) && acc >= 75) { status = "Öğrenildi"; statusTone = "tag-success"; }
+    else if (acc < 60) { status = "Zayıf"; statusTone = "tag-danger"; }
+    else { status = "Gelişiyor"; statusTone = "tag-warning"; }
+  }
+  return { total: qs.length, solved, attempts, acc, mastered, due, status, statusTone };
 }
 
-function computeReadinessBreakdown() {
-  // 1. Konu kapsamı (40%)
-  let weightedCov = 0, totalWeight = 0;
-  let totalCorrect = 0, totalAttempts = 0;
-  for (const ch of CHAPTERS) {
-    const m = computeChapterMastery(ch.id);
-    weightedCov += (m.total ? (m.attempted / m.total) * 100 : 0) * ch.weight;
-    totalWeight += ch.weight;
-  }
-  const coverageScore = totalWeight ? Math.round(weightedCov / totalWeight) : 0;
-
-  // 2. Varyasyon ve soru başarısı (35%)
+function computeMetrics() {
+  let uniqueSolved = 0, totalCorrect = 0, totalAnswers = 0;
   const groupPerf = {};
   for (const q of QUESTIONS) {
     const s = state.qStats[q.id];
     if (s && s.attempts > 0) {
+      uniqueSolved++;
       totalCorrect += s.correct;
-      totalAttempts += s.attempts;
+      totalAnswers += s.attempts;
       const g = q.groupId || q.id;
       if (!groupPerf[g]) groupPerf[g] = { c: 0, a: 0 };
       groupPerf[g].c += s.correct;
       groupPerf[g].a += s.attempts;
     }
   }
-  const overallAcc = totalAttempts ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
-  const groupKeys = Object.keys(groupPerf);
-  const variationScore = groupKeys.length
-    ? Math.round((groupKeys.filter(k => groupPerf[k].c / groupPerf[k].a >= 0.7).length / groupKeys.length) * 100)
+  const accuracy = totalAnswers > 0 ? Math.round((totalCorrect / totalAnswers) * 100) : 0;
+  const coveragePct = Math.round((uniqueSolved / QUESTIONS.length) * 100);
+  const gKeys = Object.keys(groupPerf);
+  const variationPct = gKeys.length
+    ? Math.round((gKeys.filter(k => groupPerf[k].c / groupPerf[k].a >= 0.7).length / gKeys.length) * 100)
     : 0;
-
-  // 3. Son deneme performansı (25%)
   const recentExams = (state.examHistory || []).slice(0, 3);
-  const examScore = recentExams.length
+  const examAvg = recentExams.length
     ? Math.round(recentExams.reduce((s, e) => s + e.score, 0) / recentExams.length)
-    : overallAcc;
+    : null;
 
-  const composite = totalAttempts === 0
-    ? 0
-    : Math.round(coverageScore * 0.4 + ((overallAcc + variationScore) / 2) * 0.35 + examScore * 0.25);
+  // Damped readiness score (prevents 1 question from inflating readiness to 60!)
+  const sampleConfidence = Math.min(1, uniqueSolved / 40);
+  const rawScore = coveragePct * 0.35 + accuracy * 0.25 + variationPct * 0.2 + (examAvg !== null ? examAvg : accuracy) * 0.2;
+  const readiness = Math.round(rawScore * sampleConfidence);
 
-  return { composite, coverageScore, variationScore, overallAcc, examScore, totalAttempts };
+  const readChaptersCount = CHAPTERS.filter(c => state.readChapters && state.readChapters[c.id]).length;
+  const readPct = Math.round((readChaptersCount / CHAPTERS.length) * 100);
+
+  return { uniqueSolved, totalAnswers, accuracy, coveragePct, variationPct, examAvg, readiness, readChaptersCount, readPct };
 }
 
-function getChapterPageRange(chId) {
-  const custom = state.chapterPages && state.chapterPages[chId];
-  if (custom && custom.start && custom.end) return { start: Number(custom.start), end: Number(custom.end), calibrated: true };
-  return { start: null, end: null, calibrated: false };
-}
-
-function getReadPagesSummary() {
-  let readChaptersCount = 0;
-  let readPagesCount = 0;
-  let totalCalibratedPages = 0;
-  for (const ch of CHAPTERS) {
-    const p = getChapterPageRange(ch.id);
-    if (p.calibrated) totalCalibratedPages += Math.max(0, p.end - p.start + 1);
-    if (state.readChapters && state.readChapters[ch.id]) {
-      readChaptersCount++;
-      if (p.calibrated) readPagesCount += Math.max(0, p.end - p.start + 1);
-    }
-  }
-  return {
-    readChaptersCount,
-    curriculumPct: Math.round((readChaptersCount / CHAPTERS.length) * 100),
-    readPagesCount,
-    totalCalibratedPages
-  };
-}
-
-function esc(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function updateHeaderAndBadges() {
-  const today = todayStr();
-  const xp = state.dailyXP.date === today ? state.dailyXP.xp : 0;
-  document.getElementById("hdr-streak").textContent = state.streak.count;
-  document.getElementById("hdr-xp").textContent = `${xp}/${state.dailyXP.goal || 50}`;
-  document.getElementById("hdr-qcount").textContent = QUESTIONS.length;
-
-  const rem = daysUntilExam();
-  const cd = document.getElementById("hdr-countdown");
-  if (cd) cd.textContent = rem > 0 ? `Sınava ${rem} gün (18 Ara 2026)` : "Sınav Günü!";
-
-  const dueCount = getDueFlashcards("all").length + getDueSRQuestions().length;
-  const dueBadge = document.getElementById("nav-due-badge");
-  dueBadge.textContent = dueCount;
-  dueBadge.classList.toggle("hidden", dueCount === 0);
-
-  const mistakeCount = getMistakeQuestions().length;
-  const mBadge = document.getElementById("nav-mistakes-badge");
-  mBadge.textContent = mistakeCount;
-  mBadge.classList.toggle("hidden", mistakeCount === 0);
-}
-
-let currentTab = "dashboard";
-function switchTab(tab) {
-  currentTab = tab;
-  document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
-  const target = document.getElementById("view-" + tab);
-  if (target) target.classList.remove("hidden");
-  document.querySelectorAll(".tab-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tab);
-  });
-  if (tab === "dashboard") renderDashboard();
-  else if (tab === "exam") renderExamView();
-  else if (tab === "practice") renderPracticeView();
-  else if (tab === "flashcards") renderFlashcardsView();
-  else if (tab === "traps") renderTrapsView();
-  else if (tab === "notes") renderNotesView();
-  else if (tab === "sources") renderSourcesView();
-}
-
-// ==================== 1. GELİŞMİŞ PERFORMANS PANELİ (DASHBOARD) ====================
-function renderExamTrendSVG(history) {
-  if (!history || history.length === 0) {
-    return `<div class="h-28 flex items-center justify-center text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg border border-dashed border-[var(--border)]">Henüz deneme çözülmedi. İlk 25 soruluk e-LS denemeni başlat.</div>`;
-  }
-  const items = history.slice(0, 8).reverse();
-  const w = 360, h = 110, padX = 24, padY = 16;
-  const step = items.length > 1 ? (w - padX * 2) / (items.length - 1) : 0;
-  const yFor = s => h - padY - (Math.min(100, Math.max(0, s)) / 100) * (h - padY * 2);
-  const pts = items.map((e, i) => `${padX + i * step},${yFor(e.score)}`).join(" ");
-  return `
-    <svg viewBox="0 0 ${w} ${h}" class="w-full h-28 overflow-visible">
-      <line x1="${padX}" y1="${yFor(60)}" x2="${w - padX}" y2="${yFor(60)}" stroke="var(--success)" stroke-dasharray="3 3" stroke-width="1" opacity="0.6" />
-      <text x="${w - padX + 3}" y="${yFor(60) + 3}" font-size="9" fill="var(--success)">60</text>
-      <line x1="${padX}" y1="${yFor(50)}" x2="${w - padX}" y2="${yFor(50)}" stroke="var(--warning)" stroke-dasharray="3 3" stroke-width="1" opacity="0.6" />
-      <text x="${w - padX + 3}" y="${yFor(50) + 3}" font-size="9" fill="var(--warning)">50</text>
-      ${items.length > 1 ? `<polyline fill="none" stroke="var(--primary)" stroke-width="2" points="${pts}" />` : ""}
-      ${items.map((e, i) => {
-        const cx = padX + i * step, cy = yFor(e.score);
-        return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--primary)" />
-                <text x="${cx}" y="${cy - 7}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--foreground)">${e.score}</text>`;
-      }).join("")}
-    </svg>
-  `;
-}
-
-function renderDashboard() {
-  const rb = computeReadinessBreakdown();
-  const mistakes = getMistakeQuestions().length;
-  const dueSR = getDueSRQuestions().length;
-  const dueCards = getDueFlashcards("all").length;
-  const solvedUnique = QUESTIONS.filter(q => state.qStats[q.id] && state.qStats[q.id].attempts > 0).length;
-  const readSum = getReadPagesSummary();
-  const remDays = daysUntilExam();
-  const today = todayStr();
-  const todayXP = state.dailyXP.date === today ? state.dailyXP.xp : 0;
-  const xpPct = Math.min(100, Math.round((todayXP / (state.dailyXP.goal || 50)) * 100));
-
-  const weakChapters = CHAPTERS
-    .map(c => ({ ...c, m: computeChapterMastery(c.id) }))
-    .sort((a, b) => (a.m.pct - b.m.pct) || (b.weight - a.weight))
-    .slice(0, 4);
-
-  // Error category distribution
-  const errCounts = {};
-  for (const e of (state.errorLogs || [])) errCounts[e.cat] = (errCounts[e.cat] || 0) + 1;
-  const topErrors = ERROR_CATEGORIES
-    .map(c => ({ ...c, count: errCounts[c.id] || 0 }))
-    .filter(c => c.count > 0)
-    .sort((a, b) => b.count - a.count);
-
-  const el = document.getElementById("view-dashboard");
-  el.innerHTML = `
-    <!-- Top Swiss KPI Strip -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
-          <span>Hazır Olma Tahmini</span>
-          <span class="text-[var(--primary)]">Sınava ${remDays} gün</span>
-        </div>
-        <div class="text-3xl font-extrabold tracking-tight">${rb.composite}<span class="text-sm font-normal text-[var(--muted-foreground)]">/100</span></div>
-        <div class="text-[11px] text-[var(--muted-foreground)]">Kapsam %${rb.coverageScore} • Varyasyon %${rb.variationScore} • Deneme ${rb.examScore}</div>
-        <p class="text-[10px] text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]">Tahmini çalışma göstergesidir; resmî sınav sonucu garantisi değildir.</p>
-      </div>
-
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
-          <span>Genel Başarı &amp; Banka</span>
-          <span class="text-[var(--success)]">${QUESTIONS.length} Doğrulanmış</span>
-        </div>
-        <div class="text-3xl font-extrabold tracking-tight">%${rb.overallAcc}</div>
-        <div class="text-xs text-[var(--muted-foreground)]">${solvedUnique}/${QUESTIONS.length} özgün soru çözüldü (${rb.totalAttempts} deneme)</div>
-        <div class="w-full h-1.5 bg-[var(--content)] rounded-full overflow-hidden">
-          <div class="h-full bg-[var(--primary)]" style="width:${Math.round((solvedUnique / QUESTIONS.length) * 100)}%"></div>
-        </div>
-      </div>
-
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
-          <span>Okunan SPL &amp; Müfredat</span>
-          <span>${readSum.readChaptersCount}/17 Bölüm</span>
-        </div>
-        <div class="text-3xl font-extrabold tracking-tight">%${readSum.curriculumPct}</div>
-        <div class="text-xs text-[var(--muted-foreground)]">
-          ${readSum.totalCalibratedPages > 0 ? `${readSum.readPagesCount}/${readSum.totalCalibratedPages} kalibre SPL sayfası` : "Sayfa takibi için Cep Notları'ndan PDF sayfalarını gir"}
-        </div>
-        <button onclick="switchTab('notes')" class="text-[11px] font-semibold text-[var(--primary)] hover:underline">Okunan bölümleri işaretle →</button>
-      </div>
-
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] font-semibold">
-          <span>Günlük Hedef &amp; Tekrar</span>
-          <span>${todayXP}/${state.dailyXP.goal || 50} XP</span>
-        </div>
-        <div class="text-3xl font-extrabold tracking-tight">${dueSR + dueCards}<span class="text-sm font-normal text-[var(--muted-foreground)]"> bekleyen</span></div>
-        <div class="text-xs text-[var(--muted-foreground)]">${dueSR} soru varyasyonu • ${dueCards} kart • ${mistakes} aktif yanlış</div>
-        <div class="w-full h-1.5 bg-[var(--content)] rounded-full overflow-hidden">
-          <div class="h-full bg-[var(--success)]" style="width:${xpPct}%"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Quick Action Bar -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-      <button onclick="startNewExam(); switchTab('exam');" class="text-left p-3.5 rounded-xl bg-[var(--foreground)] text-[var(--card)] hover:opacity-90 transition">
-        <div class="text-xs font-bold">25 Soruluk e-LS Denemesi</div>
-        <div class="text-[11px] opacity-80 mt-0.5">45 dk • Baraj 50 / Ort. 60</div>
-      </button>
-      <button onclick="openPracticeMode('page_range')" class="text-left p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">
-        <div class="text-xs font-bold">Sayfa Bazlı Test Oluştur</div>
-        <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Okuduğun SPL sayfalarından test</div>
-      </button>
-      <button onclick="openPracticeMode('due_sr')" class="text-left p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">
-        <div class="text-xs font-bold">Akıllı Tekrar (${dueSR} Varyasyon)</div>
-        <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">1-3-7 gün dinamik tekrar</div>
-      </button>
-      <button onclick="openPracticeMode('past_pattern')" class="text-left p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] transition">
-        <div class="text-xs font-bold">Geçmiş Sınav Tarzı</div>
-        <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">Finansed 2017–2022 analizli</div>
-      </button>
-    </div>
-
-    <!-- Analytics 2-Column Grid -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-      <!-- Deneme Puan Trendi -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Son Denemelerde Puan Değişimi</h2>
-          <span class="text-[11px] text-[var(--muted-foreground)]">Baraj: 50 • Ort: 60</span>
-        </div>
-        ${renderExamTrendSVG(state.examHistory)}
-      </div>
-
-      <!-- Yanlış Analizi & Karıştırılan Kavramlar -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-bold">Yanlış Analizi (6 Kategori)</h2>
-          <span class="text-[11px] text-[var(--muted-foreground)]">${(state.errorLogs || []).length} kayıt</span>
-        </div>
-        ${topErrors.length === 0 ? `
-          <div class="h-28 flex items-center justify-center text-xs text-[var(--muted-foreground)] bg-[var(--content)] rounded-lg border border-dashed border-[var(--border)]">
-            Soru çözdükçe hata nedenlerin (bilgi, kavram, süre/oran, istisna, kök, hesap) burada sınıflandırılır.
-          </div>
-        ` : `
-          <div class="space-y-2">
-            ${topErrors.map(e => {
-              const pct = Math.round((e.count / state.errorLogs.length) * 100);
-              return `
-                <div>
-                  <div class="flex justify-between text-xs mb-0.5">
-                    <span class="font-medium">${e.label}</span>
-                    <span class="text-[var(--muted-foreground)]">${e.count} (%${pct})</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-[var(--content)] rounded-full overflow-hidden">
-                    <div class="h-full bg-[var(--error)]" style="width:${pct}%"></div>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `}
-      </div>
-    </div>
-
-    <!-- Zayıf Konular & 17 Bölüm Matrisi -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold">17 Resmî SPL Bölümü — Konu Bazlı Başarı</h2>
-          <p class="text-[11px] text-[var(--muted-foreground)]">Öncelikli çalışman gereken zayıf konular: ${weakChapters.map(w => w.short).join(" • ")}</p>
-        </div>
-        <span class="text-[11px] text-[var(--muted-foreground)]">Bölüme tıkla → Konu Testi</span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-        ${CHAPTERS.map(ch => {
-          const m = computeChapterMastery(ch.id);
-          const barColor = m.pct >= 70 ? "bg-[var(--success)]" : m.pct >= 40 ? "bg-[var(--warning)]" : "bg-[var(--primary)]";
-          const isRead = state.readChapters && state.readChapters[ch.id];
-          return `
-            <button onclick="openChapterPractice(${ch.id})" class="text-left p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]/60 hover:border-[var(--primary)] transition space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold truncate">${ch.splCode} ${esc(ch.short)}</span>
-                <span class="text-[11px] font-semibold shrink-0">${m.attempted > 0 ? "%" + m.acc : "—"}</span>
-              </div>
-              <div class="w-full h-1.5 bg-[var(--border)] rounded-full overflow-hidden">
-                <div class="h-full ${barColor}" style="width:${m.pct}%"></div>
-              </div>
-              <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-                <span>${m.attempted}/${m.total} soru</span>
-                <span>${isRead ? "Okundu" : "Ağırlık %" + ch.weight}</span>
-              </div>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    </div>
-  `;
-}
-
-// ==================== 2. RESMÎ e-LS DENEME SİMÜLASYONU (25 SORU / 45 DK) ====================
-let examSession = null;
-let examTimerHandle = null;
-
-function generateWeightedExamQuestions() {
-  const picked = [];
-  const used = new Set();
-  const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
-  for (const ch of CHAPTERS) {
-    const pool = shuffle(QUESTIONS.filter(q => q.ch === ch.id));
-    if (pool.length > 0) {
-      picked.push(pool[0]);
-      used.add(pool[0].id);
-    }
-  }
-  const heavyChapters = [3, 3, 2, 1, 5, 8, 12, 15, 14, 11];
-  for (const chId of heavyChapters) {
-    if (picked.length >= EXAM_RULES.questionCount) break;
-    const pool = shuffle(QUESTIONS.filter(q => q.ch === chId && !used.has(q.id)));
-    if (pool.length > 0) {
-      picked.push(pool[0]);
-      used.add(pool[0].id);
-    }
-  }
-  return shuffle(picked);
-}
-
-function startNewExam() {
-  stopExamTimer();
-  const qs = generateWeightedExamQuestions();
-  examSession = {
-    questions: qs,
-    answers: Array(qs.length).fill(null),
-    eliminated: Array.from({ length: qs.length }, () => new Set()),
-    flagged: Array(qs.length).fill(false),
-    confidence: Array(qs.length).fill("orta"),
-    idx: 0,
-    startTime: Date.now(),
-    remainingSec: EXAM_RULES.durationMinutes * 60,
-    finished: false,
-    result: null
-  };
-  examTimerHandle = setInterval(() => {
-    if (!examSession || examSession.finished) return;
-    examSession.remainingSec--;
-    const tEl = document.getElementById("exam-timer-val");
-    if (tEl) tEl.textContent = formatSec(examSession.remainingSec);
-    if (examSession.remainingSec <= 0) finishExam();
-  }, 1000);
-  renderExamView();
-}
-
+// ==================== UNIFIED SESSION ENGINE (PRACTICE & EXAM) ====================
 function stopExamTimer() {
   if (examTimerHandle) { clearInterval(examTimerHandle); examTimerHandle = null; }
 }
@@ -663,559 +372,870 @@ function formatSec(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function finishExam() {
-  if (!examSession || examSession.finished) return;
+function startSession(opts) {
   stopExamTimer();
-  examSession.finished = true;
-  const elapsed = Math.min(EXAM_RULES.durationMinutes * 60, Math.round((Date.now() - examSession.startTime) / 1000));
-  let correct = 0, highConfWrong = 0;
-  examSession.questions.forEach((q, i) => {
-    const a = examSession.answers[i];
-    const isRight = a === q.ans;
-    if (isRight) correct++;
-    else if (a !== null && examSession.confidence[i] === "emin") highConfWrong++;
-    if (a !== null) recordAnswer(q.id, isRight, examSession.confidence[i]);
+  const qs = opts.questions || [];
+  if (qs.length === 0) {
+    alert("Seçilen kriterlere uygun soru bulunamadı. Filtreleri genişletip tekrar deneyin.");
+    return;
+  }
+  state.activeSession = {
+    id: "sess_" + Date.now(),
+    title: opts.title || "Çalışma Testi",
+    mode: opts.mode || "practice", // "practice" | "exam"
+    kind: opts.kind || "custom",   // "custom" | "official_exam"
+    qIds: qs.map(q => q.id),
+    idx: 0,
+    selected: Array(qs.length).fill(null),
+    checked: Array(qs.length).fill(false),
+    eliminated: Array.from({ length: qs.length }, () => []),
+    startTime: Date.now(),
+    durationSec: opts.durationSec || (opts.mode === "exam" ? EXAM_RULES.durationMinutes * 60 : null),
+    remainingSec: opts.durationSec || (opts.mode === "exam" ? EXAM_RULES.durationMinutes * 60 : null),
+    finished: false,
+    result: null
+  };
+  uiState.solveView = "session";
+  uiState.reportOpenFor = null;
+  saveState();
+
+  if (state.activeSession.mode === "exam" && state.activeSession.remainingSec) {
+    startSessionTimer();
+  }
+  navigate(opts.kind === "official_exam" ? "exams" : "solve");
+}
+
+function startSessionTimer() {
+  stopExamTimer();
+  examTimerHandle = setInterval(() => {
+    const sess = state.activeSession;
+    if (!sess || sess.finished || sess.mode !== "exam" || sess.remainingSec === null) {
+      stopExamTimer();
+      return;
+    }
+    sess.remainingSec = Math.max(0, sess.remainingSec - 1);
+    const el = document.getElementById("session-timer");
+    if (el) el.textContent = formatSec(sess.remainingSec);
+    if (sess.remainingSec <= 0) finishSession();
+  }, 1000);
+}
+
+function getSessionQuestions(sess) {
+  if (!sess) return [];
+  return sess.qIds.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+}
+
+function selectOption(oi) {
+  const sess = state.activeSession;
+  if (!sess || sess.finished) return;
+  if (sess.mode === "practice" && sess.checked[sess.idx]) return;
+  sess.selected[sess.idx] = oi;
+  saveState();
+  render();
+}
+
+function checkPracticeAnswer() {
+  const sess = state.activeSession;
+  if (!sess || sess.finished || sess.mode !== "practice") return;
+  const sel = sess.selected[sess.idx];
+  if (sel === null || sess.checked[sess.idx]) return;
+  const q = QUESTIONS.find(x => x.id === sess.qIds[sess.idx]);
+  if (!q) return;
+  sess.checked[sess.idx] = true;
+  recordAnswer(q.id, sel === q.ans);
+  render();
+}
+
+function toggleEliminate(oi) {
+  const sess = state.activeSession;
+  if (!sess || sess.finished) return;
+  const arr = sess.eliminated[sess.idx] || [];
+  const pos = arr.indexOf(oi);
+  if (pos >= 0) arr.splice(pos, 1);
+  else arr.push(oi);
+  sess.eliminated[sess.idx] = arr;
+  saveState();
+  render();
+}
+
+function toggleFlagQuestion(qid) {
+  if (!state.flaggedQuestions) state.flaggedQuestions = {};
+  state.flaggedQuestions[qid] = !state.flaggedQuestions[qid];
+  saveState();
+  render();
+}
+
+function submitIssueReport(qid) {
+  const input = document.getElementById("issue-note-input");
+  const note = input ? input.value.trim() : "";
+  if (!state.reportedIssues) state.reportedIssues = [];
+  state.reportedIssues.unshift({
+    id: "rep_" + Date.now(),
+    qid,
+    note: note || "İnceleme talep edildi",
+    date: new Date().toLocaleDateString("tr-TR")
   });
-  const score = correct * EXAM_RULES.pointsPerQuestion;
-  const res = {
+  uiState.reportOpenFor = null;
+  saveState();
+  render();
+}
+
+function navSession(delta) {
+  const sess = state.activeSession;
+  if (!sess || sess.finished) return;
+  const next = sess.idx + delta;
+  if (next >= 0 && next < sess.qIds.length) {
+    sess.idx = next;
+    uiState.reportOpenFor = null;
+    saveState();
+    render();
+  }
+}
+
+function jumpSession(i) {
+  const sess = state.activeSession;
+  if (!sess || i < 0 || i >= sess.qIds.length) return;
+  sess.idx = i;
+  uiState.reportOpenFor = null;
+  saveState();
+  render();
+}
+
+function finishSession() {
+  const sess = state.activeSession;
+  if (!sess || sess.finished) return;
+  stopExamTimer();
+  sess.finished = true;
+  const qs = getSessionQuestions(sess);
+  let correct = 0;
+  qs.forEach((q, i) => {
+    const sel = sess.selected[i];
+    const ok = sel === q.ans;
+    if (ok) correct++;
+    if (sel !== null && !sess.checked[i]) {
+      sess.checked[i] = true;
+      recordAnswer(q.id, ok);
+    }
+  });
+  const elapsedSec = Math.round((Date.now() - sess.startTime) / 1000);
+  const score = sess.kind === "official_exam"
+    ? correct * EXAM_RULES.pointsPerQuestion
+    : Math.round((correct / qs.length) * 100);
+
+  sess.result = {
     date: new Date().toLocaleDateString("tr-TR"),
     correct,
-    total: examSession.questions.length,
+    total: qs.length,
     score,
-    elapsedSec: elapsed,
-    highConfWrong
+    elapsedSec,
+    kind: sess.kind
   };
-  examSession.result = res;
-  state.examHistory.unshift(res);
-  if (state.examHistory.length > 30) state.examHistory = state.examHistory.slice(0, 30);
+
+  if (sess.kind === "official_exam") {
+    state.examHistory.unshift(sess.result);
+    if (state.examHistory.length > 30) state.examHistory = state.examHistory.slice(0, 30);
+    state.lastCompletedExam = JSON.parse(JSON.stringify(sess));
+  }
   saveState();
-  renderExamView();
+  render();
 }
 
-function renderExamView() {
-  const el = document.getElementById("view-exam");
-  if (!examSession) {
-    el.innerHTML = `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 max-w-2xl mx-auto space-y-4">
-        <div>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--primary)]">Resmî SPL e-LS Kuralları (Doğrulandı)</span>
-          <h2 class="text-lg font-bold mt-1">SPL 1019 Gayrimenkul Mevzuatı Deneme Sınavı</h2>
-          <p class="text-xs text-[var(--muted-foreground)] mt-1">17 resmî SPL bölümünün tamamından ağırlıklı 25 özgün soru • MKT: 30.06.2026</p>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]"><div class="text-lg font-bold">25</div><div class="text-[11px] text-[var(--muted-foreground)]">Soru (4 puan)</div></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]"><div class="text-lg font-bold">45 dk</div><div class="text-[11px] text-[var(--muted-foreground)]">Süre</div></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]"><div class="text-lg font-bold">50 / 60</div><div class="text-[11px] text-[var(--muted-foreground)]">Baraj / Ort.</div></div>
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]"><div class="text-lg font-bold">Yok</div><div class="text-[11px] text-[var(--muted-foreground)]">Yanlış Götürmez</div></div>
-        </div>
-        <button onclick="startNewExam()" class="w-full py-2.5 rounded-lg bg-[var(--foreground)] text-[var(--card)] font-bold text-sm hover:opacity-90 transition">
-          25 Soruluk Denemeyi Başlat
-        </button>
-      </div>
-    `;
-    return;
+function closeSessionToBuilder() {
+  uiState.solveView = "builder";
+  render();
+}
+
+function solveSimilarQuestion(qid) {
+  const current = QUESTIONS.find(x => x.id === qid);
+  if (!current) return;
+  const others = QUESTIONS.filter(x => x.groupId === current.groupId && x.id !== qid);
+  const pool = others.length > 0 ? others : QUESTIONS.filter(x => x.ch === current.ch && x.id !== qid);
+  if (pool.length === 0) return;
+  pool.sort((a, b) => getQStat(a.id).attempts - getQStat(b.id).attempts);
+  startSession({
+    title: `Benzer Soru — ${CHAPTERS.find(c => c.id === current.ch)?.short || ""}`,
+    mode: "practice",
+    kind: "custom",
+    questions: pool.slice(0, 5)
+  });
+}
+
+// ==================== QUICK START & TEST BUILDER ====================
+function shuffle(arr) {
+  return arr.slice().sort(() => Math.random() - 0.5);
+}
+
+function launchOfficialExam() {
+  const picked = [];
+  const used = new Set();
+  for (const ch of CHAPTERS) {
+    const pool = shuffle(QUESTIONS.filter(q => q.ch === ch.id));
+    if (pool.length) { picked.push(pool[0]); used.add(pool[0].id); }
   }
-
-  if (examSession.finished) {
-    const r = examSession.result;
-    const statusLabel = r.score >= 60 ? "Lisans Ortalaması Üstü (≥60)" : r.score >= 50 ? "Ders Barajını Geçti (50–59)" : "Baraj Altı (<50)";
-    const statusColor = r.score >= 60 ? "text-[var(--success)]" : r.score >= 50 ? "text-[var(--warning)]" : "text-[var(--error)]";
-    el.innerHTML = `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-4">
-          <div>
-            <div class="text-xs font-semibold ${statusColor}">${statusLabel}</div>
-            <h2 class="text-2xl font-extrabold">${r.score} Puan <span class="text-sm font-normal text-[var(--muted-foreground)]">(${r.correct}/${r.total} Doğru • ${formatSec(r.elapsedSec)})</span></h2>
-          </div>
-          <button onclick="startNewExam()" class="px-4 py-2 rounded-lg bg-[var(--foreground)] text-[var(--card)] text-xs font-bold">Yeni Deneme Başlat</button>
-        </div>
-        <div class="space-y-3">
-          ${examSession.questions.map((q, i) => {
-            const a = examSession.answers[i];
-            const ok = a === q.ans;
-            return `
-              <div class="p-3.5 rounded-xl border ${ok ? "border-[var(--success)]/40" : "border-[var(--error)]/50"} bg-[var(--content)]/50 space-y-1.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span class="font-bold">${i + 1}. Soru • ${esc(CHAPTERS.find(c => c.id === q.ch)?.short || "")} • ${esc(q.lawRef)}</span>
-                  <span class="font-bold ${ok ? "text-[var(--success)]" : "text-[var(--error)]"}">${ok ? "Doğru" : a === null ? "Boş" : "Yanlış (" + LETTERS[a] + ")"} • Doğru: ${LETTERS[q.ans]}</span>
-                </div>
-                <p class="text-xs font-medium whitespace-pre-line">${esc(q.q)}</p>
-                <p class="text-xs text-[var(--muted-foreground)]"><strong>Çözüm:</strong> ${esc(q.exp)}</p>
-              </div>
-            `;
-          }).join("")}
-        </div>
-      </div>
-    `;
-    return;
+  const heavy = [3, 3, 2, 1, 5, 8, 12, 15, 14, 11];
+  for (const chId of heavy) {
+    if (picked.length >= EXAM_RULES.questionCount) break;
+    const pool = shuffle(QUESTIONS.filter(q => q.ch === chId && !used.has(q.id)));
+    if (pool.length) { picked.push(pool[0]); used.add(pool[0].id); }
   }
-
-  const i = examSession.idx;
-  const q = examSession.questions[i];
-  const ch = CHAPTERS.find(c => c.id === q.ch);
-  const answeredCount = examSession.answers.filter(a => a !== null).length;
-
-  el.innerHTML = `
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-xs font-semibold">Soru ${i + 1} / ${examSession.questions.length} <span class="text-[var(--muted-foreground)] font-normal">• ${answeredCount} yanıtlandı</span></div>
-      <div class="flex items-center gap-2">
-        <span class="px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-mono font-bold" id="exam-timer-val">${formatSec(examSession.remainingSec)}</span>
-        <button onclick="if(confirm('Sınavı bitirmek istiyor musun?')) finishExam()" class="px-3 py-1 rounded-lg bg-[var(--error)] text-white text-xs font-bold">Sınavı Bitir</button>
-      </div>
-    </div>
-
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted-foreground)]">
-        <span>${ch ? ch.splCode + " " + esc(ch.short) : ""} • ${esc(QUESTION_TYPE_META[q.type]?.label || q.type)}</span>
-        <button onclick="toggleExamFlag()" class="px-2 py-0.5 rounded border ${examSession.flagged[i] ? "border-[var(--warning)] text-[var(--warning)] font-bold" : "border-[var(--border)]"}">${examSession.flagged[i] ? "Bayraklı (F)" : "Bayrakla (F)"}</button>
-      </div>
-      <p class="text-sm font-medium whitespace-pre-line leading-relaxed">${esc(q.q)}</p>
-      <div class="space-y-2">
-        ${q.opts.map((opt, oi) => {
-          const isSel = examSession.answers[i] === oi;
-          const isElim = examSession.eliminated[i].has(oi);
-          return `
-            <div class="flex items-stretch gap-1.5 ${isElim ? "opt-eliminated" : ""}">
-              <button onclick="selectExamOption(${oi})" class="flex-1 text-left p-3 rounded-lg border border-[var(--border)] hover:border-[var(--primary)] transition flex items-start gap-2.5 ${isSel ? "opt-selected" : "bg-[var(--content)]/40"}">
-                <span class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs font-bold shrink-0">${LETTERS[oi]}</span>
-                <span class="opt-text text-xs sm:text-sm">${esc(opt)}</span>
-              </button>
-              <button onclick="toggleExamEliminate(${oi})" title="Şıkkı ele" class="px-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[11px] text-[var(--muted-foreground)] hover:text-[var(--error)]">✕</button>
-            </div>
-          `;
-        }).join("")}
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
-        <button onclick="navExam(-1)" ${i === 0 ? "disabled" : ""} class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold disabled:opacity-40">← Önceki</button>
-        <div class="flex items-center gap-1 text-[11px]">
-          <span class="text-[var(--muted-foreground)] mr-1">Güven:</span>
-          ${["tahmin", "orta", "emin"].map(c => `<button onclick="setExamConf('${c}')" class="px-2 py-1 rounded border ${examSession.confidence[i] === c ? "border-[var(--primary)] text-[var(--primary)] font-bold" : "border-[var(--border)]"}">${c === "tahmin" ? "Tahmin" : c === "orta" ? "Orta" : "Emin"}</button>`).join("")}
-        </div>
-        <button onclick="navExam(1)" class="px-3 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--card)] text-xs font-semibold">${i === examSession.questions.length - 1 ? "Sınavı Bitir" : "Sonraki →"}</button>
-      </div>
-    </div>
-
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap gap-1.5">
-      ${examSession.questions.map((_, qi) => {
-        const ans = examSession.answers[qi] !== null;
-        const flg = examSession.flagged[qi];
-        const cur = qi === i;
-        let cls = "bg-[var(--content)] border-[var(--border)]";
-        if (cur) cls = "bg-[var(--foreground)] text-[var(--card)] border-[var(--foreground)]";
-        else if (flg) cls = "bg-[var(--warning)]/20 border-[var(--warning)] text-[var(--warning)]";
-        else if (ans) cls = "bg-[var(--primary)]/15 border-[var(--primary)] text-[var(--primary)]";
-        return `<button onclick="examSession.idx=${qi}; renderExamView();" class="w-8 h-8 rounded border text-xs font-bold ${cls}">${qi + 1}</button>`;
-      }).join("")}
-    </div>
-  `;
+  startSession({
+    title: "SPL 1019 e-LS Deneme Sınavı (25 Soru)",
+    mode: "exam",
+    kind: "official_exam",
+    questions: shuffle(picked),
+    durationSec: EXAM_RULES.durationMinutes * 60
+  });
 }
 
-function selectExamOption(oi) { examSession.answers[examSession.idx] = oi; renderExamView(); }
-function toggleExamEliminate(oi) {
-  const set = examSession.eliminated[examSession.idx];
-  if (set.has(oi)) set.delete(oi); else set.add(oi);
-  renderExamView();
-}
-function toggleExamFlag() { examSession.flagged[examSession.idx] = !examSession.flagged[examSession.idx]; renderExamView(); }
-function setExamConf(c) { examSession.confidence[examSession.idx] = c; renderExamView(); }
-function navExam(delta) {
-  if (!examSession) return;
-  const next = examSession.idx + delta;
-  if (next >= examSession.questions.length) {
-    if (confirm("Son sorudasın. Sınavı bitirip puanını görmek ister misin?")) finishExam();
-    return;
-  }
-  if (next >= 0) { examSession.idx = next; renderExamView(); }
-}
-
-// ==================== 3. ÇALIŞMA MODLARI & SAYFA BAZLI TEST ====================
-let pState = {
-  mode: "all",
-  ch: "all",
-  diff: "all",
-  pageStart: "",
-  pageEnd: "",
-  limit: 20,
-  idx: 0,
-  selected: null,
-  pool: []
-};
-
-function openPracticeMode(mode) {
-  pState.mode = mode;
-  pState.idx = 0;
-  pState.selected = null;
-  buildPracticePool();
-  switchTab("practice");
-}
-
-function openChapterPractice(chId) {
-  pState.mode = "chapter";
-  pState.ch = String(chId);
-  pState.idx = 0;
-  pState.selected = null;
-  buildPracticePool();
-  switchTab("practice");
-}
-
-function buildPracticePool() {
-  let list = [];
-  if (pState.mode === "mistakes") {
-    list = getMistakeQuestions();
-  } else if (pState.mode === "due_sr") {
-    list = getDueSRQuestions();
-  } else if (pState.mode === "page_range") {
-    const ps = Number(pState.pageStart);
-    const pe = Number(pState.pageEnd);
-    if (ps > 0 && pe >= ps) {
-      const matchingChs = new Set();
-      for (const ch of CHAPTERS) {
-        const r = getChapterPageRange(ch.id);
-        if (r.calibrated && !(r.end < ps || r.start > pe)) matchingChs.add(ch.id);
-      }
-      list = QUESTIONS.filter(q => (q.splPage && q.splPage >= ps && q.splPage <= pe) || matchingChs.has(q.ch));
-    } else {
-      list = [];
+function launchQuickPreset(presetId) {
+  if (presetId === "quick10") {
+    const pool = shuffle(QUESTIONS).sort((a, b) => getQStat(a.id).attempts - getQStat(b.id).attempts).slice(0, 10);
+    startSession({ title: "10 Soruluk Hızlı Test", mode: "practice", questions: pool });
+  } else if (presetId === "topic25") {
+    const weakCh = CHAPTERS.map(c => ({ id: c.id, s: computeChapterStats(c.id) })).sort((a, b) => (a.s.acc ?? -1) - (b.s.acc ?? -1))[0];
+    const chQs = QUESTIONS.filter(q => q.ch === weakCh.id);
+    const rest = shuffle(QUESTIONS.filter(q => q.ch !== weakCh.id));
+    startSession({ title: `25 Soruluk Konu Odaklı Test (${CHAPTERS.find(c => c.id === weakCh.id).short})`, mode: "practice", questions: [...shuffle(chQs), ...rest].slice(0, 25) });
+  } else if (presetId === "mistakes") {
+    const items = getReviewQueueItems();
+    const qs = items.map(it => (it.variationId ? QUESTIONS.find(x => x.id === it.variationId) : it.q)).filter(Boolean);
+    const unique = [...new Map(qs.map(q => [q.id, q])).values()];
+    if (unique.length === 0) {
+      alert("Tekrar kuyruğunda aktif yanlış veya vadesi gelmiş soru bulunmuyor.");
+      return;
     }
-  } else {
-    list = QUESTIONS.filter(q => {
-      if (pState.mode === "chapter" && pState.ch !== "all" && q.ch !== Number(pState.ch)) return false;
-      if (pState.mode === "sure" && q.type !== "sure") return false;
-      if (pState.mode === "oran" && q.type !== "oran") return false;
-      if (pState.mode === "merci" && q.type !== "merci") return false;
-      if (pState.mode === "istisna" && !["istisna", "olumsuz"].includes(q.type)) return false;
-      if (pState.mode === "zor" && q.diff !== "zor") return false;
-      if (pState.mode === "past_pattern" && !q.pastPattern) return false;
-      return true;
-    });
+    startSession({ title: "Yanlışlar ve Tekrar Varyasyonları", mode: "practice", questions: unique.slice(0, 20) });
+  } else if (presetId === "read_pages") {
+    const readChIds = new Set(CHAPTERS.filter(c => state.readChapters && state.readChapters[c.id]).map(c => c.id));
+    if (readChIds.size === 0) {
+      alert("Henüz okundu olarak işaretlenen bir bölüm yok. Müfredat sekmesinden okuduğun bölümleri işaretle.");
+      navigate("curriculum");
+      return;
+    }
+    const pool = shuffle(QUESTIONS.filter(q => readChIds.has(q.ch))).slice(0, 20);
+    startSession({ title: "Okuduğum Bölümlerden Test", mode: "practice", questions: pool });
+  } else if (presetId === "exam25") {
+    launchOfficialExam();
+  }
+}
+
+function launchCustomTest() {
+  const b = uiState.builder;
+  let pool = QUESTIONS.slice();
+  let label = "Özel Test";
+
+  if (b.scope === "chapter") {
+    const chId = Number(b.ch);
+    pool = pool.filter(q => q.ch === chId);
+    label = CHAPTERS.find(c => c.id === chId)?.short || "Konu Testi";
+  } else if (b.scope === "page_range") {
+    const ps = Number(b.pageStart), pe = Number(b.pageEnd);
+    if (!ps || !pe || pe < ps) {
+      alert("Lütfen geçerli bir başlangıç ve bitiş sayfa numarası girin.");
+      return;
+    }
+    const matchingChs = new Set();
+    for (const c of CHAPTERS) {
+      const r = getChapterPageRange(c.id);
+      if (r.calibrated && !(r.end < ps || r.start > pe)) matchingChs.add(c.id);
+    }
+    pool = pool.filter(q => (q.splPage && q.splPage >= ps && q.splPage <= pe) || matchingChs.has(q.ch));
+    label = `Sayfa ${ps}–${pe} Testi`;
   }
 
-  if (pState.diff !== "all") list = list.filter(q => q.diff === pState.diff);
-  if (pState.mode === "page_range" && pState.limit > 0) list = list.slice(0, pState.limit);
-  pState.pool = list;
-  if (pState.idx >= list.length) pState.idx = 0;
-  pState.selected = null;
+  if (b.diff !== "all") pool = pool.filter(q => q.diff === b.diff);
+  if (b.type === "past_pattern") pool = pool.filter(q => q.pastPattern);
+  else if (b.type !== "all") pool = pool.filter(q => q.type === b.type);
+
+  const count = Math.max(1, Math.min(50, Number(b.count) || 10));
+  startSession({
+    title: `${label} (${Math.min(count, pool.length)} Soru)`,
+    mode: b.mode,
+    kind: "custom",
+    questions: shuffle(pool).slice(0, count)
+  });
 }
 
-function selectPracticeOption(oi) {
-  if (pState.selected !== null) return;
-  const q = pState.pool[pState.idx];
-  if (!q) return;
-  pState.selected = oi;
-  recordAnswer(q.id, oi === q.ans, "orta");
-  renderPracticeView();
+function saveCurrentPreset() {
+  const b = uiState.builder;
+  const chName = b.scope === "chapter" ? (CHAPTERS.find(c => c.id === Number(b.ch))?.short || "") : b.scope === "page_range" ? `s.${b.pageStart}-${b.pageEnd}` : "Tüm Konular";
+  const name = `${chName} • ${b.count} soru • ${b.mode === "exam" ? "Sınav" : "Pratik"}`;
+  if (!state.savedPresets) state.savedPresets = [];
+  state.savedPresets.unshift({ id: "pre_" + Date.now(), name, config: { ...b } });
+  if (state.savedPresets.length > 6) state.savedPresets = state.savedPresets.slice(0, 6);
+  saveState();
+  render();
 }
 
-function navPractice(delta) {
-  if (!pState.pool.length) return;
-  pState.idx = (pState.idx + delta + pState.pool.length) % pState.pool.length;
-  pState.selected = null;
-  renderPracticeView();
+function runSavedPreset(id) {
+  const p = (state.savedPresets || []).find(x => x.id === id);
+  if (!p) return;
+  uiState.builder = { ...uiState.builder, ...p.config };
+  launchCustomTest();
 }
 
-function renderPracticeView() {
-  if (pState.pool.length === 0 && pState.mode === "all") buildPracticePool();
-  const el = document.getElementById("view-practice");
-  const q = pState.pool[pState.idx];
-  const hasCalibratedPages = Object.values(state.chapterPages || {}).some(p => p && p.start && p.end);
-
-  el.innerHTML = `
-    <!-- 11 Özel Çalışma Modu -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold">Özel Çalışma Modları (${QUESTIONS.length} Doğrulanmış Soru)</h2>
-        <div class="flex items-center gap-2 text-xs">
-          <select onchange="pState.diff=this.value; buildPracticePool(); renderPracticeView();" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs">
-            <option value="all" ${pState.diff === "all" ? "selected" : ""}>Tüm Zorluklar</option>
-            <option value="kolay" ${pState.diff === "kolay" ? "selected" : ""}>Kolay</option>
-            <option value="orta" ${pState.diff === "orta" ? "selected" : ""}>Orta</option>
-            <option value="zor" ${pState.diff === "zor" ? "selected" : ""}>Zor</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5">
-        ${STUDY_MODES.map(m => `
-          <button onclick="openPracticeMode('${m.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${pState.mode === m.id ? "bg-[var(--foreground)] text-[var(--card)] border-[var(--foreground)]" : "bg-[var(--content)] border-[var(--border)] hover:border-[var(--primary)]"}">
-            ${m.label}
-          </button>
-        `).join("")}
-      </div>
-
-      ${pState.mode === "chapter" ? `
-        <div class="pt-2 border-t border-[var(--border)]">
-          <select onchange="pState.ch=this.value; buildPracticePool(); renderPracticeView();" class="w-full sm:w-auto px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs">
-            <option value="all">Tüm 17 Bölüm</option>
-            ${CHAPTERS.map(c => `<option value="${c.id}" ${pState.ch === String(c.id) ? "selected" : ""}>${c.splCode} ${esc(c.short)}</option>`).join("")}
-          </select>
-        </div>
-      ` : ""}
-
-      ${pState.mode === "page_range" ? `
-        <div class="pt-2 border-t border-[var(--border)] space-y-2.5">
-          ${!hasCalibratedPages ? `
-            <div class="p-3 rounded-lg bg-[var(--warning)]/10 border border-[var(--warning)]/40 text-xs">
-              <strong>SPL PDF Sayfa Eşleştirmesi Gerekli:</strong> Sayfa numaraları kesinlikle uydurulmamıştır. Sayfa bazlı test için önce
-              <button onclick="switchTab('notes')" class="underline font-bold text-[var(--primary)]">Cep Notları &amp; Sayfalar</button> sekmesinden SPL 1019 PDF'inin bölüm başlangıç–bitiş sayfalarını girin.
-            </div>
-          ` : ""}
-          <div class="flex flex-wrap items-end gap-2 text-xs">
-            <div>
-              <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Başlangıç Sayfası</label>
-              <input type="number" min="1" value="${esc(pState.pageStart)}" onchange="pState.pageStart=this.value" placeholder="Örn: 42" class="w-28 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)]" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Bitiş Sayfası</label>
-              <input type="number" min="1" value="${esc(pState.pageEnd)}" onchange="pState.pageEnd=this.value" placeholder="Örn: 65" class="w-28 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)]" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-[var(--muted-foreground)] mb-1">Soru Sayısı</label>
-              <input type="number" min="1" max="50" value="${pState.limit}" onchange="pState.limit=Number(this.value)||20" class="w-24 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)]" />
-            </div>
-            <button onclick="buildPracticePool(); renderPracticeView();" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-white font-semibold">Sayfa Testini Oluştur</button>
-          </div>
-        </div>
-      ` : ""}
-    </div>
-
-    ${!q ? `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
-        <p class="text-sm font-bold">Bu filtrede gösterilecek soru bulunamadı.</p>
-        <p class="text-xs text-[var(--muted-foreground)]">
-          ${pState.mode === "due_sr" ? "Şu an tekrar vadesi gelmiş kavram yok — harika! Genel Tekrar veya Geçmiş Sınav Tarzı ile devam edebilirsin." :
-            pState.mode === "mistakes" ? "Aktif yanlışın bulunmuyor." :
-            pState.mode === "page_range" ? "Geçerli bir sayfa aralığı girip 'Sayfa Testini Oluştur'a tıkla (ve Cep Notları sekmesinden bölüm sayfalarını kalibre ettiğinden emin ol)." :
-            "Farklı bir zorluk veya çalışma modu seçebilirsin."}
-        </p>
-      </div>
-    ` : renderQuestionCard(q)}
-  `;
+function deleteSavedPreset(id) {
+  state.savedPresets = (state.savedPresets || []).filter(x => x.id !== id);
+  saveState();
+  render();
 }
 
-function renderQuestionCard(q) {
-  const ch = CHAPTERS.find(c => c.id === q.ch);
-  const pRange = getChapterPageRange(q.ch);
-  const pageLabel = q.splPage ? `SPL s.${q.splPage}` : pRange.calibrated ? `SPL s.${pRange.start}–${pRange.end}` : "SPL sayfa: kalibre edilmedi";
-  const answered = pState.selected !== null;
-  const isRight = answered && pState.selected === q.ans;
-  const lastErr = !isRight && answered ? [...(state.errorLogs || [])].reverse().find(e => e.qid === q.id) : null;
+function launchChapterTest(chId) {
+  const ch = CHAPTERS.find(c => c.id === chId);
+  const qs = shuffle(QUESTIONS.filter(q => q.ch === chId));
+  startSession({ title: `${ch.splCode} ${ch.short}`, mode: "practice", questions: qs });
+}
+
+// ==================== FLASHCARDS (SM-2) ====================
+function getFCStat(fid) {
+  if (!state.fcStats[fid]) state.fcStats[fid] = { ease: 2.5, interval: 0, reps: 0, due: 0 };
+  return state.fcStats[fid];
+}
+
+function rateFlashcard(fid, quality) {
+  const s = getFCStat(fid);
+  const now = Date.now();
+  const scale = daysUntilExam() <= 10 ? 0.6 : 1;
+  if (quality === 0) {
+    s.reps = 0; s.interval = 0; s.ease = Math.max(1.3, s.ease - 0.2); s.due = now + 5 * 60000;
+  } else {
+    if (s.reps === 0) s.interval = 1;
+    else if (s.reps === 1) s.interval = Math.max(1, Math.round(3 * scale));
+    else s.interval = Math.max(1, Math.round(s.interval * (quality === 1 ? 1.2 : quality === 2 ? s.ease : s.ease * 1.3) * scale));
+    s.reps += 1;
+    if (quality === 1) s.ease = Math.max(1.3, s.ease - 0.15);
+    if (quality === 3) s.ease = Math.min(3.0, s.ease + 0.15);
+    s.due = now + s.interval * 86400000;
+  }
+  uiState.fcFlipped = false;
+  addXP(3);
+  saveState();
+  render();
+}
+
+function getDueFlashcards(chFilter) {
+  const now = Date.now();
+  return FLASHCARDS.filter(c => {
+    if (chFilter && chFilter !== "all" && c.ch !== Number(chFilter)) return false;
+    return getFCStat(c.id).due <= now;
+  });
+}
+
+// ==================== MAIN RENDER DISPATCHER ====================
+function render() {
+  const main = document.getElementById("app-main");
+  if (!main) return;
+  const isFocusedSession =
+    (currentRoute === "solve" && uiState.solveView === "session" && state.activeSession && state.activeSession.kind !== "official_exam") ||
+    (currentRoute === "exams" && state.activeSession && state.activeSession.kind === "official_exam" && !state.activeSession.finished);
+
+  main.classList.toggle("narrow", isFocusedSession);
+
+  if (currentRoute === "overview") main.innerHTML = renderOverview();
+  else if (currentRoute === "curriculum") main.innerHTML = renderCurriculum();
+  else if (currentRoute === "solve") main.innerHTML = renderSolve();
+  else if (currentRoute === "exams") main.innerHTML = renderExams();
+  else if (currentRoute === "review") main.innerHTML = renderReview();
+  else if (currentRoute === "performance") main.innerHTML = renderPerformance();
+  else if (currentRoute === "sources") main.innerHTML = renderSources();
+  else if (currentRoute === "settings") main.innerHTML = renderSettings();
+}
+
+// ==================== 1. GENEL BAKIŞ (DECISION DASHBOARD) ====================
+function renderOverview() {
+  const m = computeMetrics();
+  const rem = daysUntilExam();
+  const reviewItems = getReviewQueueItems();
+  const today = todayStr();
+  const todayXP = state.dailyXP.date === today ? state.dailyXP.xp : 0;
+  const xpGoal = state.dailyXP.goal || 50;
+  const lastExam = (state.examHistory || [])[0] || null;
+  const weakest = CHAPTERS.map(c => ({ c, s: computeChapterStats(c.id) }))
+    .sort((a, b) => (a.s.acc ?? -1) - (b.s.acc ?? -1) || b.c.weight - a.c.weight)[0];
+
+  // Dynamic single primary CTA
+  let ctaTitle, ctaDesc, ctaLabel, ctaAction;
+  const sess = state.activeSession;
+  if (sess && !sess.finished) {
+    ctaTitle = `Kaldığın yerden devam et: ${sess.title}`;
+    ctaDesc = `${sess.idx + 1} / ${sess.qIds.length}. sorudasın. İlerlemen otomatik kaydedildi.`;
+    ctaLabel = "Çalışmaya Devam Et";
+    ctaAction = sess.kind === "official_exam" ? "navigate('exams')" : "uiState.solveView='session'; navigate('solve')";
+  } else if (reviewItems.length > 0) {
+    ctaTitle = `${reviewItems.length} soru tekrar kuyruğunda bekliyor`;
+    ctaDesc = "Yanlış yaptığın kavramları farklı soru varyasyonlarıyla pekiştirerek kalıcı öğrenme sağla.";
+    ctaLabel = "Tekrar Kuyruğunu Başlat";
+    ctaAction = "launchQuickPreset('mistakes')";
+  } else if (!lastExam) {
+    ctaTitle = "Seviyeni görmek için ilk 25 soruluk e-LS denemesini çöz";
+    ctaDesc = "Resmî SPL formatı: 25 soru, 45 dakika, 50 ders barajı / 60 lisans ortalaması.";
+    ctaLabel = "e-LS Denemesini Başlat";
+    ctaAction = "launchOfficialExam()";
+  } else {
+    ctaTitle = `Öncelikli konu: ${weakest.c.splCode} ${weakest.c.short}`;
+    ctaDesc = `Bu bölümde ${weakest.s.solved}/${weakest.s.total} soru çözüldü${weakest.s.acc !== null ? ` (başarı %${weakest.s.acc})` : ""}.`;
+    ctaLabel = "Konu Testini Başlat";
+    ctaAction = `launchChapterTest(${weakest.c.id})`;
+  }
 
   return `
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
-      <!-- Meta Header -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-bold">${pState.idx + 1} / ${pState.pool.length}</span>
-          <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${ch ? ch.splCode + " " + esc(ch.short) : ""}</span>
-          <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${esc(QUESTION_TYPE_META[q.type]?.label || q.type)}</span>
-          <span class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)]">${DIFF_LABELS[q.diff] || q.diff}</span>
-          ${q.pastPattern ? `<span class="px-2 py-0.5 rounded bg-[var(--primary)]/10 text-[var(--primary)] font-semibold">Geçmiş Sınav Tarzı</span>` : ""}
-          ${q._isVariationOf ? `<span class="px-2 py-0.5 rounded bg-[var(--warning)]/15 text-[var(--warning)] font-semibold">Kavram Varyasyonu</span>` : ""}
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">SPL 1019 • MKT 30.06.2026</div>
+        <h1 class="page-title">Genel Bakış</h1>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="launchQuickPreset('quick10')">10 Soruluk Hızlı Test</button>
+      </div>
+    </div>
+
+    <!-- Dynamic Next-Step Banner -->
+    <div class="hero-action">
+      <div>
+        <h2>${esc(ctaTitle)}</h2>
+        <p>${esc(ctaDesc)}</p>
+      </div>
+      <button class="btn btn-dark btn-lg" onclick="${ctaAction}">${ctaLabel} →</button>
+    </div>
+
+    <!-- Flat 4-Cell Metric Strip -->
+    <div class="metric-strip">
+      <div class="metric-cell">
+        <div class="metric-label">Sınava Kalan Gün</div>
+        <div class="metric-val mono">${rem}</div>
+        <div class="metric-sub">18 Aralık 2026</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Günlük Çalışma</div>
+        <div class="metric-val mono">${todayXP}<span style="font-size:14px;color:var(--text-muted);font-weight:400;">/${xpGoal} XP</span></div>
+        <div class="metric-sub">${state.streak.count} günlük seri</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Tekrar Bekleyen</div>
+        <div class="metric-val mono">${reviewItems.length}</div>
+        <div class="metric-sub">${getDueFlashcards("all").length} bilgi kartı hazır</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Son Deneme</div>
+        <div class="metric-val mono">${lastExam ? lastExam.score + " puan" : "—"}</div>
+        <div class="metric-sub">${lastExam ? `${lastExam.correct}/${lastExam.total} doğru • ${lastExam.date}` : "Henüz deneme yok"}</div>
+      </div>
+    </div>
+
+    <!-- Focused 2-Column Action Area -->
+    <div class="grid-2">
+      <div>
+        <h3 class="section-heading">
+          <span>Bugünün Çalışma Görevleri</span>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('solve')">Tüm Modlar →</button>
+        </h3>
+        <div class="list-clean">
+          <div class="list-row list-row-clickable" onclick="launchQuickPreset('mistakes')">
+            <div>
+              <div style="font-weight:500;">Yanlışları varyasyonlarla tekrar et</div>
+              <div style="font-size:12px;color:var(--text-muted);">${reviewItems.length > 0 ? `${reviewItems.length} kavram tekrar bekliyor` : "Aktif yanlış bulunmuyor"}</div>
+            </div>
+            <span class="tag ${reviewItems.length > 0 ? "tag-danger" : "tag-success"}">${reviewItems.length > 0 ? reviewItems.length + " soru" : "Tamam"}</span>
+          </div>
+          <div class="list-row list-row-clickable" onclick="launchChapterTest(${weakest.c.id})">
+            <div>
+              <div style="font-weight:500;">En zayıf konuyu güçlendir</div>
+              <div style="font-size:12px;color:var(--text-muted);">${weakest.c.splCode} ${esc(weakest.c.short)}</div>
+            </div>
+            <span class="tag">Test Başlat</span>
+          </div>
+          <div class="list-row list-row-clickable" onclick="launchOfficialExam()">
+            <div>
+              <div style="font-weight:500;">25 soruluk e-LS denemesi çöz</div>
+              <div style="font-size:12px;color:var(--text-muted);">45 dk • Gerçek sınav temposu</div>
+            </div>
+            <span class="tag tag-accent">45 dk</span>
+          </div>
         </div>
-        <span class="text-[var(--success)] font-semibold">Doğrulandı (${q.verifiedAt})</span>
       </div>
 
-      <!-- Stem -->
-      <p class="text-sm sm:text-[15px] font-medium whitespace-pre-line leading-relaxed">${esc(q.q)}</p>
-
-      <!-- 5 Options -->
-      <div class="space-y-2">
-        ${q.opts.map((opt, oi) => {
-          let cls = "bg-[var(--content)]/40 border-[var(--border)] hover:border-[var(--primary)]";
-          if (answered) {
-            if (oi === q.ans) cls = "opt-correct";
-            else if (oi === pState.selected) cls = "opt-wrong";
-            else cls = "bg-[var(--content)]/20 border-[var(--border)] opacity-70";
-          }
-          return `
-            <button onclick="selectPracticeOption(${oi})" ${answered ? "disabled" : ""} class="w-full text-left p-3 rounded-lg border transition flex items-start gap-2.5 ${cls}">
-              <span class="w-6 h-6 rounded border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-xs font-bold shrink-0">${LETTERS[oi]}</span>
-              <div class="flex-1 space-y-1">
-                <div class="text-xs sm:text-sm">${esc(opt)}</div>
-                ${answered && oi !== q.ans && q.wrongExps && q.wrongExps[oi] ? `<div class="text-[11px] text-[var(--muted-foreground)]">↳ ${esc(q.wrongExps[oi])}</div>` : ""}
+      <div>
+        <h3 class="section-heading">
+          <span>Okuma ve Öğrenme İlerlemesi</span>
+          <button class="btn btn-ghost btn-sm" onclick="navigate('curriculum')">Müfredat →</button>
+        </h3>
+        <div class="list-clean">
+          <div class="list-row">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span style="font-weight:500;">Okuma İlerlemesi (SPL Bölümleri)</span>
+                <span class="mono" style="color:var(--text-muted);">${m.readChaptersCount}/17 (%${m.readPct})</span>
               </div>
-            </button>
-          `;
-        }).join("")}
+              <div class="bar"><div class="bar-fill" style="width:${m.readPct}%"></div></div>
+            </div>
+          </div>
+          <div class="list-row">
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+                <span style="font-weight:500;">Soru Bankası Kapsamı</span>
+                <span class="mono" style="color:var(--text-muted);">${m.uniqueSolved}/${QUESTIONS.length} (%${m.coveragePct})</span>
+              </div>
+              <div class="bar"><div class="bar-fill success" style="width:${m.coveragePct}%"></div></div>
+            </div>
+          </div>
+          <div class="list-row list-row-clickable" onclick="navigate('performance')">
+            <div>
+              <div style="font-weight:500;">Genel Doğruluk &amp; Hazır Olma</div>
+              <div style="font-size:12px;color:var(--text-muted);">Doğruluk %${m.accuracy} (${m.totalAnswers} yanıt) • Tahmini skor ${m.readiness}/100</div>
+            </div>
+            <span class="tag">Detay →</span>
+          </div>
+        </div>
       </div>
+    </div>
+  `;
+}
 
-      ${answered ? `
-        <!-- Explanation & Sources -->
-        <div class="p-4 rounded-xl border ${isRight ? "border-[var(--success)]/40 bg-[var(--success)]/5" : "border-[var(--error)]/40 bg-[var(--error)]/5"} space-y-2.5 text-xs">
-          <div class="font-bold ${isRight ? "text-[var(--success)]" : "text-[var(--error)]"}">
-            ${isRight ? "Doğru Yanıt!" : `Yanlış Yanıt — Doğru Seçenek: ${LETTERS[q.ans]}`}
-          </div>
-          <p class="leading-relaxed"><strong>Detaylı Çözüm:</strong> ${esc(q.exp)}</p>
-          ${q.tip ? `<p class="text-[var(--primary)] font-medium"><strong>Sınav Notu:</strong> ${esc(q.tip)}</p>` : ""}
-          ${q.conflictNote ? `<div class="p-2.5 rounded-lg bg-[var(--warning)]/15 border border-[var(--warning)]/40 text-[11px]"><strong>Mevzuat / SPL Notu Farkı:</strong> ${esc(q.conflictNote)}</div>` : ""}
-          <div class="flex flex-wrap gap-x-4 gap-y-1 pt-2 border-t border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-            <span><strong>Mevzuat:</strong> ${esc(q.lawRef)}</span>
-            <span><strong>Alt Konu:</strong> ${esc(q.subtopic || "—")}</span>
-            <span><strong>Sayfa:</strong> ${esc(pageLabel)}</span>
-            <span><strong>Kaynak:</strong> ${esc((q.sources || []).join(" • "))}</span>
-          </div>
+// ==================== 2. SORU ÇÖZ (BUILDER + UWORLD WORKSPACE) ====================
+function renderSolve() {
+  if (uiState.solveView === "session" && state.activeSession && state.activeSession.kind !== "official_exam") {
+    return renderSessionWorkspace(state.activeSession);
+  }
+  return renderTestBuilder();
+}
 
-          ${!isRight && lastErr ? `
-            <div class="pt-2.5 border-t border-[var(--border)] space-y-1.5">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="font-semibold">Yanlış Nedeni (${lastErr.confirmed ? "Doğrulandı" : "Tahmini — değiştirmek için tıkla"}):</span>
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${ERROR_CATEGORIES.map(ec => `
-                  <button onclick="updateLastErrorCategory('${q.id}','${ec.id}')" class="px-2 py-1 rounded border text-[11px] transition ${lastErr.cat === ec.id ? "bg-[var(--error)] text-white border-[var(--error)] font-semibold" : "bg-[var(--card)] border-[var(--border)] hover:border-[var(--primary)]"}">
-                    ${ec.label}
-                  </button>
-                `).join("")}
-              </div>
+function renderTestBuilder() {
+  const b = uiState.builder;
+  const presets = state.savedPresets || [];
+  const hasActive = state.activeSession && !state.activeSession.finished && state.activeSession.kind !== "official_exam";
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">${QUESTIONS.length} Doğrulanmış Soru • 17 Bölüm</div>
+        <h1 class="page-title">Soru Çöz</h1>
+      </div>
+      ${hasActive ? `<button class="btn btn-primary" onclick="uiState.solveView='session'; render();">Aktif Teste Dön (${state.activeSession.idx + 1}/${state.activeSession.qIds.length}) →</button>` : ""}
+    </div>
+
+    <!-- Hızlı Başlangıç (1 Tık) -->
+    <div class="section-block">
+      <h2 class="section-heading"><span>Hızlı Başlat</span></h2>
+      <div class="preset-grid">
+        <button class="preset-btn" onclick="launchQuickPreset('quick10')">
+          <strong>10 Soruluk Hızlı Test</strong>
+          <span>Az çözülenlerden karma</span>
+        </button>
+        <button class="preset-btn" onclick="launchQuickPreset('topic25')">
+          <strong>25 Soruluk Konu Testi</strong>
+          <span>Zayıf konuya öncelikli</span>
+        </button>
+        <button class="preset-btn" onclick="launchQuickPreset('mistakes')">
+          <strong>Yanlışları Tekrar Et</strong>
+          <span>${getReviewQueueItems().length} kuyruk / varyasyon</span>
+        </button>
+        <button class="preset-btn" onclick="launchQuickPreset('read_pages')">
+          <strong>Okuduğum Sayfalardan</strong>
+          <span>Okundu işaretli bölümler</span>
+        </button>
+        <button class="preset-btn" onclick="launchQuickPreset('exam25')">
+          <strong>Genel Deneme (25)</strong>
+          <span>45 dk • Sınav modu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Özel Test Oluşturucu -->
+    <div class="section-block">
+      <h2 class="section-heading">
+        <span>Özel Test Oluştur</span>
+        <button class="btn btn-sm" onclick="saveCurrentPreset()">Ayarı Kaydet</button>
+      </h2>
+      <div class="surface" style="padding:20px;">
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div>
+            <label class="field-label" for="b-scope">Kapsam</label>
+            <select id="b-scope" class="select" onchange="uiState.builder.scope=this.value; render();">
+              <option value="all" ${b.scope === "all" ? "selected" : ""}>Tüm Konular (17 Bölüm)</option>
+              <option value="chapter" ${b.scope === "chapter" ? "selected" : ""}>Belirli Konu / Bölüm</option>
+              <option value="page_range" ${b.scope === "page_range" ? "selected" : ""}>SPL PDF Sayfa Aralığı</option>
+            </select>
+          </div>
+          ${b.scope === "chapter" ? `
+            <div>
+              <label class="field-label" for="b-ch">Bölüm Seç</label>
+              <select id="b-ch" class="select" onchange="uiState.builder.ch=this.value">
+                ${CHAPTERS.map(c => `<option value="${c.id}" ${String(b.ch) === String(c.id) ? "selected" : ""}>${c.splCode} ${esc(c.short)}</option>`).join("")}
+              </select>
             </div>
           ` : ""}
-        </div>
-      ` : ""}
-
-      <!-- Footer Navigation -->
-      <div class="flex items-center justify-between pt-2 border-t border-[var(--border)]">
-        <button onclick="navPractice(-1)" class="px-3 py-1.5 rounded-lg border border-[var(--border)] text-xs font-semibold">← Önceki</button>
-        <span class="text-[11px] text-[var(--muted-foreground)] hidden sm:inline">Kısayol: <span class="kbd">A–E</span> / <span class="kbd">1–5</span> seç • <span class="kbd">Enter</span> sonraki</span>
-        <button onclick="navPractice(1)" class="px-3.5 py-1.5 rounded-lg bg-[var(--foreground)] text-[var(--card)] text-xs font-semibold">Sonraki Soru →</button>
-      </div>
-    </div>
-  `;
-}
-
-// ==================== 4. ARALIKLI TEKRAR (SORU VARYASYONU + FLASHCARD) ====================
-let fcFilter = "all";
-let fcFlipped = false;
-
-function renderFlashcardsView() {
-  const dueSR = getDueSRQuestions();
-  const due = getDueFlashcards(fcFilter);
-  const card = due[0];
-  const el = document.getElementById("view-flashcards");
-
-  el.innerHTML = `
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="text-sm font-bold">Akıllı Aralıklı Tekrar (1 – 3 – 7 Gün • Dinamik)</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Sınava ${daysUntilExam()} gün kaldığı için tekrar aralıkları otomatik optimize edilir.</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openPracticeMode('due_sr')" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-white text-xs font-semibold">
-          Vadesi Gelen Soru Varyasyonları (${dueSR.length})
-        </button>
-        <select onchange="fcFilter=this.value; fcFlipped=false; renderFlashcardsView();" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs">
-          <option value="all">Tüm Bölümler (${getDueFlashcards("all").length})</option>
-          ${CHAPTERS.map(c => `<option value="${c.id}" ${fcFilter === String(c.id) ? "selected" : ""}>${c.splCode} ${esc(c.short)}</option>`).join("")}
-        </select>
-      </div>
-    </div>
-
-    ${!card ? `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center space-y-2">
-        <p class="text-sm font-bold text-[var(--success)]">Bu filtredeki tüm tekrar kartlarını tamamladın!</p>
-        <p class="text-xs text-[var(--muted-foreground)]">Toplam ${FLASHCARDS.length} bilgi kartı SM-2 algoritmasıyla takip ediliyor.</p>
-      </div>
-    ` : `
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-6 max-w-2xl mx-auto space-y-4">
-        <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
-          <span>${CHAPTERS.find(c => c.id === card.ch)?.splCode || ""} ${esc(CHAPTERS.find(c => c.id === card.ch)?.short || "")}</span>
-          <span>Kalan kart: ${due.length}</span>
-        </div>
-        <div onclick="fcFlipped=!fcFlipped; renderFlashcardsView();" class="min-h-[160px] p-5 rounded-xl bg-[var(--content)] border border-[var(--border)] cursor-pointer flex flex-col justify-center">
-          <div class="text-[11px] uppercase tracking-wider text-[var(--muted-foreground)] mb-2 font-semibold">${fcFlipped ? "CEVAP" : "KAVRAM / SORU (Tıkla)"}</div>
-          <p class="text-sm sm:text-base font-medium leading-relaxed">${esc(fcFlipped ? card.a : card.q)}</p>
-        </div>
-        ${fcFlipped ? `
-          <div class="grid grid-cols-4 gap-2 text-xs">
-            <button onclick="rateFlashcard('${card.id}',0); fcFlipped=false; renderFlashcardsView();" class="py-2 rounded-lg border border-[var(--error)] text-[var(--error)] font-semibold">Tekrar (5 dk)</button>
-            <button onclick="rateFlashcard('${card.id}',1); fcFlipped=false; renderFlashcardsView();" class="py-2 rounded-lg border border-[var(--warning)] text-[var(--warning)] font-semibold">Zor</button>
-            <button onclick="rateFlashcard('${card.id}',2); fcFlipped=false; renderFlashcardsView();" class="py-2 rounded-lg border border-[var(--primary)] text-[var(--primary)] font-semibold">İyi</button>
-            <button onclick="rateFlashcard('${card.id}',3); fcFlipped=false; renderFlashcardsView();" class="py-2 rounded-lg border border-[var(--success)] text-[var(--success)] font-semibold">Kolay</button>
-          </div>
-        ` : `<button onclick="fcFlipped=true; renderFlashcardsView();" class="w-full py-2 rounded-lg bg-[var(--foreground)] text-[var(--card)] text-xs font-bold">Cevabı Göster</button>`}
-      </div>
-    `}
-  `;
-}
-
-// ==================== 5. SAYISAL TUZAKLAR ====================
-let trapSearch = "";
-function renderTrapsView() {
-  const q = trapSearch.trim().toLowerCase();
-  const list = TRAPS.filter(t => !q || (t.topic + " " + t.val + " " + t.trap).toLowerCase().includes(q));
-  document.getElementById("view-traps").innerHTML = `
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold">Sayısal Tuzaklar &amp; 2026 Güncel Limitler (${TRAPS.length})</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">Sınavda en sık karıştırılan süreler, oranlar ve 2025–2026 mevzuat değişiklikleri</p>
-        </div>
-        <input type="search" value="${esc(trapSearch)}" oninput="trapSearch=this.value; renderTrapsView();" placeholder="Tuzak veya kanun ara..." class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs w-full sm:w-64" />
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        ${list.map(t => `
-          <div class="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--content)]/50 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold">${esc(t.topic)}</span>
-              <span class="px-2 py-0.5 rounded bg-[var(--primary)]/10 text-[var(--primary)] text-[11px] font-bold shrink-0">${esc(t.val)}</span>
+          ${b.scope === "page_range" ? `
+            <div>
+              <label class="field-label" for="b-ps">Başlangıç Sayfası</label>
+              <input id="b-ps" type="number" min="1" class="input" value="${esc(b.pageStart)}" placeholder="Örn: 42" onchange="uiState.builder.pageStart=this.value" />
             </div>
-            <p class="text-xs text-[var(--muted-foreground)]">${esc(t.trap)}</p>
+            <div>
+              <label class="field-label" for="b-pe">Bitiş Sayfası</label>
+              <input id="b-pe" type="number" min="1" class="input" value="${esc(b.pageEnd)}" placeholder="Örn: 65" onchange="uiState.builder.pageEnd=this.value" />
+            </div>
+          ` : ""}
+          <div>
+            <label class="field-label" for="b-count">Soru Sayısı</label>
+            <select id="b-count" class="select" onchange="uiState.builder.count=Number(this.value)">
+              ${[5, 10, 15, 20, 25, 40].map(n => `<option value="${n}" ${b.count === n ? "selected" : ""}>${n} soru</option>`).join("")}
+            </select>
           </div>
-        `).join("")}
+          <div>
+            <label class="field-label" for="b-diff">Zorluk</label>
+            <select id="b-diff" class="select" onchange="uiState.builder.diff=this.value">
+              <option value="all" ${b.diff === "all" ? "selected" : ""}>Tümü</option>
+              <option value="kolay" ${b.diff === "kolay" ? "selected" : ""}>Kolay</option>
+              <option value="orta" ${b.diff === "orta" ? "selected" : ""}>Orta</option>
+              <option value="zor" ${b.diff === "zor" ? "selected" : ""}>Zor</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b-type">Soru Türü</label>
+            <select id="b-type" class="select" onchange="uiState.builder.type=this.value">
+              <option value="all" ${b.type === "all" ? "selected" : ""}>Tüm Türler</option>
+              <option value="past_pattern" ${b.type === "past_pattern" ? "selected" : ""}>Geçmiş Sınav Tarzı (Finansed)</option>
+              ${Object.entries(QUESTION_TYPE_META).map(([k, v]) => `<option value="${k}" ${b.type === k ? "selected" : ""}>${v.label}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="b-mode">Çalışma Modu</label>
+            <select id="b-mode" class="select" onchange="uiState.builder.mode=this.value">
+              <option value="practice" ${b.mode === "practice" ? "selected" : ""}>Practice (Anlık Açıklama)</option>
+              <option value="exam" ${b.mode === "exam" ? "selected" : ""}>Exam (Sınav Sonu)</option>
+            </select>
+          </div>
+        </div>
+        ${b.scope === "page_range" ? `<p style="font-size:12px;color:var(--text-muted);margin:0 0 12px;">Sayfa bazlı filtreleme için <a href="#" onclick="navigate('curriculum');return false;">Müfredat</a> tablosundan bölüm sayfa aralıklarını girmiş olmalısın.</p>` : ""}
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn btn-primary btn-lg" onclick="launchCustomTest()">Testi Başlat →</button>
+        </div>
       </div>
     </div>
+
+    ${presets.length > 0 ? `
+      <div class="section-block">
+        <h2 class="section-heading"><span>Kayıtlı Test Ayarları</span></h2>
+        <div class="list-clean">
+          ${presets.map(p => `
+            <div class="list-row">
+              <span style="font-size:13px;font-weight:500;">${esc(p.name)}</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-sm btn-primary" onclick="runSavedPreset('${p.id}')">Başlat</button>
+                <button class="btn btn-sm btn-ghost" onclick="deleteSavedPreset('${p.id}')">Sil</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    ` : ""}
   `;
 }
 
-// ==================== 6. CEP NOTLARI & SPL SAYFA KALİBRASYONU ====================
-function saveChapterPageRange(chId, field, val) {
-  if (!state.chapterPages) state.chapterPages = {};
-  if (!state.chapterPages[chId]) state.chapterPages[chId] = { start: null, end: null };
-  state.chapterPages[chId][field] = val ? Number(val) : null;
-  saveState();
-}
+function renderSessionWorkspace(sess) {
+  const qs = getSessionQuestions(sess);
+  if (sess.finished) return renderSessionSummary(sess, qs);
 
-function toggleReadChapter(chId) {
-  if (!state.readChapters) state.readChapters = {};
-  state.readChapters[chId] = !state.readChapters[chId];
-  saveState();
-  renderNotesView();
-}
+  const i = sess.idx;
+  const q = qs[i];
+  if (!q) return "";
+  const ch = CHAPTERS.find(c => c.id === q.ch);
+  const sel = sess.selected[i];
+  const isPractice = sess.mode === "practice";
+  const isChecked = isPractice && sess.checked[i];
+  const isFlagged = !!(state.flaggedQuestions && state.flaggedQuestions[q.id]);
+  const elimSet = new Set(sess.eliminated[i] || []);
+  const progressPct = Math.round(((i + 1) / qs.length) * 100);
+  const pRange = getChapterPageRange(q.ch);
+  const pageText = q.splPage ? `SPL s.${q.splPage}` : pRange.calibrated ? `SPL s.${pRange.start}–${pRange.end}` : "SPL sayfa kalibre edilmedi";
+  const primarySource = KNOWLEDGE_SOURCES.find(s => s.chapters.includes(q.ch)) || KNOWLEDGE_SOURCES[0];
 
-function renderNotesView() {
-  document.getElementById("view-notes").innerHTML = `
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
-      <h2 class="text-sm font-bold">17 Resmî SPL Bölümü — Cep Notları &amp; PDF Sayfa Eşleştirme</h2>
-      <p class="text-xs text-[var(--muted-foreground)]">
-        Sayfa numaraları kaynakta doğrulanmadan uydurulmaz. SPL 1019 çalışma notu PDF'inin İçindekiler sayfasından her bölümün başlangıç–bitiş sayfasını aşağıya girdiğinde <strong>Sayfa Bazlı Test Oluşturma</strong> ve <strong>Okunan Sayfa Takibi</strong> anında aktif olur.
-      </p>
+  // Check if question has specific (non-boilerplate) distractor notes
+  const hasSpecificWrongExps = Array.isArray(q.wrongExps) && q.wrongExps.some((w, idx) => idx !== q.ans && w && w !== GENERIC_WRONG_EXP);
+  const lastErr = isChecked && sel !== q.ans ? [...(state.errorLogs || [])].reverse().find(e => e.qid === q.id) : null;
+
+  return `
+    <!-- Slim Progress Bar -->
+    <div class="bar" style="margin-bottom:16px;"><div class="bar-fill" style="width:${progressPct}%"></div></div>
+
+    <!-- Focused Workspace Top Bar -->
+    <div class="q-topbar">
+      <div class="q-meta">
+        <span class="mono" style="font-weight:600;color:var(--text);">Soru ${i + 1} / ${qs.length}</span>
+        <span>•</span>
+        <span>${ch ? `${ch.splCode} ${esc(ch.short)}` : ""}</span>
+        ${q.subtopic ? `<span>/ ${esc(q.subtopic)}</span>` : ""}
+        <span class="tag">${isPractice ? "Practice" : "Exam"}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        ${!isPractice && sess.remainingSec !== null ? `<span id="session-timer" class="tag tag-accent mono">${formatSec(sess.remainingSec)}</span>` : ""}
+        <button class="btn btn-sm ${isFlagged ? "tag-warning" : ""}" onclick="toggleFlagQuestion('${q.id}')" title="Soruyu işaretle (F)">${isFlagged ? "İşaretli" : "İşaretle"}</button>
+        <button class="btn btn-sm btn-ghost" onclick="uiState.reportOpenFor = uiState.reportOpenFor === '${q.id}' ? null : '${q.id}'; render();">Hata Bildir</button>
+        ${sess.kind === "official_exam"
+          ? `<button class="btn btn-sm btn-danger" onclick="finishSession()">Sınavı Bitir</button>`
+          : `<button class="btn btn-sm btn-ghost" onclick="closeSessionToBuilder()">Testten Çık</button>`}
+      </div>
     </div>
-    <div class="space-y-3">
-      ${CHAPTERS.map(ch => {
-        const p = getChapterPageRange(ch.id);
-        const isRead = state.readChapters && state.readChapters[ch.id];
+
+    ${uiState.reportOpenFor === q.id ? `
+      <div class="surface-subtle" style="padding:12px 14px;margin-bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <label class="sr-only" for="issue-note-input">Hatalı soru açıklaması</label>
+        <input id="issue-note-input" class="input" style="flex:1;min-width:200px;" placeholder="Sorudaki olası mevzuat veya yazım hatasını kısaca belirt..." />
+        <button class="btn btn-sm btn-primary" onclick="submitIssueReport('${q.id}')">Bildirimi Kaydet</button>
+        <button class="btn btn-sm btn-ghost" onclick="uiState.reportOpenFor=null; render();">Vazgeç</button>
+      </div>
+    ` : ""}
+
+    <!-- Question Stem -->
+    <div class="q-stem">${esc(q.q)}</div>
+
+    <!-- 5 Answer Options -->
+    <div class="opt-list">
+      ${q.opts.map((opt, oi) => {
+        const isSel = sel === oi;
+        const isElim = elimSet.has(oi);
+        let cls = "";
+        if (isChecked) {
+          if (oi === q.ans) cls = "correct";
+          else if (isSel) cls = "wrong";
+          else cls = "dimmed";
+        } else if (isSel) {
+          cls = "selected";
+        }
         return `
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-start justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-              <div>
-                <div class="text-[11px] font-semibold text-[var(--primary)]">SPL ${ch.splCode} • ${esc(ch.lawRef)}</div>
-                <h3 class="text-sm font-bold">${esc(ch.title)}</h3>
-              </div>
-              <div class="flex flex-wrap items-center gap-2 text-xs">
-                <label class="flex items-center gap-1 text-[11px] text-[var(--muted-foreground)]">
-                  s.
-                  <input type="number" min="1" value="${p.start || ""}" onchange="saveChapterPageRange(${ch.id},'start',this.value)" placeholder="Baş" class="w-14 px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)]" />
-                  –
-                  <input type="number" min="1" value="${p.end || ""}" onchange="saveChapterPageRange(${ch.id},'end',this.value)" placeholder="Bit" class="w-14 px-1.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--foreground)]" />
-                </label>
-                <button onclick="toggleReadChapter(${ch.id})" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${isRead ? "bg-[var(--success)] text-white border-[var(--success)]" : "border-[var(--border)] bg-[var(--content)]"}">
-                  ${isRead ? "Okundu ✓" : "Okudum İşaretle"}
-                </button>
-                <button onclick="openChapterPractice(${ch.id})" class="px-2.5 py-1 rounded-lg bg-[var(--foreground)] text-[var(--card)] text-[11px] font-semibold">Test Çöz</button>
-              </div>
+          <div class="opt-row ${isElim ? "opt-eliminated" : ""}">
+            <button class="opt-btn ${cls}" onclick="selectOption(${oi})" ${isChecked ? "disabled" : ""}>
+              <span class="opt-key">${LETTERS[oi]}</span>
+              <span class="opt-body">${esc(opt)}</span>
+            </button>
+            ${!isChecked ? `<button class="opt-elim-btn" onclick="toggleEliminate(${oi})" title="Seçeneği ele" aria-label="${LETTERS[oi]} seçeneğini ele">✕</button>` : ""}
+          </div>
+        `;
+      }).join("")}
+    </div>
+
+    <!-- Practice Check / Navigation Footer -->
+    <div class="q-footer">
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="navSession(-1)" ${i === 0 ? "disabled" : ""}>← Önceki</button>
+        ${isPractice && !isChecked
+          ? `<button class="btn btn-primary" onclick="checkPracticeAnswer()" ${sel === null ? "disabled" : ""}>Cevabı Kontrol Et</button>`
+          : ""}
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);" class="hidden-mobile">
+        <span class="kbd">A–E</span> seç • <span class="kbd">Enter</span> ${isPractice && !isChecked ? "kontrol et" : "sonraki"} • <span class="kbd">←/→</span> gezin
+      </div>
+      <div>
+        ${i < qs.length - 1
+          ? `<button class="btn btn-dark" onclick="navSession(1)">Sonraki Soru →</button>`
+          : `<button class="btn btn-primary" onclick="finishSession()">${isPractice ? "Testi Tamamla" : "Sınavı Bitir"}</button>`}
+      </div>
+    </div>
+
+    <!-- Layered UWorld-style Explanation (Practice Mode after Check) -->
+    ${isChecked ? `
+      <div class="exp-panel">
+        <div class="exp-header ${sel === q.ans ? "ok" : "bad"}">
+          <span>${sel === q.ans ? "Doğru Yanıt" : `Yanlış Yanıt — Doğru Seçenek: ${LETTERS[q.ans]}`}</span>
+          <button class="btn btn-sm" onclick="solveSimilarQuestion('${q.id}')">Benzer Soru Çöz</button>
+        </div>
+
+        <div class="exp-section">
+          <div class="exp-label">Doğru Cevabın Gerekçesi</div>
+          <div>${esc(q.exp)}</div>
+          ${q.tip ? `<div style="margin-top:8px;color:var(--text-secondary);"><strong>Özet:</strong> ${esc(q.tip)}</div>` : ""}
+          ${q.conflictNote ? `<div style="margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--warning-soft);border:1px solid var(--warning-border);font-size:12px;"><strong>Mevzuat / SPL Notu Farkı:</strong> ${esc(q.conflictNote)}</div>` : ""}
+        </div>
+
+        ${hasSpecificWrongExps ? `
+          <div class="exp-section">
+            <div class="exp-label">Diğer Seçenekler Neden Yanlış?</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${q.wrongExps.map((w, oi) => oi === q.ans || !w || w === GENERIC_WRONG_EXP ? "" : `
+                <div style="font-size:13px;color:var(--text-secondary);">
+                  <strong class="mono">${LETTERS[oi]}:</strong> ${esc(w)}
+                </div>
+              `).join("")}
             </div>
-            <ul class="list-disc pl-5 space-y-1.5 text-xs text-[var(--foreground)]/90">
-              ${ch.notes.map(n => `<li>${esc(n)}</li>`).join("")}
-            </ul>
+          </div>
+        ` : ""}
+
+        <div class="exp-section">
+          <div class="exp-meta-grid">
+            <div>
+              <div class="exp-label">Kanun &amp; Madde</div>
+              <div style="font-weight:500;">${esc(q.lawRef)}</div>
+            </div>
+            <div>
+              <div class="exp-label">SPL Çalışma Notu</div>
+              <div>${esc(pageText)}</div>
+            </div>
+            <div>
+              <div class="exp-label">Kaynak Bağlantısı</div>
+              <a href="${esc(primarySource.url)}" target="_blank" rel="noopener">${esc(primarySource.type)} ↗</a>
+            </div>
+          </div>
+        </div>
+
+        ${sel !== q.ans && lastErr ? `
+          <div class="exp-section" style="background:var(--bg-subtle);">
+            <div class="exp-label">Yanlış Nedeni (${lastErr.confirmed ? "Doğrulandı" : "Tahmini — değiştirmek için seç"})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              ${ERROR_CATEGORIES.map(ec => `
+                <button class="btn btn-sm ${lastErr.cat === ec.id ? "btn-danger" : ""}" onclick="updateErrorCategory('${q.id}','${ec.id}')">${ec.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+      </div>
+    ` : ""}
+
+    <!-- Compact Question Navigator (Exam Mode) -->
+    ${!isPractice ? `
+      <div class="q-nav-grid" aria-label="Soru gezgini">
+        ${qs.map((qq, qi) => {
+          const isCur = qi === i;
+          const isAns = sess.selected[qi] !== null;
+          const isFlg = !!(state.flaggedQuestions && state.flaggedQuestions[qq.id]);
+          const cls = isCur ? "current" : isFlg ? "flagged" : isAns ? "answered" : "";
+          return `<button class="q-nav-dot ${cls}" onclick="jumpSession(${qi})">${qi + 1}</button>`;
+        }).join("")}
+      </div>
+    ` : ""}
+  `;
+}
+
+function renderSessionSummary(sess, qs) {
+  const r = sess.result;
+  const isOfficial = sess.kind === "official_exam";
+  const statusTag = isOfficial
+    ? (r.score >= 60 ? `<span class="tag tag-success">Lisans Ortalaması Üstü (≥60)</span>` : r.score >= 50 ? `<span class="tag tag-warning">Ders Barajını Geçti (50–59)</span>` : `<span class="tag tag-danger">Baraj Altı (&lt;50)</span>`)
+    : `<span class="tag tag-accent">Tamamlandı</span>`;
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">${esc(sess.title)}</div>
+        <h1 class="page-title">${r.score} ${isOfficial ? "Puan" : "% Başarı"}</h1>
+        <p class="page-subtitle">${r.correct}/${r.total} doğru • Süre: ${formatSec(r.elapsedSec)}</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        ${statusTag}
+        <button class="btn btn-primary" onclick="${isOfficial ? "launchOfficialExam()" : "uiState.solveView='builder'; render();"}">${isOfficial ? "Yeni Deneme" : "Yeni Test Oluştur"}</button>
+      </div>
+    </div>
+
+    <div class="list-clean">
+      ${qs.map((q, i) => {
+        const sel = sess.selected[i];
+        const ok = sel === q.ans;
+        return `
+          <div class="list-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:14px 16px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+              <span class="mono" style="font-weight:600;">${i + 1}. Soru • ${esc(q.lawRef)}</span>
+              <span class="tag ${ok ? "tag-success" : "tag-danger"}">${ok ? "Doğru" : sel === null ? "Boş" : `Yanlış (${LETTERS[sel]}) • Doğru: ${LETTERS[q.ans]}`}</span>
+            </div>
+            <div style="font-size:13px;font-weight:500;">${esc(q.q)}</div>
+            <div style="font-size:12px;color:var(--text-secondary);line-height:1.55;"><strong>Çözüm:</strong> ${esc(q.exp)}</div>
           </div>
         `;
       }).join("")}
@@ -1223,146 +1243,414 @@ function renderNotesView() {
   `;
 }
 
-// ==================== 7. KAYNAKLAR, ÇELİŞKİLER & ADAY DENEYİMİ YÜKLEME ====================
-function addCandidateExperience(ev) {
-  ev.preventDefault();
-  const ch = Number(document.getElementById("cand-ch").value);
-  const srcType = document.getElementById("cand-type").value;
-  const title = document.getElementById("cand-title").value.trim();
-  const content = document.getElementById("cand-content").value.trim();
-  const fileInput = document.getElementById("cand-file");
-  const fileName = fileInput && fileInput.files[0] ? fileInput.files[0].name : "";
-  if (!title && !content) return;
-  if (!state.candidateNotes) state.candidateNotes = [];
-  state.candidateNotes.unshift({
-    id: "cn_" + Date.now(),
-    ch,
-    sourceType: srcType,
-    title: title || "Aday Notu",
-    content,
-    fileName,
-    ts: new Date().toLocaleDateString("tr-TR")
-  });
-  saveState();
-  renderSourcesView();
+// ==================== 3. MÜFREDAT (EXPANDABLE SWISS TABLE) ====================
+function toggleChapterExpand(chId) {
+  if (expandedChapters.has(chId)) expandedChapters.delete(chId);
+  else expandedChapters.add(chId);
+  render();
 }
 
-function deleteCandidateNote(id) {
-  state.candidateNotes = (state.candidateNotes || []).filter(n => n.id !== id);
+function toggleChapterRead(chId) {
+  if (!state.readChapters) state.readChapters = {};
+  state.readChapters[chId] = !state.readChapters[chId];
   saveState();
-  renderSourcesView();
+  render();
 }
 
-function renderSourcesView() {
-  const notes = state.candidateNotes || [];
-  const freqByCh = {};
-  notes.forEach(n => { freqByCh[n.ch] = (freqByCh[n.ch] || 0) + 1; });
+function saveChapterPage(chId, field, val) {
+  if (!state.chapterPages) state.chapterPages = {};
+  if (!state.chapterPages[chId]) state.chapterPages[chId] = { start: null, end: null };
+  state.chapterPages[chId][field] = val ? Number(val) : null;
+  saveState();
+}
 
-  document.getElementById("view-sources").innerHTML = `
-    <!-- Kaynak Hiyerarşisi -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <h2 class="text-sm font-bold">4 Katmanlı Kaynak Güvenilirlik Hiyerarşisi</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        ${SOURCE_HIERARCHY.map(h => `
-          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
-            <div class="text-[11px] font-bold text-[var(--primary)]">Seviye ${h.tier} • ${h.badge}</div>
-            <div class="text-xs font-bold">${esc(h.name)}</div>
-            <p class="text-[11px] text-[var(--muted-foreground)]">${esc(h.role)}</p>
-          </div>
-        `).join("")}
-      </div>
-    </div>
-
-    <!-- Mevzuat - SPL Çelişki ve 2026 Güncelleme Tablosu -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+function renderCurriculum() {
+  const m = computeMetrics();
+  return `
+    <div class="page-header">
       <div>
-        <h2 class="text-sm font-bold">Mevzuat – SPL Notu Farklılık ve 2026 Güncelleme Takibi</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Eski kaynaklar, SPL ders notu ve güncel yürürlükteki mevzuat arasındaki kritik farklar gizlenmeden işaretlenir.</p>
+        <div class="page-eyebrow">SPL 1019 Resmî Müfredat (4.1 – 4.17)</div>
+        <h1 class="page-title">Müfredat</h1>
+        <p class="page-subtitle">Okuma ilerlemesi (%${m.readPct}) ve öğrenme performansı ayrı izlenir. Alt konular ve cep notları için satıra tıklayın.</p>
       </div>
-      <div class="space-y-2.5">
-        ${LEGISLATION_CONFLICTS.map(c => `
-          <div class="p-3.5 rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/5 space-y-1 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-bold">Bölüm ${c.chapter} • ${esc(c.title)}</span>
-              <span class="text-[11px] text-[var(--muted-foreground)]">Yürürlük: ${esc(c.effectiveDate)}</span>
-            </div>
-            <p class="text-[var(--muted-foreground)]"><strong>Eski / Not:</strong> ${esc(c.splNoteOrOld)}</p>
-            <p><strong>Güncel Mevzuat:</strong> ${esc(c.currentLaw)}</p>
-            <p class="text-[var(--primary)] font-medium"><strong>Sınav Notu:</strong> ${esc(c.examGuidance)}</p>
-          </div>
-        `).join("")}
-      </div>
+      <button class="btn btn-primary" onclick="launchQuickPreset('read_pages')">Okuduğum Bölümlerden Test</button>
     </div>
 
-    <!-- Manuel Aday Deneyimi & Kaynak Yükleme Sistemi (Seviye 4) -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Konu</th>
+            <th>Okuma</th>
+            <th>Çözülen</th>
+            <th>Başarı</th>
+            <th>Durum</th>
+            <th>Tekrar</th>
+            <th style="text-align:right;">İşlem</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${CHAPTERS.map(ch => {
+            const s = computeChapterStats(ch.id);
+            const isRead = !!(state.readChapters && state.readChapters[ch.id]);
+            const p = getChapterPageRange(ch.id);
+            const isExp = expandedChapters.has(ch.id);
+            return `
+              <tr class="row-hover">
+                <td>
+                  <button onclick="toggleChapterExpand(${ch.id})" style="text-align:left;width:100%;display:flex;flex-direction:column;gap:2px;">
+                    <span style="font-weight:600;color:var(--text);">
+                      <span class="mono" style="color:var(--text-muted);margin-right:6px;">${isExp ? "▾" : "▸"} ${ch.splCode}</span>${esc(ch.short)}
+                    </span>
+                    <span style="font-size:12px;color:var(--text-muted);">${esc(ch.lawRef)}${p.calibrated ? ` • s.${p.start}–${p.end}` : ""}</span>
+                  </button>
+                </td>
+                <td>
+                  <button class="btn btn-sm ${isRead ? "tag-success" : ""}" onclick="toggleChapterRead(${ch.id})">${isRead ? "Okundu" : "Okunmadı"}</button>
+                </td>
+                <td class="mono">${s.solved}/${s.total}</td>
+                <td class="mono">${s.acc !== null ? "%" + s.acc : "—"}</td>
+                <td><span class="tag ${s.statusTone}">${s.status}</span></td>
+                <td class="mono">${s.due > 0 ? `<span class="tag tag-danger">${s.due}</span>` : "0"}</td>
+                <td style="text-align:right;">
+                  <button class="btn btn-sm" onclick="launchChapterTest(${ch.id})">Test Başlat</button>
+                </td>
+              </tr>
+              ${isExp ? `
+                <tr class="ch-expand-row">
+                  <td colspan="7">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);">
+                      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                        <span style="font-size:12px;font-weight:600;color:var(--text-muted);">Alt Konular:</span>
+                        ${(ch.subtopics || []).map(st => `<span class="tag">${esc(st)}</span>`).join("")}
+                      </div>
+                      <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                        <label for="pg-s-${ch.id}" style="color:var(--text-muted);">SPL PDF Sayfa:</label>
+                        <input id="pg-s-${ch.id}" type="number" min="1" class="input" style="width:68px;height:28px;" placeholder="Baş" value="${p.start || ""}" onchange="saveChapterPage(${ch.id},'start',this.value)" />
+                        <span>–</span>
+                        <input id="pg-e-${ch.id}" type="number" min="1" class="input" style="width:68px;height:28px;" placeholder="Bit" value="${p.end || ""}" onchange="saveChapterPage(${ch.id},'end',this.value)" />
+                      </div>
+                    </div>
+                    <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-secondary);line-height:1.55;">
+                      ${ch.notes.map(n => `<li>${esc(n)}</li>`).join("")}
+                    </ul>
+                  </td>
+                </tr>
+              ` : ""}
+            `;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ==================== 4. DENEME SINAVLARI ====================
+function renderExams() {
+  if (state.activeSession && state.activeSession.kind === "official_exam") {
+    return renderSessionWorkspace(state.activeSession);
+  }
+  const hist = state.examHistory || [];
+  return `
+    <div class="page-header">
       <div>
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--warning)]">Seviye 4 • Yardımcı Sıklık Verisi (Doğrulanmış Sınav Sorusu Değildir)</span>
-        <h2 class="text-sm font-bold mt-0.5">Aday Deneyimi, Telegram Mesajı &amp; Kaynak Yükleme</h2>
-        <p class="text-xs text-[var(--muted-foreground)]">Telegram notlarını, hatırlanan sınav konularını, PDF veya ekran görüntüsü referanslarını kaydedip hangi konulardan sık soru geldiğini takip et.</p>
+        <div class="page-eyebrow">Resmî SPL e-LS Formatı</div>
+        <h1 class="page-title">Deneme Sınavları</h1>
+        <p class="page-subtitle">25 soru • 45 dakika • 4 puan/soru • Yanlış doğruyu götürmez • Ders barajı 50, lisans ortalaması 60.</p>
       </div>
-      <form onsubmit="addCandidateExperience(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-        <select id="cand-ch" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-          ${CHAPTERS.map(c => `<option value="${c.id}">${c.splCode} ${esc(c.short)}</option>`).join("")}
-        </select>
-        <select id="cand-type" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)]">
-          <option value="Telegram Mesajı">Telegram Mesajı</option>
-          <option value="Hatırlanan Sınav Konusu">Hatırlanan Sınav Konusu</option>
-          <option value="PDF / Ders Notu">PDF / Ders Notu Referansı</option>
-          <option value="Ekran Görüntüsü Notu">Ekran Görüntüsü Notu</option>
-        </select>
-        <input id="cand-title" type="text" placeholder="Kısa başlık (Örn: Aralık 2026 e-LS 6306 salt çoğunluk soruldu)" class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] sm:col-span-2" />
-        <textarea id="cand-content" rows="2" placeholder="Mesaj metni, hatırlanan kavram veya dikkat notu..." class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] sm:col-span-2"></textarea>
-        <div class="flex items-center justify-between sm:col-span-2 gap-2 flex-wrap">
-          <input id="cand-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" class="text-[11px] text-[var(--muted-foreground)]" />
-          <button type="submit" class="px-4 py-2 rounded-lg bg-[var(--foreground)] text-[var(--card)] font-bold">Deneyim Kaydet</button>
-        </div>
-      </form>
-
-      ${notes.length > 0 ? `
-        <div class="space-y-2 pt-2 border-t border-[var(--border)]">
-          <div class="text-xs font-bold">Kaydedilen Aday Deneyimleri (${notes.length})</div>
-          ${notes.map(n => `
-            <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] flex items-start justify-between gap-2 text-xs">
-              <div class="space-y-0.5">
-                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
-                  <span class="font-bold text-[var(--foreground)]">${esc(n.title)}</span>
-                  <span>• ${esc(CHAPTERS.find(c => c.id === n.ch)?.short || "")}</span>
-                  <span>• ${esc(n.sourceType)}</span>
-                  <span>• ${esc(n.ts)}</span>
-                  ${n.fileName ? `<span>• Ek: ${esc(n.fileName)}</span>` : ""}
-                </div>
-                ${n.content ? `<p class="text-[var(--muted-foreground)]">${esc(n.content)}</p>` : ""}
-              </div>
-              <button onclick="deleteCandidateNote('${n.id}')" class="text-[11px] text-[var(--error)] shrink-0">Sil</button>
-            </div>
-          `).join("")}
-        </div>
-      ` : ""}
+      <button class="btn btn-primary" onclick="launchOfficialExam()">Yeni e-LS Denemesi Başlat</button>
     </div>
 
-    <!-- Kayıtlı Bilgi Tabanı Kaynakları -->
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-      <h2 class="text-sm font-bold">Doğrulanmış Kaynak Envanteri (${KNOWLEDGE_SOURCES.length} Kaynak)</h2>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs border-collapse">
+    ${hist.length === 0 ? `
+      <div class="empty-state">
+        <h3>Henüz deneme sınavı çözülmedi</h3>
+        <p>17 bölümden ağırlıklı seçilen 25 soruluk e-LS simülasyonu ile gerçek sınav süresini test et.</p>
+        <button class="btn btn-dark" onclick="launchOfficialExam()">İlk Denemeyi Başlat</button>
+      </div>
+    ` : `
+      <div class="table-wrap">
+        <table class="data-table">
           <thead>
-            <tr class="border-b border-[var(--border)] text-[11px] text-[var(--muted-foreground)]">
-              <th class="py-2 pr-3">Seviye</th>
-              <th class="py-2 pr-3">Kaynak</th>
-              <th class="py-2 pr-3">Tür</th>
-              <th class="py-2 pr-3">Yayın / Erişim</th>
-              <th class="py-2">Durum</th>
+            <tr>
+              <th>Tarih</th>
+              <th>Puan</th>
+              <th>Doğru / Toplam</th>
+              <th>Süre</th>
+              <th>Durum</th>
             </tr>
           </thead>
           <tbody>
-            ${KNOWLEDGE_SOURCES.map(s => `
-              <tr class="border-b border-[var(--border)]/60">
-                <td class="py-2 pr-3 font-bold">S${s.tier}</td>
-                <td class="py-2 pr-3"><a href="${esc(s.url)}" target="_blank" rel="noopener" class="text-[var(--primary)] hover:underline font-medium">${esc(s.title)}</a></td>
-                <td class="py-2 pr-3 text-[var(--muted-foreground)]">${esc(s.type)}</td>
-                <td class="py-2 pr-3 text-[var(--muted-foreground)] whitespace-nowrap">${esc(s.pubDate)} / ${esc(s.accessDate)}</td>
-                <td class="py-2 text-[var(--muted-foreground)]">${esc(s.status)}</td>
+            ${hist.map(e => `
+              <tr>
+                <td class="mono">${esc(e.date)}</td>
+                <td class="mono" style="font-weight:600;">${e.score}</td>
+                <td class="mono">${e.correct} / ${e.total}</td>
+                <td class="mono">${formatSec(e.elapsedSec)}</td>
+                <td><span class="tag ${e.score >= 60 ? "tag-success" : e.score >= 50 ? "tag-warning" : "tag-danger"}">${e.score >= 60 ? "≥ 60 (Ortalama Üstü)" : e.score >= 50 ? "50–59 (Baraj Geçti)" : "< 50 (Baraj Altı)"}</span></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `}
+  `;
+}
+
+// ==================== 5. TEKRAR KUYRUĞU & YANLIŞ ANALİZİ ====================
+function renderReview() {
+  const items = getReviewQueueItems();
+  const dueCards = getDueFlashcards(uiState.fcFilter);
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Aralıklı Tekrar (1 – 3 – 7 Gün • Dinamik)</div>
+        <h1 class="page-title">Tekrar Kuyruğu</h1>
+      </div>
+      ${items.length > 0 ? `<button class="btn btn-primary" onclick="launchQuickPreset('mistakes')">Kuyruğu Varyasyonlarla Çöz (${items.length})</button>` : ""}
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab ${uiState.reviewTab === "queue" ? "active" : ""}" onclick="uiState.reviewTab='queue'; render();">Yanlışlar &amp; Tekrar (${items.length})</button>
+      <button class="subtab ${uiState.reviewTab === "cards" ? "active" : ""}" onclick="uiState.reviewTab='cards'; render();">Bilgi Kartları (${dueCards.length})</button>
+      <button class="subtab ${uiState.reviewTab === "traps" ? "active" : ""}" onclick="uiState.reviewTab='traps'; render();">Sayısal Tuzaklar (${TRAPS.length})</button>
+    </div>
+
+    ${uiState.reviewTab === "queue" ? renderReviewQueueList(items) :
+      uiState.reviewTab === "cards" ? renderFlashcardsTab(dueCards) :
+      renderTrapsTab()}
+  `;
+}
+
+function renderReviewQueueList(items) {
+  if (items.length === 0) {
+    return `
+      <div class="empty-state">
+        <h3>Tekrar kuyruğun temiz</h3>
+        <p>Yanlış yaptığın veya 1–3–7 günlük tekrar vadesi gelen sorular burada otomatik gruplanır.</p>
+        <button class="btn btn-dark" onclick="launchQuickPreset('quick10')">10 Soruluk Hızlı Test Çöz</button>
+      </div>
+    `;
+  }
+
+  // Group items by selected criterion
+  const groups = {};
+  for (const it of items) {
+    let key;
+    if (uiState.reviewGroup === "error") key = it.errorLabel;
+    else if (uiState.reviewGroup === "due") key = it.isWrong ? "Hemen Tekrar (Son Çözüm Yanlış)" : "Vadesi Gelen Aralıklı Tekrar";
+    else {
+      const ch = CHAPTERS.find(c => c.id === it.q.ch);
+      key = ch ? `${ch.splCode} ${ch.short}` : "Diğer";
+    }
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(it);
+  }
+
+  return `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+      <div style="display:flex;gap:6px;align-items:center;font-size:12px;">
+        <span style="color:var(--text-muted);">Grupla:</span>
+        <button class="btn btn-sm ${uiState.reviewGroup === "chapter" ? "btn-dark" : ""}" onclick="uiState.reviewGroup='chapter'; render();">Konu</button>
+        <button class="btn btn-sm ${uiState.reviewGroup === "error" ? "btn-dark" : ""}" onclick="uiState.reviewGroup='error'; render();">Hata Türü</button>
+        <button class="btn btn-sm ${uiState.reviewGroup === "due" ? "btn-dark" : ""}" onclick="uiState.reviewGroup='due'; render();">Tekrar Tarihi</button>
+      </div>
+    </div>
+
+    ${Object.entries(groups).map(([gName, list]) => `
+      <div class="section-block" style="margin-bottom:20px;">
+        <h3 class="section-heading"><span>${esc(gName)}</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${list.length}</span></h3>
+        <div class="list-clean">
+          ${list.map(it => `
+            <div class="list-row">
+              <div style="min-width:0;flex:1;">
+                <div style="font-size:13px;font-weight:500;margin-bottom:4px;">${esc(it.q.q.slice(0, 130))}${it.q.q.length > 130 ? "..." : ""}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--text-muted);">
+                  <span class="tag ${it.isWrong ? "tag-danger" : "tag-warning"}">${esc(it.reason)}</span>
+                  <span>${esc(it.q.subtopic || "")}</span>
+                  <span>• ${esc(it.q.lawRef)}</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                ${it.variationId
+                  ? `<button class="btn btn-sm btn-primary" onclick="solveSimilarQuestion('${it.q.id}')">Varyasyon Çöz</button>`
+                  : `<button class="btn btn-sm" onclick="startSession({title:'Tekrar',mode:'practice',questions:[QUESTIONS.find(x=>x.id==='${it.q.id}')]})">Tekrar Çöz</button>`}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+function renderFlashcardsTab(dueCards) {
+  const card = dueCards[0];
+  return `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px;flex-wrap:wrap;">
+      <span style="font-size:13px;color:var(--text-muted);">SM-2 algoritması • Kalan kart: <strong class="mono">${dueCards.length}</strong> / ${FLASHCARDS.length}</span>
+      <label class="sr-only" for="fc-filter">Bölüm filtresi</label>
+      <select id="fc-filter" class="select" style="width:auto;" onchange="uiState.fcFilter=this.value; uiState.fcFlipped=false; render();">
+        <option value="all">Tüm Bölümler</option>
+        ${CHAPTERS.map(c => `<option value="${c.id}" ${String(uiState.fcFilter) === String(c.id) ? "selected" : ""}>${c.splCode} ${esc(c.short)}</option>`).join("")}
+      </select>
+    </div>
+
+    ${!card ? `
+      <div class="empty-state">
+        <h3>Bu bölümdeki tüm kartlar tamamlandı</h3>
+        <p>Tekrar vadesi gelince kartlar otomatik olarak kuyruğa döner.</p>
+      </div>
+    ` : `
+      <div class="surface" style="max-width:680px;margin:0 auto;padding:24px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+          ${CHAPTERS.find(c => c.id === card.ch)?.splCode || ""} ${esc(CHAPTERS.find(c => c.id === card.ch)?.short || "")}
+        </div>
+        <div onclick="uiState.fcFlipped=!uiState.fcFlipped; render();" style="min-height:140px;padding:20px;border-radius:6px;background:var(--bg-subtle);border:1px solid var(--border);cursor:pointer;display:flex;flex-direction:column;justify-content:center;">
+          <div class="exp-label">${uiState.fcFlipped ? "CEVAP" : "KAVRAM / SORU (Tıkla)"}</div>
+          <div style="font-size:15px;font-weight:500;line-height:1.6;">${esc(uiState.fcFlipped ? card.a : card.q)}</div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          ${uiState.fcFlipped ? `
+            <button class="btn btn-danger" onclick="rateFlashcard('${card.id}',0)">Tekrar (5 dk)</button>
+            <button class="btn" onclick="rateFlashcard('${card.id}',1)">Zor</button>
+            <button class="btn btn-primary" onclick="rateFlashcard('${card.id}',2)">İyi</button>
+            <button class="btn" onclick="rateFlashcard('${card.id}',3)">Kolay</button>
+          ` : `<button class="btn btn-dark" onclick="uiState.fcFlipped=true; render();">Cevabı Göster</button>`}
+        </div>
+      </div>
+    `}
+  `;
+}
+
+function renderTrapsTab() {
+  const q = uiState.trapSearch.trim().toLowerCase();
+  const list = TRAPS.filter(t => !q || (t.topic + " " + t.val + " " + t.trap).toLowerCase().includes(q));
+  return `
+    <div style="margin-bottom:16px;">
+      <label class="sr-only" for="trap-search">Tuzak ara</label>
+      <input id="trap-search" type="search" class="input" style="max-width:340px;" value="${esc(uiState.trapSearch)}" oninput="uiState.trapSearch=this.value; render();" placeholder="Süre, oran veya kanun ara..." />
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Kavram / Kanun</th><th>Doğru Değer</th><th>Sınav Tuzağı</th></tr>
+        </thead>
+        <tbody>
+          ${list.map(t => `
+            <tr>
+              <td style="font-weight:600;white-space:nowrap;">${esc(t.topic)}</td>
+              <td><span class="tag tag-accent mono">${esc(t.val)}</span></td>
+              <td style="color:var(--text-secondary);">${esc(t.trap)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ==================== 6. PERFORMANS ANALİZİ ====================
+function renderSparklineSVG(history) {
+  if (!history || history.length === 0) {
+    return `<div style="padding:28px;text-align:center;font-size:13px;color:var(--text-muted);">Deneme çözdükçe puan grafiği burada oluşur.</div>`;
+  }
+  const items = history.slice(0, 10).reverse();
+  const w = 420, h = 120, px = 28, py = 18;
+  const step = items.length > 1 ? (w - px * 2) / (items.length - 1) : 0;
+  const yFor = v => h - py - (Math.min(100, Math.max(0, v)) / 100) * (h - py * 2);
+  const pts = items.map((e, i) => `${px + i * step},${yFor(e.score)}`).join(" ");
+  return `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:130px;display:block;">
+      <line x1="${px}" y1="${yFor(60)}" x2="${w - px}" y2="${yFor(60)}" stroke="var(--success)" stroke-dasharray="3 3" stroke-width="1" />
+      <text x="${w - px + 4}" y="${yFor(60) + 3}" font-size="10" fill="var(--success)">60</text>
+      <line x1="${px}" y1="${yFor(50)}" x2="${w - px}" y2="${yFor(50)}" stroke="var(--warning)" stroke-dasharray="3 3" stroke-width="1" />
+      <text x="${w - px + 4}" y="${yFor(50) + 3}" font-size="10" fill="var(--warning)">50</text>
+      ${items.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="${pts}" />` : ""}
+      ${items.map((e, i) => {
+        const cx = px + i * step, cy = yFor(e.score);
+        return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--accent)" /><text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="10" font-weight="600" fill="var(--text)">${e.score}</text>`;
+      }).join("")}
+    </svg>
+  `;
+}
+
+function renderPerformance() {
+  const m = computeMetrics();
+  const errCounts = {};
+  for (const e of (state.errorLogs || [])) errCounts[e.cat] = (errCounts[e.cat] || 0) + 1;
+  const errRows = ERROR_CATEGORIES.map(c => ({ ...c, count: errCounts[c.id] || 0 })).sort((a, b) => b.count - a.count);
+  const weakList = CHAPTERS.map(c => ({ c, s: computeChapterStats(c.id) })).sort((a, b) => (a.s.acc ?? 101) - (b.s.acc ?? 101)).slice(0, 5);
+
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Analiz ve Hazırlık Durumu</div>
+        <h1 class="page-title">Performans</h1>
+        <p class="page-subtitle">Hazır olma skoru konu kapsamı, varyasyon başarısı ve deneme ortalamasından hesaplanan tahmini göstergedir; resmî sınav sonucu garantisi değildir.</p>
+      </div>
+    </div>
+
+    <div class="metric-strip">
+      <div class="metric-cell">
+        <div class="metric-label">Tahmini Hazır Olma</div>
+        <div class="metric-val mono">${m.readiness}<span style="font-size:14px;color:var(--text-muted);font-weight:400;">/100</span></div>
+        <div class="metric-sub">Kapsam %${m.coveragePct} • Varyasyon %${m.variationPct}</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Genel Başarı Oranı</div>
+        <div class="metric-val mono">%${m.accuracy}</div>
+        <div class="metric-sub">${m.totalAnswers} toplam yanıt</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Müfredat Okuma</div>
+        <div class="metric-val mono">${m.readChaptersCount}/17</div>
+        <div class="metric-sub">%${m.readPct} tamamlandı</div>
+      </div>
+      <div class="metric-cell">
+        <div class="metric-label">Doğrulanmış Soru</div>
+        <div class="metric-val mono">${QUESTIONS.length}</div>
+        <div class="metric-sub">${m.uniqueSolved} özgün soru çözüldü</div>
+      </div>
+    </div>
+
+    <div class="grid-2 section-block">
+      <div>
+        <h3 class="section-heading"><span>Deneme Puan Trendi</span><span style="font-size:12px;color:var(--text-muted);">Baraj 50 / Ort 60</span></h3>
+        <div class="surface" style="padding:12px;">${renderSparklineSVG(state.examHistory)}</div>
+      </div>
+      <div>
+        <h3 class="section-heading"><span>Hata Türü Dağılımı</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${(state.errorLogs || []).length} kayıt</span></h3>
+        <div class="list-clean">
+          ${errRows.map(e => {
+            const pct = state.errorLogs.length ? Math.round((e.count / state.errorLogs.length) * 100) : 0;
+            return `
+              <div class="list-row">
+                <span style="font-size:13px;">${e.label}</span>
+                <div style="display:flex;align-items:center;gap:10px;width:45%;">
+                  <div class="bar"><div class="bar-fill danger" style="width:${pct}%"></div></div>
+                  <span class="mono" style="font-size:12px;color:var(--text-muted);min-width:48px;text-align:right;">${e.count} (%${pct})</span>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h3 class="section-heading"><span>En Zayıf Konular</span></h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Bölüm</th><th>Çözülen</th><th>Başarı</th><th>Tekrar</th><th style="text-align:right;">Aksiyon</th></tr></thead>
+          <tbody>
+            ${weakList.map(({ c, s }) => `
+              <tr>
+                <td style="font-weight:500;">${c.splCode} ${esc(c.short)}</td>
+                <td class="mono">${s.solved}/${s.total}</td>
+                <td class="mono">${s.acc !== null ? "%" + s.acc : "—"}</td>
+                <td class="mono">${s.due}</td>
+                <td style="text-align:right;"><button class="btn btn-sm" onclick="launchChapterTest(${c.id})">Çalış</button></td>
               </tr>
             `).join("")}
           </tbody>
@@ -1372,76 +1660,297 @@ function renderSourcesView() {
   `;
 }
 
-// ==================== AYARLAR, YEDEKLEME & KLAVYE KISAYOLLARI ====================
-function openSettingsModal() {
-  document.getElementById("daily-goal-select").value = String(state.dailyXP.goal || 50);
-  document.getElementById("exam-date-input").value = state.examDate || EXAM_RULES.examDate;
-  const m = document.getElementById("settings-modal");
-  m.classList.remove("hidden");
-  m.classList.add("flex");
+// ==================== 7. KAYNAKLAR (CLEAN SUB-TABS, ZERO NESTED CARDS) ====================
+function addCandidateNote(ev) {
+  ev.preventDefault();
+  const ch = Number(document.getElementById("cand-ch").value);
+  const sourceType = document.getElementById("cand-type").value;
+  const title = document.getElementById("cand-title").value.trim();
+  const content = document.getElementById("cand-content").value.trim();
+  const f = document.getElementById("cand-file");
+  const fileName = f && f.files[0] ? f.files[0].name : "";
+  if (!title && !content) return;
+  if (!state.candidateNotes) state.candidateNotes = [];
+  state.candidateNotes.unshift({
+    id: "cn_" + Date.now(), ch, sourceType, title: title || "Aday Notu", content, fileName, ts: new Date().toLocaleDateString("tr-TR")
+  });
+  saveState();
+  render();
 }
-function closeSettingsModal() {
-  const m = document.getElementById("settings-modal");
-  m.classList.add("hidden");
-  m.classList.remove("flex");
-}
-function updateDailyGoal(val) { state.dailyXP.goal = Number(val) || 50; saveState(); if (currentTab === "dashboard") renderDashboard(); }
-function updateExamDate(val) { if (val) { state.examDate = val; saveState(); if (currentTab === "dashboard") renderDashboard(); } }
 
-function exportProgress() {
+function deleteCandidateNote(id) {
+  state.candidateNotes = (state.candidateNotes || []).filter(n => n.id !== id);
+  saveState();
+  render();
+}
+
+function renderSources() {
+  const notes = state.candidateNotes || [];
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Çok Kaynaklı Bilgi Tabanı • MKT 30.06.2026</div>
+        <h1 class="page-title">Kaynaklar</h1>
+      </div>
+    </div>
+
+    <div class="subtabs">
+      <button class="subtab ${uiState.sourcesTab === "updates" ? "active" : ""}" onclick="uiState.sourcesTab='updates'; render();">2026 Güncellemeler &amp; Çelişkiler (${LEGISLATION_CONFLICTS.length})</button>
+      <button class="subtab ${uiState.sourcesTab === "experience" ? "active" : ""}" onclick="uiState.sourcesTab='experience'; render();">Aday Deneyimi Ekle (${notes.length})</button>
+      <button class="subtab ${uiState.sourcesTab === "inventory" ? "active" : ""}" onclick="uiState.sourcesTab='inventory'; render();">Kaynak Envanteri (${KNOWLEDGE_SOURCES.length})</button>
+    </div>
+
+    ${uiState.sourcesTab === "updates" ? `
+      <div class="list-clean">
+        ${LEGISLATION_CONFLICTS.map(c => `
+          <div class="list-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:16px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:14px;">Bölüm ${c.chapter} • ${esc(c.title)}</strong>
+              <span class="tag tag-warning mono">Yürürlük: ${esc(c.effectiveDate)}</span>
+            </div>
+            <div style="font-size:13px;color:var(--text-muted);"><strong>Eski / Not:</strong> ${esc(c.splNoteOrOld)}</div>
+            <div style="font-size:13px;"><strong>Güncel Mevzuat:</strong> ${esc(c.currentLaw)}</div>
+            <div style="font-size:12px;color:var(--accent);font-weight:500;">${esc(c.examGuidance)}</div>
+          </div>
+        `).join("")}
+      </div>
+    ` : uiState.sourcesTab === "experience" ? `
+      <div class="section-block">
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 14px;">Telegram mesajları, hatırlanan sınav konuları veya PDF notları doğrulanmış sınav sorusu olarak değil, konu sıklığına dair yardımcı veri (Seviye 4) olarak saklanır.</p>
+        <form onsubmit="addCandidateNote(event)" class="surface" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+          <div class="form-grid">
+            <div>
+              <label class="field-label" for="cand-ch">İlgili Bölüm</label>
+              <select id="cand-ch" class="select">${CHAPTERS.map(c => `<option value="${c.id}">${c.splCode} ${esc(c.short)}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label class="field-label" for="cand-type">Kaynak Türü</label>
+              <select id="cand-type" class="select">
+                <option value="Telegram Mesajı">Telegram Mesajı</option>
+                <option value="Hatırlanan Konu">Hatırlanan Sınav Konusu</option>
+                <option value="PDF / Ders Notu">PDF / Ders Notu</option>
+                <option value="Ekran Görüntüsü">Ekran Görüntüsü Notu</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="cand-title">Başlık</label>
+            <input id="cand-title" type="text" class="input" placeholder="Örn: 6306 salt çoğunluk ve 90 gün yıkım soruldu" />
+          </div>
+          <div>
+            <label class="field-label" for="cand-content">Detay / Mesaj Metni</label>
+            <textarea id="cand-content" class="textarea" placeholder="Hatırlanan kavram veya dikkat edilmesi gereken detay..."></textarea>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <label class="field-label" for="cand-file">Dosya Referansı (PDF / Görsel, isteğe bağlı)</label>
+              <input id="cand-file" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" style="font-size:12px;" />
+            </div>
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+          </div>
+        </form>
+      </div>
+      ${notes.length > 0 ? `
+        <div class="list-clean">
+          ${notes.map(n => `
+            <div class="list-row">
+              <div>
+                <div style="font-weight:500;font-size:13px;">${esc(n.title)}</div>
+                <div style="font-size:12px;color:var(--text-muted);">${esc(CHAPTERS.find(c => c.id === n.ch)?.short || "")} • ${esc(n.sourceType)} • ${esc(n.ts)}${n.fileName ? ` • ${esc(n.fileName)}` : ""}</div>
+                ${n.content ? `<div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">${esc(n.content)}</div>` : ""}
+              </div>
+              <button class="btn btn-sm btn-ghost" onclick="deleteCandidateNote('${n.id}')">Sil</button>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+    ` : `
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Seviye</th><th>Kaynak</th><th>Tür</th><th>Yayın / Erişim</th><th>Durum</th></tr></thead>
+          <tbody>
+            ${KNOWLEDGE_SOURCES.map(s => `
+              <tr>
+                <td class="mono" style="font-weight:600;">S${s.tier}</td>
+                <td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a></td>
+                <td style="color:var(--text-muted);">${esc(s.type)}</td>
+                <td class="mono" style="color:var(--text-muted);white-space:nowrap;">${esc(s.pubDate)} / ${esc(s.accessDate)}</td>
+                <td style="color:var(--text-secondary);">${esc(s.status)}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `}
+  `;
+}
+
+// ==================== 8. AYARLAR ====================
+function updateExamDate(v) { if (v) { state.examDate = v; saveState(); render(); } }
+function updateDailyGoal(v) { state.dailyXP.goal = Number(v) || 50; saveState(); render(); }
+
+function exportBackup() {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `spl_1019_yedek_${todayStr()}.json`;
   a.click();
 }
-function importProgress(ev) {
+
+function importBackup(ev) {
   const file = ev.target.files[0];
   if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
+  const r = new FileReader();
+  r.onload = () => {
     try {
-      const parsed = JSON.parse(reader.result);
-      state = { ...defaultState(), ...parsed };
+      state = { ...defaultState(), ...JSON.parse(r.result) };
       applyTheme();
       saveState();
-      switchTab(currentTab);
-      closeSettingsModal();
-      alert("Yedek başarıyla geri yüklendi.");
+      render();
+      alert("Yedek geri yüklendi.");
     } catch (e) {
-      alert("Geçersiz JSON yedek dosyası.");
+      alert("Geçersiz JSON dosyası.");
     }
   };
-  reader.readAsText(file);
+  r.readAsText(file);
 }
-function resetAllProgress() {
-  if (!confirm("Tüm çalışma geçmişin, yanlış kayıtların ve notların silinecek. Emin misin?")) return;
+
+function resetProgress() {
+  if (!confirm("Tüm çalışma geçmişin, yanlış kayıtların ve ayarların sıfırlanacak. Emin misin?")) return;
+  stopExamTimer();
   state = defaultState();
   applyTheme();
   saveState();
-  switchTab("dashboard");
-  closeSettingsModal();
+  navigate("overview");
 }
 
-// Keyboard Shortcuts (Desktop)
+function renderSettings() {
+  const issues = state.reportedIssues || [];
+  return `
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Tercihler &amp; Veri Yönetimi</div>
+        <h1 class="page-title">Ayarlar</h1>
+      </div>
+    </div>
+
+    <div class="list-clean section-block">
+      <div class="list-row">
+        <div>
+          <div style="font-weight:500;">Görünüm Teması</div>
+          <div style="font-size:12px;color:var(--text-muted);">Açık, koyu veya sistem tercihine uyumlu tema</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          ${[["system", "Sistem"], ["light", "Açık"], ["dark", "Koyu"]].map(([k, lbl]) => `
+            <button class="btn btn-sm ${state.theme === k ? "btn-dark" : ""}" onclick="setTheme('${k}')">${lbl}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="list-row">
+        <div>
+          <label for="set-exam-date" style="font-weight:500;">Sınav Tarihi</label>
+          <div style="font-size:12px;color:var(--text-muted);">Aralıklı tekrar aralıkları bu tarihe göre dinamik ayarlanır</div>
+        </div>
+        <input id="set-exam-date" type="date" class="input" style="width:170px;" value="${esc(state.examDate || EXAM_RULES.examDate)}" onchange="updateExamDate(this.value)" />
+      </div>
+
+      <div class="list-row">
+        <div>
+          <label for="set-xp-goal" style="font-weight:500;">Günlük XP Hedefi</label>
+          <div style="font-size:12px;color:var(--text-muted);">1 doğru soru = 5 XP • 1 bilgi kartı = 3 XP</div>
+        </div>
+        <select id="set-xp-goal" class="select" style="width:170px;" onchange="updateDailyGoal(this.value)">
+          ${[30, 50, 100, 150, 250].map(g => `<option value="${g}" ${(state.dailyXP.goal || 50) === g ? "selected" : ""}>${g} XP / gün</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="list-row">
+        <div>
+          <div style="font-weight:500;">Veri Yedekleme (JSON)</div>
+          <div style="font-size:12px;color:var(--text-muted);">Tüm ilerleme, sayfa eşleştirmeleri ve aday notları dışa aktarılır</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm btn-primary" onclick="exportBackup()">Dışa Aktar</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            İçe Aktar
+            <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="list-row">
+        <div>
+          <div style="font-weight:500;color:var(--danger);">Tüm Verileri Sıfırla</div>
+          <div style="font-size:12px;color:var(--text-muted);">Bu işlem geri alınamaz; öncesinde JSON yedek almanız önerilir</div>
+        </div>
+        <button class="btn btn-sm btn-danger" onclick="resetProgress()">Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h3 class="section-heading"><span>Klavye Kısayolları</span></h3>
+      <div class="list-clean">
+        <div class="list-row"><span>Cevap seçimi</span><span><span class="kbd">A</span> – <span class="kbd">E</span> veya <span class="kbd">1</span> – <span class="kbd">5</span></span></div>
+        <div class="list-row"><span>Cevabı kontrol et / Sonraki soru</span><span class="kbd">Enter</span></div>
+        <div class="list-row"><span>Önceki / Sonraki soru</span><span><span class="kbd">←</span> / <span class="kbd">→</span></span></div>
+        <div class="list-row"><span>Soruyu işaretle</span><span class="kbd">F</span></div>
+      </div>
+    </div>
+
+    ${issues.length > 0 ? `
+      <div class="section-block">
+        <h3 class="section-heading"><span>Bildirilen Soru İncelemeleri (${issues.length})</span></h3>
+        <div class="list-clean">
+          ${issues.map(r => `<div class="list-row"><span class="mono">${esc(r.qid)}</span><span style="flex:1;margin:0 12px;font-size:13px;">${esc(r.note)}</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${esc(r.date)}</span></div>`).join("")}
+        </div>
+      </div>
+    ` : ""}
+  `;
+}
+
+// ==================== KEYBOARD SHORTCUTS (CONFLICT-SAFE) ====================
 document.addEventListener("keydown", e => {
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+  const tag = document.activeElement?.tagName;
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(tag)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+  const sess = state.activeSession;
+  const inWorkspace =
+    sess && !sess.finished &&
+    ((currentRoute === "solve" && uiState.solveView === "session" && sess.kind !== "official_exam") ||
+     (currentRoute === "exams" && sess.kind === "official_exam"));
+
+  if (!inWorkspace) return;
+
   const k = e.key.toLowerCase();
-  const optMap = { "1": 0, "2": 1, "3": 2, "4": 3, "5": 4, a: 0, b: 1, c: 2, d: 3, e: 4 };
-  if (currentTab === "practice" && pState.pool.length > 0) {
-    if (k in optMap) selectPracticeOption(optMap[k]);
-    else if (e.key === "ArrowRight" || e.key === "Enter") navPractice(1);
-    else if (e.key === "ArrowLeft") navPractice(-1);
-  } else if (currentTab === "exam" && examSession && !examSession.finished) {
-    if (k in optMap) selectExamOption(optMap[k]);
-    else if (e.key === "ArrowRight" || e.key === "Enter") navExam(1);
-    else if (e.key === "ArrowLeft") navExam(-1);
-    else if (k === "f") toggleExamFlag();
+  const optMap = { a: 0, b: 1, c: 2, d: 3, e: 4, "1": 0, "2": 1, "3": 2, "4": 3, "5": 4 };
+  if (k in optMap) {
+    e.preventDefault();
+    selectOption(optMap[k]);
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    if (sess.mode === "practice" && !sess.checked[sess.idx] && sess.selected[sess.idx] !== null) {
+      checkPracticeAnswer();
+    } else if (sess.idx < sess.qIds.length - 1) {
+      navSession(1);
+    }
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    navSession(1);
+  } else if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    navSession(-1);
+  } else if (k === "f") {
+    e.preventDefault();
+    toggleFlagQuestion(sess.qIds[sess.idx]);
   }
 });
 
-// Init
+// ==================== INIT ====================
 applyTheme();
-updateHeaderAndBadges();
-buildPracticePool();
-renderDashboard();
+if (state.activeSession && !state.activeSession.finished && state.activeSession.mode === "exam" && state.activeSession.remainingSec > 0) {
+  startSessionTimer();
+}
+updateChrome();
+render();

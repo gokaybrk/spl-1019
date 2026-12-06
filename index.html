@@ -3,223 +3,90 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="SPL 1019 Gayrimenkul Mevzuatı kişisel sınav hazırlık platformu — 30.06.2026 MKT güncel mevzuat, aralıklı tekrar ve deneme simülasyonu." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SPL 1019" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f172a'/%3E%3Ctext x='90' y='108' font-family='-apple-system,sans-serif' font-size='54' font-weight='800' fill='white' text-anchor='middle'%3E1019%3C/text%3E%3C/svg%3E" />
-  <title>SPL 1019 — Gayrimenkul Mevzuatı Akıllı Sınav Hazırlık Platformu</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    * { box-sizing: border-box; }
-    :root {
-      --background: #fafafa;
-      --content: #f3f4f6;
-      --card: #ffffff;
-      --border: #e5e7eb;
-      --foreground: #111827;
-      --muted-foreground: #6b7280;
-      --primary: #1d4ed8;
-      --primary-foreground: #ffffff;
-      --success: #15803d;
-      --warning: #b45309;
-      --error: #b91c1c;
-    }
-    html[data-theme="dark"] {
-      --background: #0b0f19;
-      --content: #111827;
-      --card: #161e2e;
-      --border: #263145;
-      --foreground: #f3f4f6;
-      --muted-foreground: #9ca3af;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --error: #ef4444;
-    }
-    @media (prefers-color-scheme: dark) {
-      html:not([data-theme="light"]) {
-        --background: #0b0f19;
-        --content: #111827;
-        --card: #161e2e;
-        --border: #263145;
-        --foreground: #f3f4f6;
-        --muted-foreground: #9ca3af;
-        --primary: #3b82f6;
-        --primary-foreground: #ffffff;
-        --success: #22c55e;
-        --warning: #f59e0b;
-        --error: #ef4444;
-      }
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-      -webkit-tap-highlight-color: transparent;
-      background-color: var(--background);
-      color: var(--foreground);
-      font-size: 14px;
-      line-height: 1.55;
-      letter-spacing: -0.005em;
-    }
-    .tab-btn.active {
-      background-color: var(--foreground);
-      color: var(--card);
-      border-color: var(--foreground);
-    }
-    .opt-eliminated .opt-text {
-      text-decoration: line-through;
-      opacity: 0.45;
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .opt-correct {
-      border-color: var(--success) !important;
-      background: color-mix(in srgb, var(--success) 10%, transparent) !important;
-    }
-    .opt-wrong {
-      border-color: var(--error) !important;
-      background: color-mix(in srgb, var(--error) 10%, transparent) !important;
-    }
-    .opt-selected {
-      border-color: var(--primary) !important;
-      background: color-mix(in srgb, var(--primary) 10%, transparent) !important;
-    }
-    .kbd {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      padding: 1px 5px;
-      border-radius: 4px;
-      border: 1px solid var(--border);
-      background: var(--content);
-      color: var(--muted-foreground);
-    }
-  </style>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23111827'/%3E%3Ctext x='90' y='108' font-family='Inter,-apple-system,sans-serif' font-size='52' font-weight='700' fill='white' text-anchor='middle'%3E1019%3C/text%3E%3C/svg%3E" />
+  <title>SPL 1019 — Gayrimenkul Mevzuatı Çalışma Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
 </head>
-<body class="antialiased m-0 p-0 min-h-screen">
-  <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)]">
-    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-[var(--foreground)] text-[var(--card)] flex items-center justify-center font-extrabold text-xs tracking-tight shrink-0">
-          1019
+<body>
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileMenu()" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Compact Desktop Sidebar / Mobile Drawer -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Ana navigasyon">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <span class="brand-code">1019</span>
+          <span class="brand-title">SPL Mevzuat</span>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">SPL Gayrimenkul Mevzuatı</h1>
-            <span id="hdr-countdown" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]"></span>
-          </div>
-          <p class="text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate">MKT: 30.06.2026 • 17 Bölüm • <span id="hdr-qcount">150</span> Doğrulanmış Soru</p>
-        </div>
+        <button class="sidebar-close" onclick="closeMobileMenu()" aria-label="Menüyü kapat">Kapat</button>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 text-xs">
-        <div class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]" title="Günlük Çalışma Serisi">
-          <span class="font-bold text-[var(--warning)]" id="hdr-streak">0</span>
-          <span class="text-[var(--muted-foreground)] hidden md:inline">seri</span>
-        </div>
-        <div class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)]" title="Bugünkü XP / Hedef">
-          <span class="font-bold text-[var(--primary)]" id="hdr-xp">0/50</span>
-          <span class="text-[var(--muted-foreground)] hidden md:inline">XP</span>
-        </div>
-        <button id="theme-toggle-btn" onclick="cycleTheme()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition text-xs font-medium" title="Açık / Koyu Tema">
-          Tema
+      <nav class="sidebar-nav">
+        <button data-nav="overview" class="nav-item active" onclick="navigate('overview')">
+          <span>Genel Bakış</span>
         </button>
-        <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition text-xs font-medium">
-          Ayar / Yedek
+        <button data-nav="curriculum" class="nav-item" onclick="navigate('curriculum')">
+          <span>Müfredat</span>
+          <span class="nav-count" id="nav-curr-badge">17</span>
         </button>
-      </div>
-    </div>
+        <button data-nav="solve" class="nav-item" onclick="navigate('solve')">
+          <span>Soru Çöz</span>
+          <span class="nav-count" id="nav-q-badge">150</span>
+        </button>
+        <button data-nav="exams" class="nav-item" onclick="navigate('exams')">
+          <span>Deneme Sınavları</span>
+        </button>
+        <button data-nav="review" class="nav-item" onclick="navigate('review')">
+          <span>Tekrar Kuyruğu</span>
+          <span class="nav-count alert hidden" id="nav-review-badge">0</span>
+        </button>
+        <button data-nav="performance" class="nav-item" onclick="navigate('performance')">
+          <span>Performans</span>
+        </button>
+        <button data-nav="sources" class="nav-item" onclick="navigate('sources')">
+          <span>Kaynaklar</span>
+        </button>
+        <button data-nav="settings" class="nav-item" onclick="navigate('settings')">
+          <span>Ayarlar</span>
+        </button>
+      </nav>
 
-    <!-- Navigation Tabs -->
-    <nav class="max-w-6xl mx-auto px-3 sm:px-6 pb-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-      <button data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Genel Bakış
-      </button>
-      <button data-tab="exam" onclick="switchTab('exam')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        e-LS Deneme (25)
-      </button>
-      <button data-tab="practice" onclick="switchTab('practice')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Çalışma Modları <span id="nav-mistakes-badge" class="ml-1 px-1.5 py-0.5 rounded bg-[var(--error)] text-white text-[10px] hidden">0</span>
-      </button>
-      <button data-tab="flashcards" onclick="switchTab('flashcards')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Aralıklı Tekrar <span id="nav-due-badge" class="ml-1 px-1.5 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-[10px]">0</span>
-      </button>
-      <button data-tab="traps" onclick="switchTab('traps')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Sayısal Tuzaklar
-      </button>
-      <button data-tab="notes" onclick="switchTab('notes')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Cep Notları &amp; Sayfalar
-      </button>
-      <button data-tab="sources" onclick="switchTab('sources')" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--border)] transition">
-        Kaynaklar &amp; Deneyim
-      </button>
-    </nav>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-6">
-    <section id="view-dashboard" class="view-section space-y-5"></section>
-    <section id="view-exam" class="view-section hidden space-y-4"></section>
-    <section id="view-practice" class="view-section hidden space-y-4"></section>
-    <section id="view-flashcards" class="view-section hidden space-y-4"></section>
-    <section id="view-traps" class="view-section hidden space-y-4"></section>
-    <section id="view-notes" class="view-section hidden space-y-4"></section>
-    <section id="view-sources" class="view-section hidden space-y-4"></section>
-  </main>
-
-  <!-- Settings / Backup Modal -->
-  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-md w-full p-5 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-        <h2 class="text-base font-bold">Çalışma Ayarları &amp; Veri Yedekleme</h2>
-        <button onclick="closeSettingsModal()" class="text-xs px-2.5 py-1 rounded border border-[var(--border)]">Kapat</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block text-[var(--muted-foreground)] mb-1 font-medium">Sınav Tarihi (Tekrar aralıkları dinamik ayarlanır)</label>
-          <input type="date" id="exam-date-input" onchange="updateExamDate(this.value)" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />
+      <div class="sidebar-footer">
+        <div class="exam-pill">
+          <span>Sınav</span>
+          <strong class="mono" id="sb-countdown">—</strong>
         </div>
-        <div>
-          <label class="block text-[var(--muted-foreground)] mb-1 font-medium">Günlük XP Hedefi (1 soru = 5 XP, 1 kart = 3 XP)</label>
-          <select id="daily-goal-select" onchange="updateDailyGoal(this.value)" class="w-full px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]">
-            <option value="30">30 XP (Hafif — ~5 dk)</option>
-            <option value="50">50 XP (Standart — ~10 dk)</option>
-            <option value="100">100 XP (Yoğun — ~20 dk)</option>
-            <option value="150">150 XP (Sınav Haftası — ~35 dk)</option>
-            <option value="250">250 XP (Son Sprint — ~60 dk)</option>
-          </select>
-        </div>
-        <div class="pt-2 border-t border-[var(--border)] space-y-2">
-          <p class="font-semibold">Klavye Kısayolları (Masaüstü)</p>
-          <p class="text-[var(--muted-foreground)] leading-relaxed">
-            <span class="kbd">1</span>–<span class="kbd">5</span> veya <span class="kbd">A</span>–<span class="kbd">E</span> şık seç •
-            <span class="kbd">→</span> / <span class="kbd">Enter</span> sonraki •
-            <span class="kbd">←</span> önceki •
-            <span class="kbd">F</span> bayrakla
-          </p>
-        </div>
-        <div class="pt-2 border-t border-[var(--border)] space-y-2">
-          <p class="font-semibold">İlerleme &amp; Aday Deneyimi Verisini Yedekle</p>
-          <div class="flex gap-2">
-            <button onclick="exportProgress()" class="flex-1 px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold">JSON Dışa Aktar</button>
-            <label class="flex-1 px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-center font-semibold cursor-pointer">
-              JSON İçe Aktar
-              <input type="file" accept=".json" onchange="importProgress(event)" class="hidden" />
-            </label>
-          </div>
-        </div>
-        <div class="pt-2 border-t border-[var(--border)]">
-          <button onclick="resetAllProgress()" class="w-full px-3 py-2 rounded-lg border border-[var(--error)] text-[var(--error)] font-semibold">
-            Tüm Çalışma Verilerini Sıfırla
-          </button>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span>MKT: 30.06.2026</span>
+          <span class="mono" id="sb-xp">0/50 XP</span>
         </div>
       </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Mobile Minimal Top Bar -->
+      <header class="mobile-bar">
+        <div class="mobile-bar-left">
+          <button class="btn btn-sm" onclick="openMobileMenu()" aria-label="Navigasyon menüsünü aç">Menü</button>
+          <span id="mobile-view-title" class="mobile-view-title">Genel Bakış</span>
+        </div>
+        <span id="mobile-countdown" class="tag tag-accent mono">—</span>
+      </header>
+
+      <main id="app-main" class="page-wrap" tabindex="-1"></main>
     </div>
   </div>
 
-  <!-- Modular Data & App Scripts -->
+  <!-- Data Modules (Preserved & Verified) -->
   <script src="data/curriculum.js"></script>
   <script src="data/sources.js"></script>
   <script src="data/traps_flashcards.js"></script>
