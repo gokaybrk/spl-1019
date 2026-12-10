@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Test sonucu — SPL tasarım önizleme</title>
+<style>.sc-placeholder{background:color-mix(in srgb,currentColor 8%,transparent);border:1px solid color-mix(in srgb,currentColor 50%,transparent);border-radius:2px;box-sizing:border-box;overflow:hidden}@keyframes sc-shine{0%{background-position:100% 50%}100%{background-position:0% 50%}}html.sc-dc-streaming .sc-placeholder,html.sc-dc-streaming .sc-interp.sc-missing{position:relative;background:color-mix(in srgb,currentColor 5%,transparent);border-color:transparent}html.sc-dc-streaming .sc-placeholder::before,html.sc-dc-streaming .sc-interp.sc-missing::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(217,119,87,0) 25%,rgba(247,225,211,.95) 37%,rgba(217,119,87,0) 63%);background-size:400% 100%;animation:sc-shine 1.4s ease infinite}html.sc-dc-streaming .sc-placeholder:nth-child(n+9 of .sc-placeholder)::before,html.sc-dc-streaming .sc-interp.sc-missing:nth-child(n+9 of .sc-interp.sc-missing)::before{animation:none;background:color-mix(in srgb,currentColor 8%,transparent)}.sc-placeholder-error{padding:4px 8px;font:11px/1.4 ui-monospace,monospace;color:color-mix(in srgb,currentColor 70%,transparent);word-break:break-word}.sc-interp.sc-missing{display:inline-block;width:2em;height:1em;overflow:hidden;vertical-align:text-bottom;background:rgba(255,255,255,.3);border:1px solid rgba(0,0,0,.5);border-radius:2px;box-sizing:border-box;color:transparent;user-select:none}.sc-interp.sc-unresolved{font-family:ui-monospace,monospace;font-size:.85em;color:color-mix(in srgb,currentColor 50%,transparent);background:color-mix(in srgb,currentColor 10%,transparent);border-radius:3px;padding:0 3px}.sc-host.sc-has-error{position:relative}.sc-logic-error{position:absolute;top:8px;left:8px;z-index:2147483647;max-width:60ch;padding:6px 10px;background:#b00020;color:#fff;font:12px/1.4 ui-monospace,monospace;border-radius:4px;white-space:pre-wrap;pointer-events:none}@media print{@page{margin: 0.5cm;}figure,table{break-inside: avoid;}#dc-root,#dc-root > .sc-host{height: auto;}*,*::before,*::after{print-color-adjust: exact;-webkit-print-color-adjust: exact;backdrop-filter: none !important;-webkit-backdrop-filter: none !important;animation-delay: -99s !important;animation-duration: .001s !important;animation-iteration-count: 1 !important;animation-fill-mode: both !important;animation-play-state: running !important;transition-duration: 0s !important;}}</style>
+<style>@media print{html{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{scrollbar-width:none!important}[data-dc-editor-overlay],[data-omelette-chrome],[data-noncommentable]{display:none!important}}</style>
+<style>x-dc{display:none!important}</style>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" data-dc-tpl="1">
+<style data-dc-tpl="2">
+body{margin:0;background:#F3F0E8}
+a{color:#3F5A3C;text-decoration:none}a:hover{color:#1F231E}
+.ar-t{border-collapse:separate;border-spacing:0;overflow:clip;width:100%;font-size:14px}
+.ar-t th,.ar-t td{padding:10px 12px 10px 0;border-bottom:1px solid #D9D4C7;text-align:left;vertical-align:top}
+.ar-t thead th{font-weight:500;color:#4F564B;font-size:13px;border-bottom:1px solid #1F231E}
+@media (max-width: 900px){
+ .ar-grid{column-gap:0 !important}
+ .ar-grid>*{grid-column:1 / -1 !important;padding-left:0 !important;border-left:0 !important}
+ .ar-wrap{padding:28px 20px 80px !important}
+ .ar-h1{font-size:34px !important}
+}
+</style>
+<style data-dc-editor-style="">body:not([data-dc-editor-overlay-hidden]) [data-dc-editor-hover][data-dc-editor-hover-stroke]:not([data-dc-editor-selected]){filter:drop-shadow(0 0 calc(1*var(--dc-chrome-unit,1px)) color-mix(in srgb,#2a78d6 90%,transparent)) drop-shadow(0 0 calc(2*var(--dc-chrome-unit,1px)) color-mix(in srgb,#2a78d6 55%,transparent))!important;}body:not([data-dc-editor-overlay-hidden]):not([data-dc-editor-proxy="copy"]) [data-dc-editor-dragging],body:not([data-dc-editor-overlay-hidden]):not([data-dc-editor-proxy]) [data-dc-dragging],body[data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]{opacity:0.55!important;}:is(body:not([data-dc-editor-overlay-hidden]):not([data-dc-editor-proxy="copy"]) [data-dc-editor-dragging],body:not([data-dc-editor-overlay-hidden]):not([data-dc-editor-proxy]) [data-dc-dragging],body[data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]):where(:not([style*="outline-offset"])){outline:calc(2*var(--dc-chrome-unit,1px)) solid #2a78d6!important;outline-offset:calc(-1*var(--dc-chrome-unit,1px))!important;}body[data-dc-editor-proxy="move"]:not([data-dc-editor-overlay-hidden]) [data-dc-editor-dragging],body[data-dc-editor-proxy="move"]:not([data-dc-editor-overlay-hidden]) [data-dc-dragging],body[data-dc-editor-proxy="move"]:not([data-dc-editor-overlay-hidden]) [data-dc-editor-dragging]>*,body[data-dc-editor-proxy="move"]:not([data-dc-editor-overlay-hidden]) [data-dc-dragging]>*{opacity:0!important;outline:none!important;}[data-dc-editor-drag-proxy],[data-dc-editor-drag-proxy] *{pointer-events:none!important;}body[data-dc-editor-no-anchor],body[data-dc-editor-no-anchor] *{overflow-anchor:none!important;}body[data-dc-editor-on]:not([data-dc-editor-tool="interact"]) *{cursor:default!important;user-select:none!important;}body[data-dc-editor-on]:not([data-dc-editor-tool="interact"]) :not([data-dc-editor-overlay-root]):not([data-dc-editor-overlay-root] *){pointer-events:auto!important;transition:none!important;animation:none!important;}body[data-dc-editor-on][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-editor-dragging]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]),body[data-dc-editor-on][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-dragging]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]),body[data-dc-editor-on][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]:not([data-dc-editor-overlay-root]),body[data-dc-editor-on][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]),body[data-dc-editor-move][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-editor-dragging]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]),body[data-dc-editor-move][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-dragging]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]),body[data-dc-editor-move][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]:not([data-dc-editor-overlay-root]),body[data-dc-editor-move][data-dc-editor-brk]:not([data-dc-editor-overlay-hidden]) [data-dc-drag-follower]:not([data-dc-editor-overlay-root]) :not([data-dc-editor-overlay-root]){pointer-events:none!important;}body[data-dc-editor-move] :not([data-dc-editor-overlay-root]):not([data-dc-editor-overlay-root] *){pointer-events:auto!important;transition:none!important;animation-duration:0s!important;animation-delay:0s!important;}img[data-tool-layer]:not(#dc-no-such-id){pointer-events:none!important;}body[data-dc-editor-on] [data-dc-editor-clear]:not(#dc-no-such-id){pointer-events:none!important;}body[data-dc-editor-on][data-dc-editor-tool="rect"] *,body[data-dc-editor-on][data-dc-editor-tool="frame"] *,body[data-dc-editor-on][data-dc-editor-tool="grid"] *,body[data-dc-editor-on][data-dc-editor-tool="table"] *,body[data-dc-editor-on][data-dc-editor-tool="oval"] *,body[data-dc-editor-on][data-dc-editor-tool="arrow"] *,body[data-dc-editor-on][data-dc-editor-tool="line"] *{cursor:crosshair!important;}body[data-dc-editor-on][data-dc-editor-tool="text"] *{cursor:text!important;}body[data-dc-editor-on][data-dc-editor-tool="draw"] *{cursor:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2216%22%20viewBox=%220%200%2016%2016%22%3E%3Cpath%20d=%22M2%2014l1-4%208-8a2.1%202.1%200%200%201%203%203l-8%208-4%201z%22%20fill=%22%23333%22%20stroke=%22%23fff%22%20stroke-width=%221%22/%3E%3C/svg%3E') 1 15, crosshair!important;}body[data-dc-editor-on] [data-dc-editor-editing][contenteditable],body[data-dc-editor-on] [data-dc-editor-editing][contenteditable] *,body[data-dc-editor-on] [data-dc-editor-svg-editing]{cursor:text!important;}@supports (-webkit-touch-callout:none){body[data-dc-editor-on]:not([data-dc-editor-tool="interact"]) *{-webkit-user-select:none!important;-webkit-touch-callout:none!important;}body[data-dc-editor-on] [data-dc-editor-editing],body[data-dc-editor-on] [data-dc-editor-editing] *{-webkit-user-select:text!important;-webkit-touch-callout:default!important;}}body[data-dc-editor-on] [data-dc-editor-editing]:not(:focus)::selection,body[data-dc-editor-on] [data-dc-editor-editing]:not(:focus) ::selection{background-color:rgb(103 165 233 / 0.5);}body[data-dc-editor-on] [data-dc-editor-editing="import"]{outline:none!important;}body[data-dc-editor-table] :is(td,th)[data-dc-editor-editing]{outline:none!important;}@media screen{html:not([data-dc-canvas]):has(body[data-dc-editor-on]:not([data-dc-capturing]) .sc-host){background:var(--dc-editor-backdrop,#ededeb);}html:not([data-dc-canvas]) body[data-dc-editor-on]:not([data-dc-capturing]):has(.sc-host){background:var(--dc-editor-backdrop,#ededeb);}}html:not([data-dc-canvas]) body[data-dc-editor-on] .sc-host:not(.sc-host .sc-host){min-height:calc(100vh - var(--dc-editor-host-vpad,0px));}@media screen{html:not([data-dc-canvas]) body[data-dc-editor-on]:not([data-dc-capturing]) .sc-host:not(.sc-host .sc-host){background:var(--dc-editor-host-bg,#fff);}}html[data-dc-frameless],html[data-dc-frameless] body[data-dc-editor-on],html[data-dc-frameless] body[data-dc-editor-on] .sc-host:not(.sc-host .sc-host){background:transparent!important;min-height:0!important;}html:has(body[data-dc-capturing]),body[data-dc-capturing]{transition:none!important;}html[data-dc-canvas]{overflow:hidden;}html[data-dc-canvas] body[data-dc-editor-on] .sc-host:not(.sc-host .sc-host)::before{content:"";position:absolute;left:-100000px;top:-100000px;width:200000px;height:200000px;pointer-events:none;background:repeating-linear-gradient(45deg,var(--dc-editor-hatch-ink,rgba(0,0,0,.05)) 0 8px,transparent 8px 16px);clip-path:polygon(0 0,100% 0,100% 50%,50% 50%,50% 100%,0 100%);}</style>
+<style>.pv-bar{position:fixed;right:12px;bottom:12px;z-index:99;font:13px/1.3 system-ui,sans-serif;background:#1F231E;color:#FAF8F3;padding:8px 12px;border-radius:6px}.pv-bar a{color:#FAF8F3;text-decoration:underline}</style>
+</head><body>
+
+<div id="dc-root"><div class="sc-host"><div style="min-height: 100vh; background: rgb(243, 240, 232); color: rgb(31, 35, 30); font-family: &quot;Instrument Sans&quot;, system-ui, sans-serif;"><div class="ar-wrap" style="max-width: 1120px; margin: 0px auto; padding: 40px 48px 120px; box-sizing: border-box;">
+
+ <header style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid rgb(31, 35, 30);">
+  <a href="a-bugun.html" style="font-family: Newsreader, Georgia, serif; font-size: 22px; color: rgb(31, 35, 30);">SPL <span style="font-style: italic; color: rgb(74, 102, 70);">Çalışma</span></a>
+  <span style="font-size: 13px; color: rgb(79, 86, 75);">Uyarlanmış test · 11 Aralık 2026, 20.14 · 14 dk 32 sn</span>
+ </header>
+
+ <section class="ar-grid" style="display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 24px 32px; padding: 56px 0px 48px;">
+  <div style="grid-column: span 9; display: flex; flex-direction: column; gap: 22px;">
+   <span style="font-size: 13px; font-weight: 600; color: rgb(74, 102, 70);">Test değerlendirmesi · Kat Mülkiyeti</span>
+   <h1 class="ar-h1" style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 46px; line-height: 1.1; letter-spacing: -0.015em;">12 sorudan 9’u doğru. Eklenti kavramı oturdu; ortak yer istisnaları henüz değil.</h1>
+   <p style="margin: 0px; font-family: Newsreader, Georgia, serif; font-size: 20px; line-height: 1.55; color: rgb(58, 63, 55); max-width: 34em;">Bu test beş bilgi birimini ölçtü. Üçünde güvenle ilerleyebilirsin, ikisi tekrar istiyor. Üç yanlışından ikisi “değildir” ya da “yer almaz” gibi olumsuz köklü sorulardaydı.</p>
+  </div>
+  <aside style="grid-column: span 3; display: flex; flex-direction: column; gap: 10px; padding-left: 24px; border-left: 1px solid rgb(217, 212, 199); align-self: end; font-size: 14px; color: rgb(58, 63, 55); line-height: 1.5;">
+   <span><span style="font-family: Newsreader, Georgia, serif; font-size: 26px; color: rgb(31, 35, 30);">%75</span> başarı</span>
+   <span>Soru başına 73 sn. Sınav temposu 108 sn; rahatsın.</span>
+   <span>Bölüm 5 durumu: Zayıf → Gelişiyor</span>
+  </aside>
+ </section>
+
+ <section class="ar-grid" style="display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 40px 48px; padding-top: 28px; border-top: 1px solid rgb(31, 35, 30);">
+  <div style="grid-column: span 6; display: flex; flex-direction: column; gap: 6px;">
+   <h2 style="margin: 0px 0px 10px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 24px;">Anladıkların</h2>
+   <article style="padding: 16px 0px; border-top: 1px solid rgb(217, 212, 199); display: flex; flex-direction: column; gap: 6px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;"><h3 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 19px;">Eklenti tanımı</h3><span role="img" aria-label="3 sorunun 3’ü doğru" style="display: flex; gap: 4px;"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span></span></div>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.55; color: rgb(58, 63, 55);">Tanım, örnek olay ve karşılaştırma kurgusunda üçünü de doğru seçtin.</p>
+    <span style="font-size: 13px; color: rgb(100, 106, 95);">KMK m.2/c · Tekrar 4 gün sonra</span>
+   </article>
+   <article style="padding: 16px 0px; border-top: 1px solid rgb(217, 212, 199); display: flex; flex-direction: column; gap: 6px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;"><h3 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 19px;">Yönetim planının değiştirilmesi</h3><span role="img" aria-label="2 sorunun 2’si doğru" style="display: flex; gap: 4px;"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span></span></div>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.55; color: rgb(58, 63, 55);">Beşte dört çoğunluk şartını iki farklı soruda da doğru hatırladın.</p>
+    <span style="font-size: 13px; color: rgb(100, 106, 95);">KMK m.28 · Tekrar 4 gün sonra</span>
+   </article>
+   <article style="padding: 16px 0px; border-top: 1px solid rgb(217, 212, 199); border-bottom: 1px solid rgb(217, 212, 199); display: flex; flex-direction: column; gap: 6px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;"><h3 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 19px;">Kat irtifakından kat mülkiyetine geçiş</h3><span role="img" aria-label="2 sorunun 2’si doğru" style="display: flex; gap: 4px;"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span></span></div>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.55; color: rgb(58, 63, 55);">Yapı kullanma izninin belirleyici olduğunu biliyorsun.</p>
+    <span style="font-size: 13px; color: rgb(100, 106, 95);">KMK m.14 · Tekrar 4 gün sonra</span>
+   </article>
+  </div>
+
+  <div style="grid-column: span 6; display: flex; flex-direction: column; gap: 6px;">
+   <h2 style="margin: 0px 0px 10px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 24px;">Zorlandıkların</h2>
+   <article style="padding: 16px 0px; border-top: 1px solid rgb(217, 212, 199); display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;"><h3 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 19px;">Her hâlde ortak yer sayılan alanlar</h3><span role="img" aria-label="3 sorunun 1’i doğru" style="display: flex; gap: 4px;"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgb(140, 74, 55); box-sizing: border-box;"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgb(140, 74, 55); box-sizing: border-box;"></span></span></div>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.55; color: rgb(58, 63, 55);">Tek bir bölüme tahsis edilmiş depoyu iki kez ortak yer saydın. Ayrımın ölçütü yerin türü değil, <em>kime tahsis edildiği</em>.</p>
+    <span style="font-size: 13px; color: rgb(100, 106, 95);">KMK m.4 · Hata nedeni: soru kökünü yanlış okuma</span>
+    <a href="#" style="font-size: 14px; font-weight: 500;">İki açıklamayı yeniden oku →</a>
+   </article>
+   <article style="padding: 16px 0px; border-top: 1px solid rgb(217, 212, 199); border-bottom: 1px solid rgb(217, 212, 199); display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline;"><h3 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 19px;">Kat malikleri kurulunda yeter sayılar</h3><span role="img" aria-label="2 sorunun 1’i doğru" style="display: flex; gap: 4px;"><span style="width: 9px; height: 9px; border-radius: 50%; background: rgb(74, 102, 70);"></span><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgb(140, 74, 55); box-sizing: border-box;"></span></span></div>
+    <p style="margin: 0px; font-size: 14px; line-height: 1.55; color: rgb(58, 63, 55);">Toplantı yeter sayısını (sayı ve arsa payı çoğunluğu) karar yeter sayısıyla (sayı çoğunluğu) karıştırdın.</p>
+    <span style="font-size: 13px; color: rgb(100, 106, 95);">KMK m.30 · Hata nedeni: kavram karışıklığı</span>
+    <a href="#" style="font-size: 14px; font-weight: 500;">Açıklamayı yeniden oku →</a>
+   </article>
+   <p style="margin: 14px 0px 0px; font-size: 14px; line-height: 1.55; color: rgb(79, 86, 75);">Ortak giderlere katılma (KMK m.20) bu testte ölçülmedi. Bir sonraki testte bir soruyla yoklanacak.</p>
+  </div>
+ </section>
+
+ <section style="margin-top: 64px; background: rgb(250, 248, 243); border: 1px solid rgb(217, 212, 199); border-radius: 4px; padding: 40px 44px; box-sizing: border-box;">
+  <div class="ar-grid" style="display: grid; grid-template-columns: repeat(12, minmax(0px, 1fr)); gap: 28px 40px;">
+   <div style="grid-column: span 5; display: flex; flex-direction: column; gap: 16px;">
+    <span style="font-size: 13px; font-weight: 600; color: rgb(74, 102, 70);">Önerilen sıradaki adım</span>
+    <h2 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1.15;">Pekiştirme testi: 8 soru, yaklaşık 12 dakika</h2>
+    <p style="margin: 0px; font-family: Newsreader, Georgia, serif; font-size: 18px; line-height: 1.55; color: rgb(58, 63, 55);">Aynı bilgiyi farklı kurgularla sormak ezberi değil ayrımı ölçer. Bir birimde art arda iki doğru verirsen o birim “oturdu” sayılır ve tekrar aralığı dört güne çıkar.</p>
+    <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-top: 6px;">
+     <a href="a-soru.html" style="background: rgb(63, 90, 60); color: rgb(250, 248, 243); padding: 13px 22px; border-radius: 6px; font-size: 15px; font-weight: 500;">Pekiştirme testini başlat</a>
+     <a href="a-bugun.html" style="font-size: 14px; color: rgb(58, 63, 55); border-bottom: 1px solid rgb(190, 184, 169);">Bugün’e dön</a>
+    </div>
+   </div>
+   <div style="grid-column: 7 / span 6; display: flex; flex-direction: column;">
+    <span style="font-size: 13px; color: rgb(79, 86, 75); padding-bottom: 10px; border-bottom: 1px solid rgb(31, 35, 30);">Testin içeriği</span>
+    <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px 0px; border-bottom: 1px solid rgb(217, 212, 199);"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1;">3</span><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 15px; font-weight: 500;">Ortak yer istisnaları</span><span style="font-size: 13px; color: rgb(79, 86, 75);">Olumsuz köklü varyasyonlar; kökü önce okuman istenecek</span></span></div>
+    <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px 0px; border-bottom: 1px solid rgb(217, 212, 199);"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1;">2</span><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 15px; font-weight: 500;">Kurulda yeter sayılar</span><span style="font-size: 13px; color: rgb(79, 86, 75);">Sayısal örnek olaylar: 12 daireli bir apartman</span></span></div>
+    <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px 0px; border-bottom: 1px solid rgb(217, 212, 199);"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1;">2</span><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 15px; font-weight: 500;">Eklenti mi, ortak yer mi?</span><span style="font-size: 13px; color: rgb(79, 86, 75);">Karşılaştırma soruları</span></span></div>
+    <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; padding: 14px 0px; border-bottom: 1px solid rgb(217, 212, 199);"><span style="font-family: Newsreader, Georgia, serif; font-size: 22px; line-height: 1;">1</span><span style="display: flex; flex-direction: column; gap: 3px;"><span style="font-size: 15px; font-weight: 500;">Ortak giderlere katılma</span><span style="font-size: 13px; color: rgb(79, 86, 75);">Henüz ölçülmeyen birim</span></span></div>
+   </div>
+  </div>
+ </section>
+
+ <section style="margin-top: 64px; display: flex; flex-direction: column; gap: 16px;">
+  <h2 style="margin: 0px; font-family: Newsreader, Georgia, serif; font-weight: 500; font-size: 22px;">Soru soru</h2>
+  <div style="overflow-x: auto;">
+   <table class="ar-t">
+    <thead><tr><th scope="col" style="width: 6%;">No</th><th scope="col" style="width: 52%;">Soru</th><th scope="col" style="width: 26%;">Bilgi birimi</th><th scope="col" style="width: 16%;">Sonuç</th></tr></thead>
+    <tbody>
+     <tr><td style="color: rgb(100, 106, 95);">1</td><td>Eklentinin tanımı</td><td style="color: rgb(79, 86, 75);">Eklenti tanımı</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">2</td><td>Kat irtifakının kat mülkiyetine çevrilmesi</td><td style="color: rgb(79, 86, 75);">Kat mülkiyetine geçiş</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">3</td><td>Her hâlde ortak yer sayılmayan alan hangisidir?</td><td style="color: rgb(79, 86, 75);">Ortak yerler</td><td style="color: rgb(140, 74, 55);">Yanlış · kök</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">4</td><td>Yönetim planının değiştirilmesi için gereken çoğunluk</td><td style="color: rgb(79, 86, 75);">Yönetim planı</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">5</td><td>Tapuya işlenmiş depo: örnek olay</td><td style="color: rgb(79, 86, 75);">Eklenti tanımı</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">6</td><td>Kurulun toplantı yeter sayısı</td><td style="color: rgb(79, 86, 75);">Kurulda yeter sayılar</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">7</td><td>Kurulun karar yeter sayısı</td><td style="color: rgb(79, 86, 75);">Kurulda yeter sayılar</td><td style="color: rgb(140, 74, 55);">Yanlış · kavram</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">8</td><td>Ortak yerler arasında yer almayan alan</td><td style="color: rgb(79, 86, 75);">Ortak yerler</td><td style="color: rgb(140, 74, 55);">Yanlış · kök</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">9</td><td>Kat irtifakı kurulurken istenen belgeler</td><td style="color: rgb(79, 86, 75);">Kat mülkiyetine geçiş</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">10</td><td>Yönetim planının bağlayıcılığı</td><td style="color: rgb(79, 86, 75);">Yönetim planı</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">11</td><td>Eklenti ile ortak yerin karşılaştırılması</td><td style="color: rgb(79, 86, 75);">Eklenti tanımı</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+     <tr><td style="color: rgb(100, 106, 95);">12</td><td>Genel kömürlüğün niteliği</td><td style="color: rgb(79, 86, 75);">Ortak yerler</td><td style="color: rgb(63, 90, 60);">Doğru</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </section></div></div></div></div>
+
+
+
+
+<div class="pv-bar">Statik önizleme · <a href="index.html">Tüm ekranlar</a></div>
+</body></html>
