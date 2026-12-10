@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>C · Test sonucu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFBF9}
+a{color:#2F6B57;text-decoration:none}a:hover{color:#1C1D1A}
+.cr-row:hover{background:#F4F4F0}
+.cr-row:focus-visible,.cr-btn:focus-visible{outline:2px solid #2F6B57;outline-offset:2px}
+@media (max-width: 760px){.cr-wrap{padding:28px 16px 96px !important}.cr-next{padding:20px !important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FBFBF9;color:#1C1D1A;font-family:'Geist',system-ui,sans-serif;font-size:15px">
+<div class="cr-wrap" style="max-width:760px;margin:0 auto;padding:48px 24px 120px;display:flex;flex-direction:column;gap:36px;box-sizing:border-box">
+
+ <a href="C-Today.dc.html" style="font-size:14px;color:#5B5D57;display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5L4.5 7 9 11.5" stroke="#5B5D57" stroke-width="1.5" fill="none"/></svg>Bugün</a>
+
+ <header style="display:flex;flex-direction:column;gap:10px">
+  <span style="font-size:13px;color:#5B5D57">Hesaplama pekiştirme · SPL 1015 · 12 dakika</span>
+  <h1 style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em;line-height:1.2">10 sorudan 7’si doğru. Oranları uygulamada iyisin; teminat oranlarında takılıyorsun.</h1>
+ </header>
+
+ <section class="cr-next" aria-label="Sıradaki adım" style="background:#FFFFFF;border-radius:14px;box-shadow:0 0 0 1px #E7E6E1, 0 2px 6px rgba(28,29,26,0.04);padding:24px 26px;display:flex;flex-direction:column;gap:16px">
+  <span style="font-size:13px;font-weight:600;color:#2F6B57">Sıradaki adım</span>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+   <h2 style="margin:0;font-size:21px;font-weight:600">Teminat oranları · 6 soru</h2>
+   <span style="font-size:14px;color:#5B5D57">yaklaşık 8 dakika</span>
+  </div>
+  <ul style="margin:0;padding:0 0 0 18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.55;color:#2E302C">
+   <li>İki teminat sorusunu da “eminim” diyerek yanlış yanıtladın. Bu, yanlış öğrenilmiş bir orana işaret ediyor; tekrar önceliği en üste alındı.</li>
+   <li>Sorular her seferinde farklı ihale bedeliyle üretilir. Oranı ezberden değil uygulayarak bulman gerekir.</li>
+  </ul>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+   <a class="cr-btn" href="C-Question.dc.html" style="background:#1C1D1A;color:#FBFBF9;padding:11px 18px;border-radius:9px;font-size:14px;font-weight:500">Başla</a>
+   <button class="cr-btn" style="all:unset;cursor:pointer;padding:10px 14px;border-radius:9px;border:1px solid #DAD9D3;font-size:14px">Yarına planla</button>
+   <button class="cr-btn" style="all:unset;cursor:pointer;padding:10px 14px;border-radius:9px;font-size:14px;color:#5B5D57">Önce açıklamaları oku</button>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:4px">
+  <h2 style="margin:0 0 6px;font-size:14px;font-weight:600;color:#A23B2C;padding-bottom:8px;border-bottom:1px solid #E7E6E1;display:flex;justify-content:space-between">Tekrar gerekiyor<span style="font-weight:400;color:#5B5D57">1</span></h2>
+  <div style="margin:0 -12px;border-radius:10px;background:{{openBg}}">
+   <button class="cr-row" onClick="{{toggle}}" aria-expanded="{{openAria}}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:16px;align-items:center;padding:12px;border-radius:10px">
+    <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500">Geçici ve kesin teminat oranları</span><span style="font-size:14px;color:#5B5D57">Kesin teminatı iki kez %5 ile hesapladın; doğrusu %6.</span></span>
+    <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#A23B2C">0 / 2</span>
+    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="transform:{{chev}}"><path d="M4 2.5L7.5 6 4 9.5" stroke="#5B5D57" stroke-width="1.5" fill="none"/></svg>
+   </button>
+   <sc-if value="{{open}}" hint-placeholder-val="{{true}}">
+    <div style="padding:2px 12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px">
+     <div style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid #EEEDE8"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:#5B5D57">S3</span><span>40 milyon TL’lik hastane ihalesi · seçtiğin 2, doğrusu 4</span><span style="color:#5B5D57">Eminim</span></div>
+     <div style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;padding:8px 0;border-top:1px solid #EEEDE8"><span style="font-family:'Geist Mono',monospace;font-size:12px;color:#5B5D57">S5</span><span>Okul binası, 18,5 milyon TL · seçtiğin 1, doğrusu 3</span><span style="color:#5B5D57">Eminim</span></div>
+    </div>
+   </sc-if>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:4px">
+  <h2 style="margin:0 0 6px;font-size:14px;font-weight:600;color:#9A5B13;padding-bottom:8px;border-bottom:1px solid #E7E6E1;display:flex;justify-content:space-between">Gelişiyor<span style="font-weight:400;color:#5B5D57">1</span></h2>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0">
+   <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500">Sözleşme türleri</span><span style="font-size:14px;color:#5B5D57">Birim fiyat ile anahtar teslim götürüyü ayırdın; karma sözleşmede bir kez kaçırdın.</span></span>
+   <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#9A5B13">2 / 3</span>
+  </div>
+ </section>
+
+ <section style="display:flex;flex-direction:column;gap:4px">
+  <h2 style="margin:0 0 6px;font-size:14px;font-weight:600;color:#2F6B57;padding-bottom:8px;border-bottom:1px solid #E7E6E1;display:flex;justify-content:space-between">Oturdu<span style="font-weight:400;color:#5B5D57">3</span></h2>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #F0EFEB">
+   <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500">Kümülatif hakediş hesabı</span><span style="font-size:14px;color:#5B5D57">Dönem hakedişini iki farklı rakamla doğru buldun.</span></span>
+   <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#2F6B57">2 / 2</span>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #F0EFEB">
+   <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500">İhale usulleri</span><span style="font-size:14px;color:#5B5D57">Açık, belli istekliler arası ve pazarlık usulünü doğru eşleştirdin.</span></span>
+   <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#2F6B57">2 / 2</span>
+  </div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0">
+   <span style="display:flex;flex-direction:column;gap:3px"><span style="font-weight:500">Hakedişte KDV tevkifatı</span><span style="font-size:14px;color:#5B5D57">Tek soruyla ölçüldü; kesinleşmesi için bir soru daha sorulacak.</span></span>
+   <span style="font-size:14px;font-variant-numeric:tabular-nums;color:#2F6B57">1 / 1</span>
+  </div>
+ </section>
+
+ <p style="margin:0;padding-top:18px;border-top:1px solid #E7E6E1;font-size:14px;line-height:1.6;color:#5B5D57">Soru başına ortalama 72 saniye; sınav temposu 108 saniye. Emin olduğunu söylediğin 6 sorunun 4’ü doğruydu. 1015 tahmini puanın 55’ten 57’ye çıktı.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true }; }
+  renderVals() {
+    const o = this.state.open;
+    return { open: o, openAria: o ? 'true' : 'false', chev: o ? 'rotate(90deg)' : 'none', openBg: o ? '#FFFFFF' : 'transparent',
+      toggle: () => this.setState({ open: !this.state.open }) };
+  }
+}
+</script>
+</body>
+</html>

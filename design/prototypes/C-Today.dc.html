@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>C · Bugün</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFBF9}
+a{color:#2F6B57;text-decoration:none}a:hover{color:#1C1D1A}
+.c-side a:hover{background:#E9E8E3}
+.c-task:hover{background:#F4F4F0}
+.c-check:focus-visible,.c-task:focus-visible,.c-btn:focus-visible{outline:2px solid #2F6B57;outline-offset:2px}
+@media (max-width: 860px){
+ .c-side{flex-basis:100% !important;max-width:none !important;padding:12px 16px !important;border-right:0 !important;border-bottom:1px solid #E7E6E1;flex-direction:row !important;align-items:center;justify-content:space-between}
+ .c-hide-m{display:none !important}
+ .c-main{padding:28px 16px 80px !important}
+}
+@media (min-width: 861px){.c-show-m{display:none !important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-wrap:wrap;background:#FBFBF9;color:#1C1D1A;font-family:'Geist',system-ui,sans-serif;font-size:15px">
+
+<aside class="c-side" style="flex:0 0 256px;max-width:256px;box-sizing:border-box;background:#F3F2EE;border-right:1px solid #E7E6E1;padding:20px 14px;display:flex;flex-direction:column;gap:22px">
+ <div style="display:flex;align-items:center;gap:10px;padding:0 8px">
+  <span aria-hidden="true" style="width:22px;height:22px;border-radius:6px;background:#2F6B57;display:flex;align-items:center;justify-content:center;color:#FBFBF9;font-size:11px;font-weight:600">S</span>
+  <span style="font-weight:600">SPL Çalışma</span>
+ </div>
+ <a class="c-show-m" href="#" style="color:#1C1D1A;font-size:14px;padding:8px 12px;border:1px solid #DAD9D3;border-radius:8px">Listeler</a>
+ <label class="c-hide-m" style="display:flex;align-items:center;gap:8px;background:#FBFBF9;border:1px solid #E1E0DA;border-radius:8px;padding:7px 10px;color:#5B5D57;font-size:14px">
+  <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#5B5D57" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="#5B5D57" stroke-width="1.5"/></svg>
+  <input placeholder="Hızlı bul" aria-label="Hızlı bul" style="all:unset;flex:1;min-width:0">
+  <span style="font-family:'Geist Mono',monospace;font-size:11px">⌘K</span>
+ </label>
+ <nav class="c-hide-m" aria-label="Listeler" style="display:flex;flex-direction:column;gap:1px">
+  <a href="#" aria-current="page" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;background:#E3E2DC;color:#1C1D1A;font-weight:500"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="#2F6B57"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="#2F6B57" stroke-width="1.4"/></svg><span style="flex:1">Bugün</span><span style="font-size:13px;color:#5B5D57">4</span></a>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="#A23B2C" stroke-width="1.4"/></svg><span style="flex:1">Tekrar</span><span style="font-size:13px;color:#A23B2C;font-weight:500">14</span></a>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="#5B5D57" stroke-width="1.4"/><path d="M2 6.5h12M5 1.5v3M11 1.5v3" stroke="#5B5D57" stroke-width="1.4"/></svg><span style="flex:1">Bu hafta</span></a>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="#5B5D57" stroke-width="1.4"/></svg><span style="flex:1">Soru bankası</span><span style="font-size:13px;color:#5B5D57">805</span></a>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="#5B5D57" stroke-width="1.4"/><path d="M8 4.5V8l2.5 1.5" stroke="#5B5D57" stroke-width="1.4" fill="none"/></svg><span style="flex:1">Denemeler</span></a>
+ </nav>
+ <div class="c-hide-m" style="display:flex;flex-direction:column;gap:1px">
+  <span style="font-size:12px;font-weight:500;color:#5B5D57;padding:0 8px 6px">Dersler</span>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #2F6B57;box-sizing:border-box;background:conic-gradient(#2F6B57 0 62%, transparent 62% 100%)"></span><span style="flex:1">Gayrimenkul Mevzuatı</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1019</span></a>
+  <a href="#" style="display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:7px;color:#1C1D1A"><span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;border:1.5px solid #2F6B57;box-sizing:border-box;background:conic-gradient(#2F6B57 0 38%, transparent 38% 100%)"></span><span style="flex:1">İnşaat Muhasebesi</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1015</span></a>
+  <span style="display:flex;align-items:center;gap:10px;padding:7px 8px;color:#6F716A"><span aria-hidden="true" style="width:16px;height:16px;border-radius:50%;border:1.5px dashed #A9AAA3;box-sizing:border-box"></span><span style="flex:1">Değerleme Esasları</span><span style="font-size:12px">Yakında</span></span>
+ </div>
+ <div class="c-hide-m" style="display:flex;flex-direction:column;gap:1px">
+  <span style="font-size:12px;font-weight:500;color:#5B5D57;padding:0 8px 6px">Çalışma alanı</span>
+  <a href="#" style="padding:7px 8px;border-radius:7px;color:#1C1D1A">Okuma ve notlar</a>
+  <a href="#" style="padding:7px 8px;border-radius:7px;color:#1C1D1A">İlerleme</a>
+  <a href="#" style="padding:7px 8px;border-radius:7px;color:#1C1D1A">Mevzuat ve formüller</a>
+ </div>
+ <div class="c-hide-m" style="margin-top:auto;padding:12px 8px 0;border-top:1px solid #E1E0DA;font-size:13px;color:#5B5D57;display:flex;justify-content:space-between"><span>Sınav · 18 Aralık</span><span style="color:#1C1D1A;font-weight:500">7 gün</span></div>
+</aside>
+
+<main class="c-main" style="flex:999 1 560px;min-width:0;padding:56px 48px 120px;box-sizing:border-box">
+ <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+
+  <header style="display:flex;flex-direction:column;gap:8px">
+   <div style="display:flex;align-items:center;gap:12px">
+    <svg width="26" height="26" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="#2F6B57"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="#2F6B57" stroke-width="1.3"/></svg>
+    <h1 style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em">Bugün</h1>
+   </div>
+   <p style="margin:0;color:#5B5D57;font-size:15px">Cuma, 11 Aralık · Sınava 7 gün · 58 dakikalık plan, sırayla</p>
+  </header>
+
+  <section aria-label="Bugünün görevleri" style="display:flex;flex-direction:column;gap:2px;margin:0 -12px">
+   <sc-for list="{{tasks}}" as="t" hint-placeholder-count="4">
+    <div style="border-radius:10px;background:{{t.bg}};box-shadow:{{t.shadow}}">
+     <div class="c-task" style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px;border-radius:10px">
+      <button class="c-check" role="checkbox" aria-checked="{{t.doneAria}}" aria-label="{{t.checkLabel}}" onClick="{{t.toggle}}" style="all:unset;cursor:pointer;width:18px;height:18px;margin:2px 0 0 4px;border-radius:50%;border:1.5px solid {{t.ring}};background:{{t.fill}};display:flex;align-items:center;justify-content:center;color:#FBFBF9;font-size:11px">{{t.tick}}</button>
+      <button onClick="{{t.open}}" aria-expanded="{{t.openAria}}" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0">
+       <span style="font-size:16px;font-weight:500;color:{{t.titleColor}};text-decoration:{{t.strike}}">{{t.title}}</span>
+       <span style="font-size:14px;color:#5B5D57">{{t.sub}}</span>
+      </button>
+      <span style="display:flex;gap:10px;align-items:center;padding-top:2px"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57;border:1px solid #E1E0DA;border-radius:4px;padding:1px 5px">{{t.course}}</span><span style="font-size:13px;color:#5B5D57;font-variant-numeric:tabular-nums">{{t.min}}</span></span>
+     </div>
+     <sc-if value="{{t.isOpen}}" hint-placeholder-val="{{false}}">
+      <div style="padding:0 16px 18px 52px;display:flex;flex-direction:column;gap:14px">
+       <p style="margin:0;font-size:15px;line-height:1.6;color:#2E302C">{{t.why}}</p>
+       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <a class="c-btn" href="C-Question.dc.html" style="background:#1C1D1A;color:#FBFBF9;padding:10px 16px;border-radius:8px;font-size:14px;font-weight:500">{{t.cta}}</a>
+        <button class="c-btn" style="all:unset;cursor:pointer;padding:9px 14px;border-radius:8px;border:1px solid #DAD9D3;font-size:14px;color:#1C1D1A">Yarına ertele</button>
+        <span style="font-size:13px;color:#5B5D57">{{t.hint}}</span>
+       </div>
+      </div>
+     </sc-if>
+    </div>
+   </sc-for>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+   <h2 style="margin:0;font-size:14px;font-weight:600;color:#2F6B57;padding-bottom:8px;border-bottom:1px solid #E7E6E1">Kaldığın yerden</h2>
+   <a href="#" style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:4px"><path d="M2 3h5a1.5 1.5 0 0 1 1 .5V14a1.5 1.5 0 0 0-1-.5H2zM14 3H9a1.5 1.5 0 0 0-1 .5V14a1.5 1.5 0 0 1 1-.5h5z" fill="none" stroke="#5B5D57" stroke-width="1.3"/></svg><span>Kat Mülkiyeti Kanunu <span style="color:#5B5D57">· s. 142, kat malikleri kurulu</span></span><span style="font-size:13px;color:#5B5D57">Dün</span></a>
+   <a href="#" style="display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;color:#1C1D1A"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" style="margin-left:4px"><circle cx="8" cy="8" r="6" fill="none" stroke="#5B5D57" stroke-width="1.3"/><path d="M8 4.5V8l2.5 1.5" stroke="#5B5D57" stroke-width="1.3" fill="none"/></svg><span>Resmî format deneme 3 <span style="color:#5B5D57">· 11 / 25 soru, 19 dk kaldı</span></span><span style="font-size:13px;color:#5B5D57">Salı</span></a>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+   <h2 style="margin:0;font-size:14px;font-weight:600;color:#2F6B57;padding-bottom:8px;border-bottom:1px solid #E7E6E1">Zorlandığın konular</h2>
+   <div style="display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 18px;align-items:center;font-size:15px">
+    <span>Her hâlde ortak yer sayılan alanlar</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1019</span><span role="img" aria-label="Ustalık 1 / 5" style="display:flex;gap:3px"><span style="width:14px;height:4px;border-radius:2px;background:#A23B2C"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span></span>
+    <span>Geçici ve kesin teminat oranları</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1015</span><span role="img" aria-label="Ustalık 1 / 5" style="display:flex;gap:3px"><span style="width:14px;height:4px;border-radius:2px;background:#A23B2C"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span></span>
+    <span>Bağımsız ve sürekli haklar</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1019</span><span role="img" aria-label="Ustalık 2 / 5" style="display:flex;gap:3px"><span style="width:14px;height:4px;border-radius:2px;background:#9A5B13"></span><span style="width:14px;height:4px;border-radius:2px;background:#9A5B13"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span></span>
+    <span>Yıllara yaygın inşaatta 170 hesabı</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">1015</span><span role="img" aria-label="Ustalık 3 / 5" style="display:flex;gap:3px"><span style="width:14px;height:4px;border-radius:2px;background:#9A5B13"></span><span style="width:14px;height:4px;border-radius:2px;background:#9A5B13"></span><span style="width:14px;height:4px;border-radius:2px;background:#9A5B13"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span><span style="width:14px;height:4px;border-radius:2px;background:#E7E6E1"></span></span>
+   </div>
+  </section>
+
+  <p style="margin:0;padding-top:16px;border-top:1px solid #E7E6E1;font-size:14px;line-height:1.6;color:#5B5D57">Bu hafta 4 gün çalıştın, 212 soru çözdün. İsabetin %68’den %74’e çıktı. Tahmini puanın 1019’da <span style="color:#1C1D1A;font-weight:500">62</span>, 1015’te <span style="color:#1C1D1A;font-weight:500">55</span>; ikisi de modül barajının (50) üstünde. <a href="#">İlerlemeyi aç</a></p>
+ </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: {}, open: 1 }; }
+  renderVals() {
+    const s = this.state;
+    const base = [
+      { title: '14 soruyu tekrar et', sub: '9’u yanlış yanıtladıkların, 5’i vadesi gelenler', course: '1019', min: '15 dk', cta: 'Tekrara başla', hint: '1 · 2 · 4 günlük aralık',
+        why: 'Son haftadasın; tekrar aralıkları kısaltıldı. Yanlış yanıtladığın sorular önce gelir, ardından aralığı dolanlar.' },
+      { title: 'Uyarlanmış test: ortak yerler ve eklentiler', sub: '12 soru · 8’i zayıf birimlerden, 4’ü yeni', course: '1019', min: '18 dk', cta: 'Testi başlat', hint: 'Enter ile başlat',
+        why: 'Kat Mülkiyeti sorularının altısından dördünü kaçırdın; hataların çoğu KMK m.4’teki istisnalardan. Bu test aynı ayrımı tanım, örnek olay ve olumsuz kök kurgularıyla soracak.' },
+      { title: 'İmar Kanunu’nu oku, s. 88–104', sub: 'Plan kademeleri ve onay mercileri · sınavda yaklaşık 3 soru', course: '1019', min: '25 dk', cta: 'Okumaya geç', hint: 'Okuduktan sonra 5 soruluk kontrol',
+        why: 'Sınavın en ağır bölümü ve ustalığın %41. Okuma bitince aynı sayfalardan beş soruluk kısa bir kontrol testi açılır.' },
+      { title: 'Teminat hesaplama alıştırması', sub: '3 dinamik problem · geçici ve kesin teminat', course: '1015', min: '10 dk', cta: 'Alıştırmaya başla', hint: 'Her seferinde yeni rakamlar',
+        why: 'Son testte kesin teminatı iki kez %5 ile hesapladın. Problemler her açılışta farklı rakamlarla üretilir; ezber yerine oranı uygulaman gerekir.' }
+    ];
+    const tasks = base.map((t, i) => {
+      const done = !!s.done[i], open = s.open === i;
+      return { ...t, isOpen: open && !done, openAria: open ? 'true' : 'false', doneAria: done ? 'true' : 'false',
+        checkLabel: (done ? 'Tamamlandı: ' : 'Tamamla: ') + t.title,
+        ring: done ? '#2F6B57' : '#A9AAA3', fill: done ? '#2F6B57' : 'transparent', tick: done ? '✓' : '',
+        titleColor: done ? '#6F716A' : '#1C1D1A', strike: done ? 'line-through' : 'none',
+        bg: open && !done ? '#FFFFFF' : 'transparent', shadow: open && !done ? '0 0 0 1px #E7E6E1, 0 1px 2px rgba(28,29,26,0.04)' : 'none',
+        toggle: () => { const d = { ...this.state.done }; d[i] = !d[i]; this.setState({ done: d }); },
+        open: () => this.setState({ open: this.state.open === i ? -1 : i }) };
+    });
+    return { tasks };
+  }
+}
+</script>
+</body>
+</html>

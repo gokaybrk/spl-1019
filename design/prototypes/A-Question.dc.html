@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>A · Soru çözme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F0E8}
+a{color:#3F5A3C;text-decoration:none}a:hover{color:#1F231E}
+.aq-opt:hover{background:#EEEADF}
+.aq-opt:focus-visible,.aq-btn:focus-visible{outline:2px solid #3F5A3C;outline-offset:2px}
+@media (max-width: 1080px){
+ .aq-body{grid-template-columns:minmax(0,1fr) !important;padding:28px 20px 80px !important}
+ .aq-body>*{grid-column:1 / -1 !important}
+ .aq-margin{flex-direction:row !important;flex-wrap:wrap;gap:6px 16px !important;border:0 !important;padding:0 !important}
+ .aq-stem{font-size:21px !important}
+ .aq-hide-m{display:none !important}
+}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F3F0E8;color:#1F231E;font-family:'Instrument Sans',system-ui,sans-serif">
+
+<header style="position:sticky;top:0;z-index:2;background:#F3F0E8;border-bottom:1px solid #D9D4C7">
+ <div style="max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+  <a href="Main.dc.html" style="display:flex;align-items:center;gap:8px;font-size:14px;color:#3A3F37;padding:8px 0"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M11 7H3M6.5 3.5L3 7l3.5 3.5" fill="none" stroke="#3A3F37" stroke-width="1.5"/></svg>Bugün’e dön</a>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 1 320px">
+   <span style="font-size:13px;color:#3A3F37"><span style="font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:15px">Uyarlanmış test</span> · Ortak yerler ve eklentiler</span>
+   <div role="img" aria-label="12 sorudan 8. soru" style="display:grid;grid-template-columns:repeat(12,22px);gap:4px">
+    <span style="height:3px;background:#4A6646"></span><span style="height:3px;background:#4A6646"></span><span style="height:3px;background:#8C4A37"></span><span style="height:3px;background:#4A6646"></span><span style="height:3px;background:#4A6646"></span><span style="height:3px;background:#4A6646"></span><span style="height:3px;background:#8C4A37"></span><span style="height:3px;background:#1F231E"></span><span style="height:3px;background:#D9D4C7"></span><span style="height:3px;background:#D9D4C7"></span><span style="height:3px;background:#D9D4C7"></span><span style="height:3px;background:#D9D4C7"></span>
+   </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;font-size:14px">
+   <span style="color:#3A3F37;font-variant-numeric:tabular-nums">8 / 12</span>
+   <span style="color:#4F564B;font-variant-numeric:tabular-nums" aria-label="Geçen süre">09:12</span>
+   <a href="A-Results.dc.html" style="padding:8px 14px;border:1px solid #BEB8A9;border-radius:6px;color:#1F231E">Testi bitir</a>
+  </div>
+ </div>
+</header>
+
+<div class="aq-body" style="max-width:1240px;margin:0 auto;padding:56px 24px 120px;display:grid;grid-template-columns:200px minmax(0,680px) 240px;column-gap:48px;row-gap:28px;justify-content:center;box-sizing:border-box">
+
+ <aside class="aq-margin" style="display:flex;flex-direction:column;gap:14px;padding-top:6px">
+  <span style="font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:34px;line-height:1;color:#4A6646">Soru 8</span>
+  <span style="font-size:13px;color:#3A3F37;line-height:1.5">Bölüm 5 · Kat Mülkiyeti</span>
+  <span style="font-size:13px;color:#4F564B;line-height:1.5">Bağımsız bölüm, eklenti ve ortak yerler</span>
+  <span style="font-size:13px;color:#4F564B">Orta zorluk · İstisna sorusu</span>
+  <span style="font-size:13px;color:#4F564B">Geçmiş sınavlarda benzeri çıktı</span>
+ </aside>
+
+ <article style="display:flex;flex-direction:column;gap:28px;min-width:0">
+  <p class="aq-stem" style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:24px;line-height:1.5;letter-spacing:-0.003em">634 sayılı Kat Mülkiyeti Kanunu’nun 4. maddesi uyarınca sözleşmede aksi kararlaştırılmamış olsa dahi her hâlde ortak yer sayılan alanlar arasında aşağıdakilerden hangisi <span style="font-style:italic;text-decoration:underline;text-decoration-color:#8C4A37;text-decoration-thickness:2px;text-underline-offset:5px">yer almaz</span>?</p>
+  <span style="font-size:13px;color:#7A4433;margin-top:-14px">Olumsuz soru kökü: istenen, listede olmayan seçenek.</span>
+
+  <div role="radiogroup" aria-label="Seçenekler" style="display:flex;flex-direction:column;border-top:1px solid #D9D4C7">
+   <sc-for list="{{options}}" as="o" hint-placeholder-count="5">
+    <div style="border-bottom:1px solid #D9D4C7;background:{{o.rowBg}}">
+     <button class="aq-opt" role="radio" aria-checked="{{o.isSel}}" onClick="{{o.pick}}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 14px">
+      <span style="width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:17px;background:{{o.letterBg}};color:{{o.letterFg}};border:1px solid {{o.letterBorder}}">{{o.letter}}</span>
+      <span style="font-size:16px;line-height:1.55;padding-top:4px;color:{{o.textColor}}">{{o.text}}</span>
+      <span style="font-size:12px;font-weight:600;padding-top:8px;color:{{o.tagColor}};white-space:nowrap">{{o.tag}}</span>
+     </button>
+     <sc-if value="{{o.showWhy}}" hint-placeholder-val="{{false}}">
+      <p style="margin:0;padding:0 14px 16px 68px;font-size:14px;line-height:1.55;color:#4F564B">{{o.why}}</p>
+     </sc-if>
+    </div>
+   </sc-for>
+  </div>
+
+  <sc-if value="{{notChecked}}" hint-placeholder-val="{{true}}">
+   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <button class="aq-btn" onClick="{{check}}" disabled="{{noSel}}" style="all:unset;cursor:pointer;background:{{checkBg}};color:#FAF8F3;padding:13px 22px;border-radius:6px;font-size:15px;font-weight:500">Cevabı kontrol et</button>
+    <button class="aq-btn" style="all:unset;cursor:pointer;padding:13px 4px;font-size:14px;color:#3A3F37;border-bottom:1px solid #BEB8A9">Emin değilim, işaretle</button>
+    <span class="aq-hide-m" style="margin-left:auto;font-size:13px;color:#646A5F">A–E ile seç · Enter ile kontrol et</span>
+   </div>
+  </sc-if>
+
+  <sc-if value="{{checked}}" hint-placeholder-val="{{false}}">
+   <section style="display:flex;flex-direction:column;gap:22px;padding-top:8px">
+    <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">
+     <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:26px;color:{{verdictColor}}">{{verdict}}</h2>
+     <span style="font-size:14px;color:#4F564B">Doğru cevap D</span>
+    </div>
+    <p style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.6">KMK m.4’te sayılan temeller, ana duvarlar, merdivenler, kapıcı daireleri, çatı ve bacalar her hâlde ortak yerdir. Buna karşılık yalnızca tek bir bağımsız bölüme tahsis edilip tapu kütüğüne işlenen depo ortak yer değil, o bölümün <em>eklentisi</em> niteliğindedir.</p>
+    <blockquote style="margin:6px 0;padding:22px 0;border-top:1px solid #1F231E;border-bottom:1px solid #D9D4C7;font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:22px;line-height:1.45;color:#3F5A3C">Genel kömürlük ve garaj ortak yerdir; tek bir daireye tahsisli kömürlük ya da depo ise eklentidir.</blockquote>
+    <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#3A3F37;line-height:1.55">
+     <span><span style="color:#646A5F">Kaynak</span> · 634 sayılı Kat Mülkiyeti Kanunu m.2/c ve m.4 · <a href="#" style="border-bottom:1px solid #9DB092">PDF’te s. 141’i aç</a></span>
+     <span><span style="color:#646A5F">Bilgi birimi</span> · Ortak yer ve eklenti ayrımı. Bu birimi yarın ve 3 gün sonra farklı kurgulu iki soruyla yeniden göreceksin.</span>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding-top:6px">
+     <button class="aq-btn" onClick="{{reset}}" style="all:unset;cursor:pointer;background:#3F5A3C;color:#FAF8F3;padding:13px 22px;border-radius:6px;font-size:15px;font-weight:500">Sonraki soru →</button>
+     <button class="aq-btn" style="all:unset;cursor:pointer;padding:12px 18px;border:1px solid #BEB8A9;border-radius:6px;font-size:14px">Benzer bir soru çöz</button>
+     <button class="aq-btn" style="all:unset;cursor:pointer;padding:12px 4px;font-size:14px;color:#3A3F37;border-bottom:1px solid #BEB8A9">Not ekle</button>
+    </div>
+   </section>
+  </sc-if>
+ </article>
+
+ <aside style="display:flex;flex-direction:column;gap:18px;padding-top:6px;border-left:1px solid #D9D4C7;padding-left:24px">
+  <sc-if value="{{isWrong}}" hint-placeholder-val="{{false}}">
+   <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-family:'Newsreader',Georgia,serif;font-size:18px">Neden kaçırdın?</span>
+    <span style="font-size:13px;color:#4F564B;line-height:1.5">Seçimin, tekrar sorularının türünü belirler.</span>
+    <div role="radiogroup" aria-label="Hata nedeni" style="display:flex;flex-direction:column">
+     <sc-for list="{{cats}}" as="c" hint-placeholder-count="6">
+      <button role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid #E2DDD0;font-size:14px;color:#1F231E">
+       <span style="width:12px;height:12px;border-radius:50%;border:1px solid #4A6646;background:{{c.dot}};flex:none"></span>{{c.label}}
+      </button>
+     </sc-for>
+    </div>
+   </div>
+  </sc-if>
+  <sc-if value="{{notWrong}}" hint-placeholder-val="{{true}}">
+   <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;color:#3A3F37;line-height:1.55">
+    <span style="font-family:'Newsreader',Georgia,serif;font-size:18px;color:#1F231E">Kenar notu</span>
+    <span>Bu birimde son durumun: 6 denemede 2 doğru.</span>
+    <span style="color:#4F564B">Bir seçeneği elemek için sağ tıkla. Kanun metni için <a href="#" style="border-bottom:1px solid #9DB092">KMK m.4</a>.</span>
+   </div>
+  </sc-if>
+ </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: null, checked: false, cat: 'kok' }; }
+  renderVals() {
+    const s = this.state, ans = 3, letters = ['A','B','C','D','E'];
+    const texts = [
+      'Temeller, ana duvarlar ve bağımsız bölümleri ayıran ortak duvarlar',
+      'Genel giriş kapıları, antreler, merdivenler, asansörler ve sahanlıklar',
+      'Kapıcı daire veya odaları ile genel kömürlük ve ortak garajlar',
+      'Sadece bir bağımsız bölüme doğrudan tahsis edilip tapuya işlenmiş depo',
+      'Çatılar, bacalar, genel dam terasları, yağmur olukları ve yangın emniyet merdivenleri'
+    ];
+    const whys = [
+      'Temeller, ana duvarlar ve ortak duvarlar KMK m.4/a uyarınca mutlak ortak yerdir.',
+      'Genel giriş kapıları, merdivenler ve asansörler KMK m.4/b kapsamında ortak yer sayılır.',
+      'Kapıcı daireleri, genel kömürlükler ve ortak garajlar KMK m.4/b gereği ortak yerlerdendir.',
+      '',
+      'Çatılar, bacalar, genel dam terasları ve yangın merdivenleri KMK m.4/c kapsamında ortak yerdir.'
+    ];
+    const options = texts.map((text, i) => {
+      let st = 'idle';
+      if (s.checked) st = i === ans ? 'correct' : (i === s.sel ? 'wrong' : 'dim');
+      else if (i === s.sel) st = 'sel';
+      const m = {
+        idle: ['transparent', 'transparent', '#1F231E', '#BEB8A9', '#1F231E', '', '#1F231E'],
+        sel: ['#EAE6DA', '#1F231E', '#FAF8F3', '#1F231E', '#1F231E', '', '#1F231E'],
+        correct: ['#E3E8DA', '#3F5A3C', '#FAF8F3', '#3F5A3C', '#1F231E', 'Doğru cevap', '#3F5A3C'],
+        wrong: ['#F1E1D9', '#8C4A37', '#FAF8F3', '#8C4A37', '#1F231E', 'Senin cevabın', '#7A4433'],
+        dim: ['transparent', 'transparent', '#646A5F', '#D0CABC', '#4F564B', '', '#4F564B']
+      }[st];
+      return { letter: letters[i], text, rowBg: m[0], letterBg: m[1], letterFg: m[2], letterBorder: m[3], textColor: m[4], tag: m[5], tagColor: m[6],
+        isSel: i === s.sel ? 'true' : 'false', why: whys[i], showWhy: s.checked && i !== ans,
+        pick: () => { if (!this.state.checked) this.setState({ sel: i }); } };
+    });
+    const catList = [['bilgi','Bilgi eksikliği'],['kavram','Kavram karışıklığı'],['sure_oran','Süre veya oran hatası'],['istisna','İstisnayı bilmeme'],['kok','Soru kökünü yanlış okuma']];
+    const cats = catList.map(([id, label]) => ({ label, on: s.cat === id ? 'true' : 'false', dot: s.cat === id ? '#4A6646' : 'transparent', pick: () => this.setState({ cat: id }) }));
+    const correct = s.checked && s.sel === ans;
+    return {
+      options, cats,
+      checked: s.checked, notChecked: !s.checked,
+      noSel: s.sel === null, checkBg: s.sel === null ? '#9AA394' : '#3F5A3C',
+      isWrong: s.checked && s.sel !== ans, notWrong: !(s.checked && s.sel !== ans),
+      verdict: correct ? 'Doğru.' : 'Bu kez olmadı.',
+      verdictColor: correct ? '#3F5A3C' : '#7A4433',
+      check: () => { if (this.state.sel !== null) this.setState({ checked: true }); },
+      reset: () => this.setState({ sel: null, checked: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

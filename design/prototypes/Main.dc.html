@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>A · Bugün</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F0E8}
+a{color:#3F5A3C;text-decoration:none}a:hover{color:#1F231E}
+.a-btn:hover{background:#2F4A2C !important}
+.a-nav a:hover{background:#E8E4D9}
+.a-row:hover{background:#EEEADF}
+@media (max-width: 960px){
+ .a-grid{column-gap:0 !important}
+ .a-grid>*{grid-column:1 / -1 !important}
+ .a-main{padding:28px 20px 64px !important}
+ .a-side{flex-basis:100% !important;max-width:none !important;flex-direction:row !important;align-items:center !important;justify-content:space-between !important;padding:14px 20px !important;border-right:0 !important;border-bottom:1px solid #D9D4C7}
+ .a-hide-m{display:none !important}
+ .a-two{grid-template-columns:minmax(0,1fr) !important}
+ .a-plan{padding-left:0 !important;border-left:0 !important}
+ .a-h1{font-size:34px !important}
+}
+@media (min-width: 961px){.a-show-m{display:none !important}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#F3F0E8;color:#1F231E;font-family:'Instrument Sans',system-ui,sans-serif;display:flex;flex-wrap:wrap">
+
+<aside class="a-side" style="flex:0 0 232px;max-width:232px;box-sizing:border-box;border-right:1px solid #D9D4C7;padding:32px 24px;display:flex;flex-direction:column;gap:36px">
+ <div style="display:flex;flex-direction:column;gap:18px">
+  <div style="font-family:'Newsreader',Georgia,serif;font-size:24px;line-height:1;letter-spacing:-0.01em">SPL <span style="font-style:italic;color:#4A6646">Çalışma</span></div>
+  <button class="a-hide-m" style="all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:0 -12px;border-radius:6px">
+   <span style="font-size:12px;color:#646A5F">Aktif ders</span>
+   <span style="font-size:14px;font-weight:500;display:flex;justify-content:space-between;gap:8px">1019 · Gayrimenkul Mevzuatı <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" style="margin-top:4px"><path d="M3 4.5l3 3 3-3" fill="none" stroke="#646A5F" stroke-width="1.4"/></svg></span>
+  </button>
+ </div>
+ <a class="a-show-m" href="#" style="font-size:14px;font-weight:500;color:#1F231E;padding:10px 14px;border:1px solid #D9D4C7;border-radius:6px">Menü</a>
+ <nav class="a-nav a-hide-m" aria-label="Ana menü" style="display:flex;flex-direction:column;gap:2px;margin:0 -12px;font-size:15px">
+  <a href="#" aria-current="page" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;background:#E3E8DA;color:#1F231E;font-weight:500">Bugün</a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">Müfredat <span style="color:#646A5F;font-variant-numeric:tabular-nums">17</span></a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">Soru çöz <span style="color:#646A5F;font-variant-numeric:tabular-nums">505</span></a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">Denemeler</a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">Tekrar <span style="color:#8C4A37;font-weight:500;font-variant-numeric:tabular-nums">14</span></a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">Okuma ve notlar</a>
+  <a href="#" style="display:flex;justify-content:space-between;padding:8px 12px;border-radius:6px;color:#3A3F37">İlerleme</a>
+  <div style="height:1px;background:#D9D4C7;margin:14px 12px"></div>
+  <a href="#" style="padding:7px 12px;border-radius:6px;color:#646A5F;font-size:14px">Mevzuat araçları</a>
+  <a href="#" style="padding:7px 12px;border-radius:6px;color:#646A5F;font-size:14px">Kaynaklar</a>
+  <a href="#" style="padding:7px 12px;border-radius:6px;color:#646A5F;font-size:14px">Ayarlar</a>
+ </nav>
+ <div class="a-hide-m" style="margin-top:auto;display:flex;flex-direction:column;gap:4px;border-top:1px solid #D9D4C7;padding-top:18px">
+  <span style="font-size:12px;color:#646A5F">Sınava kalan</span>
+  <span style="font-family:'Newsreader',Georgia,serif;font-size:30px;line-height:1.1">7 gün</span>
+  <span style="font-size:13px;color:#4F564B">18 Aralık 2026, Cuma · 10.00</span>
+ </div>
+</aside>
+
+<main class="a-main" style="flex:999 1 560px;min-width:0;padding:44px 64px 96px;box-sizing:border-box">
+ <div style="max-width:1080px">
+  <header style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid #1F231E">
+   <div style="font-family:'Newsreader',Georgia,serif;font-size:17px;font-style:italic;color:#3A3F37">Cuma, 11 Aralık 2026</div>
+   <div class="a-hide-m" style="display:flex;gap:20px;align-items:center;font-size:13px;color:#4F564B">
+    <span>SPL 1019 · MKT 30.06.2026</span>
+    <button style="all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:7px 12px;border:1px solid #D9D4C7;border-radius:6px;color:#3A3F37;background:#FAF8F3">Kanun, madde ya da soru ara <span style="font-size:12px;color:#646A5F">Ctrl K</span></button>
+   </div>
+  </header>
+
+  <section class="a-grid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;row-gap:40px;padding:56px 0 64px">
+   <div style="grid-column:span 8;display:flex;flex-direction:column;gap:24px">
+    <span style="font-size:13px;font-weight:600;color:#4A6646">Bugünün odağı · Bölüm 5, Kat Mülkiyeti</span>
+    <h1 class="a-h1" style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:48px;line-height:1.08;letter-spacing:-0.015em;max-width:15em">Ortak yer ile eklentiyi ayırt etmeyi sağlamlaştır.</h1>
+    <p style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:20px;line-height:1.55;color:#3A3F37;max-width:34em">Son iki testte Kat Mülkiyeti sorularının altısından dördünü kaçırdın. Hataların çoğu KMK m.4’te “her hâlde ortak yer” sayılan alanlarla, tek bir bölüme tahsis edilmiş eklentilerin karıştırılmasından geliyor. Bugünkü test bu ayrımı üç farklı soru kurgusuyla yeniden ölçecek.</p>
+    <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:8px">
+     <a class="a-btn" href="A-Question.dc.html" style="display:inline-flex;align-items:center;gap:10px;background:#3F5A3C;color:#FAF8F3;padding:14px 22px;border-radius:6px;font-size:15px;font-weight:500">Uyarlanmış testi başlat <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5L11 7l-3.5 3.5" fill="none" stroke="#FAF8F3" stroke-width="1.5"/></svg></a>
+     <span style="font-size:14px;color:#4F564B;line-height:1.5">12 soru · yaklaşık 18 dakika<br>8’i zayıf birimlerden, 4’ü daha önce görmediğin sorular</span>
+    </div>
+    <a href="#" style="font-size:14px;align-self:flex-start;border-bottom:1px solid #9DB092;padding-bottom:1px">Testi kendim oluşturmak istiyorum</a>
+   </div>
+
+   <aside class="a-plan" style="grid-column:span 4;display:flex;flex-direction:column;gap:14px;padding-left:28px;border-left:1px solid #D9D4C7">
+    <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:20px">Bugünün planı</h2>
+    <p style="margin:0;font-size:13px;color:#4F564B">Günlük hedefin 60 dakika. Sırayla ilerlemen önerilir.</p>
+    <ol style="list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column">
+     <li style="display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:14px 0;border-top:1px solid #D9D4C7">
+      <span style="font-family:'Newsreader',Georgia,serif;font-style:italic;color:#4A6646;font-size:17px">1</span>
+      <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">Tekrar sırası</span><span style="font-size:13px;color:#4F564B">Vadesi gelen 14 soru</span></span>
+      <span style="font-size:13px;color:#4F564B;font-variant-numeric:tabular-nums">15 dk</span>
+     </li>
+     <li style="display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:14px 0;border-top:1px solid #D9D4C7">
+      <span style="font-family:'Newsreader',Georgia,serif;font-style:italic;color:#4A6646;font-size:17px">2</span>
+      <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">Uyarlanmış test</span><span style="font-size:13px;color:#4F564B">Ortak yerler ve eklentiler</span></span>
+      <span style="font-size:13px;color:#4F564B;font-variant-numeric:tabular-nums">18 dk</span>
+     </li>
+     <li style="display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding:14px 0;border-top:1px solid #D9D4C7;border-bottom:1px solid #D9D4C7">
+      <span style="font-family:'Newsreader',Georgia,serif;font-style:italic;color:#4A6646;font-size:17px">3</span>
+      <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:15px;font-weight:500">Okuma</span><span style="font-size:13px;color:#4F564B">İmar Kanunu, PDF s. 88–104</span></span>
+      <span style="font-size:13px;color:#4F564B;font-variant-numeric:tabular-nums">25 dk</span>
+     </li>
+    </ol>
+   </aside>
+  </section>
+
+  <section class="a-grid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;row-gap:48px;padding-top:28px;border-top:1px solid #1F231E">
+   <div style="grid-column:span 4;display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:22px">Kaldığın yer</h2>
+    <div style="display:flex;flex-direction:column;gap:6px">
+     <span style="font-size:13px;color:#4F564B">Okuma · dün 21.40</span>
+     <span style="font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.35">Kat malikleri kurulu ve yönetim planı</span>
+     <span style="font-size:14px;color:#3A3F37;line-height:1.5">634 sayılı KMK · PDF sayfa 142 / 318</span>
+     <a href="#" style="font-size:14px;font-weight:500;margin-top:4px">Okumaya devam et →</a>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;padding-top:18px;border-top:1px solid #D9D4C7">
+     <span style="font-size:13px;color:#4F564B">Deneme sınavı · yarım kaldı</span>
+     <span style="font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.35">Resmî format deneme 3</span>
+     <span style="font-size:14px;color:#3A3F37;line-height:1.5">25 sorudan 11’i yanıtlandı · 19 dakika kaldı</span>
+     <a href="#" style="font-size:14px;font-weight:500;margin-top:4px">Denemeye dön →</a>
+    </div>
+   </div>
+
+   <div style="grid-column:span 4;display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:22px">Zorlandığın konular</h2>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
+     <li style="padding:12px 0;border-top:1px solid #D9D4C7;display:flex;flex-direction:column;gap:6px">
+      <span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Her hâlde ortak yer sayılan alanlar</span><span style="font-size:13px;color:#8C4A37;white-space:nowrap;font-variant-numeric:tabular-nums">2 / 6</span></span>
+      <span style="font-size:13px;color:#4F564B">Bölüm 5 · KMK m.4</span>
+      <span style="height:3px;background:#E2DDD0;border-radius:2px"><span style="display:block;width:33%;height:3px;background:#8C4A37;border-radius:2px"></span></span>
+     </li>
+     <li style="padding:12px 0;border-top:1px solid #D9D4C7;display:flex;flex-direction:column;gap:6px">
+      <span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Bağımsız ve sürekli haklar</span><span style="font-size:13px;color:#8C4A37;white-space:nowrap;font-variant-numeric:tabular-nums">2 / 5</span></span>
+      <span style="font-size:13px;color:#4F564B">Bölüm 2 · TMK m.826, 998</span>
+      <span style="height:3px;background:#E2DDD0;border-radius:2px"><span style="display:block;width:40%;height:3px;background:#8C4A37;border-radius:2px"></span></span>
+     </li>
+     <li style="padding:12px 0;border-top:1px solid #D9D4C7;display:flex;flex-direction:column;gap:6px">
+      <span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Kamulaştırma bedelinin tespiti</span><span style="font-size:13px;color:#7A5A1E;white-space:nowrap;font-variant-numeric:tabular-nums">4 / 7</span></span>
+      <span style="font-size:13px;color:#4F564B">Bölüm 8 · 2942 s.K. m.11</span>
+      <span style="height:3px;background:#E2DDD0;border-radius:2px"><span style="display:block;width:57%;height:3px;background:#A57C2E;border-radius:2px"></span></span>
+     </li>
+     <li style="padding:12px 0;border-top:1px solid #D9D4C7;border-bottom:1px solid #D9D4C7;display:flex;flex-direction:column;gap:6px">
+      <span style="display:flex;justify-content:space-between;gap:12px"><span style="font-size:15px;font-weight:500">Riskli yapıda üçte iki çoğunluk</span><span style="font-size:13px;color:#7A5A1E;white-space:nowrap;font-variant-numeric:tabular-nums">4 / 7</span></span>
+      <span style="font-size:13px;color:#4F564B">Bölüm 12 · 6306 s.K. m.6</span>
+      <span style="height:3px;background:#E2DDD0;border-radius:2px"><span style="display:block;width:57%;height:3px;background:#A57C2E;border-radius:2px"></span></span>
+     </li>
+    </ul>
+    <a href="#" style="font-size:14px;font-weight:500">Tüm bilgi birimlerini gör →</a>
+   </div>
+
+   <div style="grid-column:span 4;display:flex;flex-direction:column;gap:18px">
+    <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:22px">Tekrar sırası</h2>
+    <p style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.45">Bugün <span style="color:#8C4A37">14 soru</span> geri dönüyor: 9’unu son denemende yanlış yanıtladın, 5’i üç günlük aralığını doldurdu.</p>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid #D9D4C7;border-bottom:1px solid #D9D4C7">
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center;background:#E3E8DA"><span style="font-size:12px;color:#3A3F37">Cum</span><span style="font-size:15px;font-weight:600;font-variant-numeric:tabular-nums">14</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Cmt</span><span style="font-size:15px;font-variant-numeric:tabular-nums">6</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Paz</span><span style="font-size:15px;font-variant-numeric:tabular-nums">9</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Pzt</span><span style="font-size:15px;font-variant-numeric:tabular-nums">3</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Sal</span><span style="font-size:15px;font-variant-numeric:tabular-nums">11</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Çar</span><span style="font-size:15px;font-variant-numeric:tabular-nums">4</span></div>
+     <div style="padding:10px 0;display:flex;flex-direction:column;gap:4px;align-items:center"><span style="font-size:12px;color:#646A5F">Per</span><span style="font-size:15px;font-variant-numeric:tabular-nums">2</span></div>
+    </div>
+    <span style="font-size:13px;color:#4F564B;line-height:1.5">Sınav öncesi son hafta olduğu için aralıklar kısaltıldı (1 · 2 · 4 gün).</span>
+    <a href="#" style="font-size:14px;font-weight:500">Tekrara başla →</a>
+   </div>
+  </section>
+
+  <section class="a-grid" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;row-gap:28px;margin-top:72px;padding-top:28px;border-top:1px solid #1F231E">
+   <div style="grid-column:span 4;display:flex;flex-direction:column;gap:14px">
+    <h2 style="margin:0;font-family:'Newsreader',Georgia,serif;font-weight:500;font-size:22px">Sınava doğru</h2>
+    <p style="margin:0;font-family:'Newsreader',Georgia,serif;font-size:19px;line-height:1.5;color:#1F231E">Tahmini puanın <strong style="font-weight:500">62</strong>. Modül barajı 50, lisans ortalaması için gereken 60. Son haftada en çok getirisi olacak iki bölüm İmar ve Kat Mülkiyeti; sınavda birlikte yaklaşık 5 soru.</p>
+    <span style="font-size:13px;color:#4F564B;line-height:1.5">Son 3 deneme: 56 · 60 · 64. Tahmin, 312 çözülmüş soruya dayanıyor.</span>
+   </div>
+   <div class="a-two" style="grid-column:7 / span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;font-size:14px">
+    <div style="display:flex;flex-direction:column">
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">1</span><span>III-62.3 Tebliği</span><span style="color:#3F5A3C">Oturdu</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">2</span><span>Türk Medeni Kanunu</span><span style="color:#7A5A1E">Gelişiyor</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">3</span><span>İmar Kanunu</span><span style="color:#8C4A37">Zayıf</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">4</span><span>İskân Kanunu</span><span style="color:#3F5A3C">Oturdu</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">5</span><span>Kat Mülkiyeti</span><span style="color:#8C4A37">Zayıf</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">6</span><span>Belediye Kanunu</span><span style="color:#3F5A3C">Oturdu</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">7</span><span>Büyükşehir Kanunu</span><span style="color:#7A5A1E">Gelişiyor</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">8</span><span>Kamulaştırma</span><span style="color:#7A5A1E">Gelişiyor</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">9</span><span>Tapu Kanunu</span><span style="color:#3F5A3C">Oturdu</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column">
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">10</span><span>Kadastro Kanunu</span><span style="color:#3F5A3C">Oturdu</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">11</span><span>Yapı Denetimi</span><span style="color:#7A5A1E">Gelişiyor</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">12</span><span>Kentsel Dönüşüm</span><span style="color:#8C4A37">Zayıf</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">13</span><span>Taşınmaz Kiraları</span><span style="color:#3F5A3C">Oturdu</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">14</span><span>Emlak Vergisi</span><span style="color:#7A5A1E">Gelişiyor</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">15</span><span>Alım-satım ve inşa vergisi</span><span style="color:#646A5F">Başlanmadı</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">16</span><span>Kira vergilendirmesi</span><span style="color:#646A5F">Başlanmadı</span></div>
+     <div style="display:grid;grid-template-columns:24px 1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid #D9D4C7"><span style="color:#646A5F;font-variant-numeric:tabular-nums">17</span><span>TDUB Statüsü</span><span style="color:#3F5A3C">Oturdu</span></div>
+    </div>
+   </div>
+  </section>
+ </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

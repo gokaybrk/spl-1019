@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>C · Soru çözme</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBFBF9}
+a{color:#2F6B57;text-decoration:none}a:hover{color:#1C1D1A}
+.cq-opt:hover{border-color:#A9AAA3 !important}
+.cq-opt:focus-visible,.cq-btn:focus-visible,.cq-seg:focus-visible{outline:2px solid #2F6B57;outline-offset:2px}
+@media (max-width: 1100px){
+ .cq-layout{grid-template-columns:minmax(0,1fr) !important;padding:28px 16px 96px !important}
+ .cq-pad{display:none !important}
+ .cq-hide-m{display:none !important}
+}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FBFBF9;color:#1C1D1A;font-family:'Geist',system-ui,sans-serif;font-size:15px">
+
+<header style="position:sticky;top:0;z-index:2;background:rgba(251,251,249,0.96);border-bottom:1px solid #EEEDE8">
+ <div style="max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px;box-sizing:border-box">
+  <a href="C-Today.dc.html" aria-label="Testten çık" style="width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#1C1D1A"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#1C1D1A" stroke-width="1.5"/></svg></a>
+  <div style="flex:1;display:flex;flex-direction:column;gap:6px;min-width:0">
+   <div style="display:flex;justify-content:space-between;font-size:13px;color:#5B5D57"><span>Hesaplama pekiştirme · SPL 1015</span><span style="font-variant-numeric:tabular-nums">5 / 10</span></div>
+   <div role="progressbar" aria-valuenow="4" aria-valuemin="0" aria-valuemax="10" aria-label="İlerleme" style="height:4px;border-radius:2px;background:#EEEDE8"><div style="width:40%;height:4px;border-radius:2px;background:#2F6B57"></div></div>
+  </div>
+  <a href="C-Results.dc.html" style="font-size:14px;color:#1C1D1A;padding:8px 12px;border-radius:8px;border:1px solid #E1E0DA">Bitir</a>
+ </div>
+</header>
+
+<div class="cq-layout" style="max-width:1180px;margin:0 auto;padding:56px 20px 120px;display:grid;grid-template-columns:200px minmax(0,680px) 260px;gap:40px;justify-content:center;box-sizing:border-box">
+ <div class="cq-pad"></div>
+
+ <article style="display:flex;flex-direction:column;gap:24px;min-width:0">
+  <div style="display:flex;gap:8px;align-items:center;font-size:13px;color:#5B5D57;flex-wrap:wrap">
+   <span style="font-family:'Geist Mono',monospace;font-size:11px;border:1px solid #E1E0DA;border-radius:4px;padding:1px 5px">1015</span>
+   <span>İhale usulleri ve sözleşme türleri · Hesaplama · Zor</span>
+  </div>
+  <p style="margin:0;font-size:21px;line-height:1.55;letter-spacing:-0.005em">Bir kamu hastanesi yapım ihalesinde <span style="font-weight:600">40.000.000 TL</span> teklif vererek ihaleyi kazanan yüklenicinin, 4734 sayılı Kanun uyarınca teklif aşamasında vermesi gereken asgari geçici teminat ile sözleşme öncesinde yatırması gereken kesin teminat tutarı sırasıyla kaç TL’dir?</p>
+
+  <div role="radiogroup" aria-label="Seçenekler" style="display:flex;flex-direction:column;gap:8px">
+   <sc-for list="{{options}}" as="o" hint-placeholder-count="5">
+    <div style="border-radius:10px;border:1px solid {{o.border}};background:{{o.bg}};overflow:hidden">
+     <button class="cq-opt" role="radio" aria-checked="{{o.isSel}}" onClick="{{o.pick}}" style="all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px">
+      <span style="width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Geist Mono',monospace;font-size:12px;background:{{o.keyBg}};color:{{o.keyFg}}">{{o.key}}</span>
+      <span style="font-size:16px;font-variant-numeric:tabular-nums;color:{{o.textColor}}">{{o.text}}</span>
+      <span style="font-size:13px;font-weight:500;color:{{o.tagColor}}">{{o.tag}}</span>
+     </button>
+     <sc-if value="{{o.showWhy}}" hint-placeholder-val="{{false}}">
+      <p style="margin:0;padding:0 16px 14px 56px;font-size:14px;line-height:1.55;color:#5B5D57">{{o.why}}</p>
+     </sc-if>
+    </div>
+   </sc-for>
+  </div>
+
+  <sc-if value="{{askConf}}" hint-placeholder-val="{{false}}">
+   <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:14px;color:#2E302C">Ne kadar eminsin? <span style="color:#5B5D57">Yanıtın, tekrar sırasını belirler.</span></span>
+    <div role="radiogroup" aria-label="Eminlik" style="display:inline-grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#F0EFEB;border-radius:9px;padding:3px;max-width:420px">
+     <sc-for list="{{confs}}" as="c" hint-placeholder-count="3">
+      <button class="cq-seg" role="radio" aria-checked="{{c.on}}" onClick="{{c.pick}}" style="all:unset;cursor:pointer;text-align:center;padding:9px 6px;border-radius:7px;font-size:14px;background:{{c.bg}};box-shadow:{{c.shadow}};color:#1C1D1A">{{c.label}}</button>
+     </sc-for>
+    </div>
+   </div>
+  </sc-if>
+
+  <sc-if value="{{notChecked}}" hint-placeholder-val="{{true}}">
+   <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <button class="cq-btn" onClick="{{check}}" style="all:unset;cursor:pointer;background:{{checkBg}};color:#FBFBF9;padding:12px 20px;border-radius:9px;font-size:15px;font-weight:500">Kontrol et</button>
+    <button class="cq-btn" style="all:unset;cursor:pointer;padding:11px 14px;border-radius:9px;font-size:14px;color:#5B5D57">Atla</button>
+    <span class="cq-hide-m" style="margin-left:auto;font-size:13px;color:#5B5D57"><span style="font-family:'Geist Mono',monospace">1–5</span> seç · <span style="font-family:'Geist Mono',monospace">↵</span> kontrol</span>
+   </div>
+  </sc-if>
+
+  <sc-if value="{{checked}}" hint-placeholder-val="{{false}}">
+   <section style="display:flex;flex-direction:column;gap:18px;background:#FFFFFF;border-radius:12px;box-shadow:0 0 0 1px #E7E6E1;padding:22px 24px">
+    <div style="display:flex;align-items:center;gap:10px">
+     <span aria-hidden="true" style="width:22px;height:22px;border-radius:50%;background:{{verdictColor}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:12px">{{verdictMark}}</span>
+     <h2 style="margin:0;font-size:18px;font-weight:600;color:{{verdictColor}}">{{verdict}}</h2>
+    </div>
+    <p style="margin:0;font-size:15px;line-height:1.6;color:#2E302C">{{verdictNote}}</p>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;font-family:'Geist Mono',monospace;font-size:14px;padding:14px 16px;background:#F6F6F3;border-radius:8px">
+     <span style="color:#5B5D57">Geçici teminat · 40.000.000 × %3</span><span style="text-align:right;font-weight:500">1.200.000 TL</span>
+     <span style="color:#5B5D57">Kesin teminat · 40.000.000 × %6</span><span style="text-align:right;font-weight:500">2.400.000 TL</span>
+    </div>
+    <p style="margin:0;font-size:14px;line-height:1.6;color:#5B5D57">Kaynak: 4734 sayılı Kamu İhale Kanunu m.33 ve m.43. Geçici teminat teklif bedelinin en az %3’ü, kesin teminat sözleşme bedelinin %6’sıdır.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+     <button class="cq-btn" onClick="{{reset}}" style="all:unset;cursor:pointer;background:#1C1D1A;color:#FBFBF9;padding:11px 18px;border-radius:9px;font-size:14px;font-weight:500">Sonraki soru</button>
+     <button class="cq-btn" style="all:unset;cursor:pointer;padding:10px 14px;border-radius:9px;border:1px solid #DAD9D3;font-size:14px">Yeni rakamlarla tekrar çöz</button>
+     <button class="cq-btn" style="all:unset;cursor:pointer;padding:10px 14px;border-radius:9px;font-size:14px;color:#5B5D57">Not ekle</button>
+    </div>
+   </section>
+  </sc-if>
+ </article>
+
+ <aside class="cq-hide-m" aria-label="Hesap defteri" style="display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:96px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px;font-weight:600">Hesap defteri</span><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#5B5D57">Ctrl H</span></div>
+  <div style="background:#FFFFFF;border-radius:10px;box-shadow:0 0 0 1px #E7E6E1;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-family:'Geist Mono',monospace;font-size:13px">
+   <div style="display:flex;justify-content:space-between;color:#5B5D57"><span>40000000*0,03</span><span style="color:#1C1D1A">1.200.000</span></div>
+   <div style="display:flex;justify-content:space-between;color:#5B5D57"><span>40000000*0,05</span><span style="color:#1C1D1A">2.000.000</span></div>
+   <label style="display:flex;gap:6px;align-items:center;border-top:1px solid #EEEDE8;padding-top:8px"><span style="color:#2F6B57">›</span><input aria-label="Hesap satırı" placeholder="Yaz ve Enter" style="all:unset;flex:1;min-width:0;color:#1C1D1A"></label>
+  </div>
+  <p style="margin:0;font-size:12px;line-height:1.5;color:#5B5D57">Satırlar bu soruya kaydedilir; yanlış yaptığında açıklamanın yanında görünür.</p>
+ </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: null, conf: null, checked: false }; }
+  renderVals() {
+    const s = this.state, ans = 3;
+    const texts = ['1.000.000 TL ve 2.000.000 TL', '1.200.000 TL ve 2.000.000 TL', '1.600.000 TL ve 3.200.000 TL', '1.200.000 TL ve 2.400.000 TL', '2.000.000 TL ve 4.000.000 TL'];
+    const whys = ['%2,5 ve %5 ile hesaplanmış; yasal oranlar %3 ve %6.', 'Geçici teminat doğru; kesin teminat %5 değil %6 ile hesaplanır.', '%4 ve %8 ile hesaplanmış.', '', '%5 ve %10 kullanılmış.'];
+    const options = texts.map((text, i) => {
+      let st = s.checked ? (i === ans ? 'ok' : i === s.sel ? 'bad' : 'dim') : (i === s.sel ? 'sel' : 'idle');
+      const m = {
+        idle: ['#E1E0DA', '#FFFFFF', '#F0EFEB', '#5B5D57', '#1C1D1A', '', '#5B5D57'],
+        sel: ['#1C1D1A', '#FFFFFF', '#1C1D1A', '#FBFBF9', '#1C1D1A', '', '#5B5D57'],
+        ok: ['#2F6B57', '#EEF5F1', '#2F6B57', '#FFFFFF', '#1C1D1A', 'Doğru', '#2F6B57'],
+        bad: ['#A23B2C', '#FBF0EE', '#A23B2C', '#FFFFFF', '#1C1D1A', 'Seçtiğin', '#A23B2C'],
+        dim: ['#EEEDE8', '#FBFBF9', '#F0EFEB', '#6F716A', '#5B5D57', '', '#5B5D57']
+      }[st];
+      return { key: String(i + 1), text, border: m[0], bg: m[1], keyBg: m[2], keyFg: m[3], textColor: m[4], tag: m[5], tagColor: m[6],
+        isSel: i === s.sel ? 'true' : 'false', why: whys[i], showWhy: s.checked && (i === s.sel) && i !== ans,
+        pick: () => { if (!this.state.checked) this.setState({ sel: i }); } };
+    });
+    const confs = [['guess', 'Tahmin'], ['partial', 'Kısmen'], ['sure', 'Eminim']].map(([id, label]) => ({ label,
+      on: s.conf === id ? 'true' : 'false', bg: s.conf === id ? '#FFFFFF' : 'transparent', shadow: s.conf === id ? '0 1px 2px rgba(28,29,26,0.12)' : 'none',
+      pick: () => this.setState({ conf: id }) }));
+    const right = s.checked && s.sel === ans;
+    let note = 'Oranları doğru uyguladın. Bu birim bir sonraki testte daha zor bir kurguyla dönecek.';
+    if (!right && s.conf === 'sure') note = 'Emin olduğunu söylediğin bir soruda yanıldın. Bu, yanlış öğrenilmiş bir orana işaret ediyor; bu birim yarın ilk sıraya alındı.';
+    else if (!right) note = 'Kesin teminat oranını karıştırdın. Bu birim yarın, farklı rakamlarla yeniden sorulacak.';
+    else if (s.conf === 'guess') note = 'Doğru, ama tahmin ettiğini söyledin. Birim “oturdu” sayılmayacak; iki gün sonra yeniden sorulacak.';
+    return {
+      options, confs,
+      askConf: s.sel !== null && !s.checked,
+      checked: s.checked, notChecked: !s.checked,
+      checkBg: s.sel === null ? '#A9AAA3' : '#1C1D1A',
+      verdict: right ? 'Doğru' : 'Doğru cevap 4',
+      verdictMark: right ? '✓' : '!',
+      verdictColor: right ? '#2F6B57' : '#A23B2C',
+      verdictNote: note,
+      check: () => { if (this.state.sel !== null) this.setState({ checked: true }); },
+      reset: () => this.setState({ sel: null, conf: null, checked: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
