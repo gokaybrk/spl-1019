@@ -1,7 +1,15 @@
 // SPL 1019 — Product Redesign & Learning Experience V2 (Study Editorial)
 // Statik GitHub Pages uyumlu • Önceden doğrulanmış 150 soruluk yerel banka • localStorage korumalı
 
-const QUESTIONS = [...QUESTIONS_LEGACY, ...QUESTIONS_PILOT].filter(q => q.verifyStatus === "verified");
+const QUESTIONS = [
+  ...QUESTIONS_LEGACY,
+  ...QUESTIONS_PILOT,
+  ...(typeof QUESTIONS_BATCH_1 !== "undefined" ? QUESTIONS_BATCH_1 : []),
+  ...(typeof QUESTIONS_BATCH_2 !== "undefined" ? QUESTIONS_BATCH_2 : []),
+  ...(typeof QUESTIONS_BATCH_3 !== "undefined" ? QUESTIONS_BATCH_3 : []),
+  ...(typeof QUESTIONS_BATCH_4 !== "undefined" ? QUESTIONS_BATCH_4 : []),
+  ...(typeof QUESTIONS_BATCH_5 !== "undefined" ? QUESTIONS_BATCH_5 : [])
+].filter(q => q.verifyStatus === "verified");
 const STORAGE_KEY = "spl_1019_study_state_v1";
 const LETTERS = ["A", "B", "C", "D", "E"];
 const DIFF_LABELS = { kolay: "Kolay", orta: "Orta", zor: "Zor" };
@@ -616,16 +624,19 @@ function getBuilderMatchingPool() {
 }
 
 function launchOfficialExam() {
-  const picked = [], used = new Set();
+  const picked = [], used = new Set(), usedKnowledge = new Set();
+  const canPick = q => !used.has(q.id) && !usedKnowledge.has(q.knowledge_id || q.groupId || q.id);
+  const take = q => { picked.push(q); used.add(q.id); usedKnowledge.add(q.knowledge_id || q.groupId || q.id); };
+
   for (const ch of CHAPTERS) {
-    const pool = shuffle(QUESTIONS.filter(q => q.ch === ch.id));
-    if (pool.length) { picked.push(pool[0]); used.add(pool[0].id); }
+    const pool = shuffle(QUESTIONS.filter(q => q.ch === ch.id && canPick(q)));
+    if (pool.length) take(pool[0]);
   }
   const heavy = [3, 3, 2, 1, 5, 8, 12, 15, 14, 11];
   for (const chId of heavy) {
     if (picked.length >= EXAM_RULES.questionCount) break;
-    const pool = shuffle(QUESTIONS.filter(q => q.ch === chId && !used.has(q.id)));
-    if (pool.length) { picked.push(pool[0]); used.add(pool[0].id); }
+    const pool = shuffle(QUESTIONS.filter(q => q.ch === chId && canPick(q)));
+    if (pool.length) take(pool[0]);
   }
   startSession({
     title: "SPL 1019 e-LS Deneme Sınavı (25 Soru)",
@@ -1162,7 +1173,7 @@ function renderPdfWorkspace() {
                 SPL 1019 PDF Seç
                 <input type="file" accept=".pdf" onchange="handlePdfFileSelect(event)" class="hidden" />
               </label>
-              <p style="font-size:11px;color:var(--text-muted);margin-top:12px;">Not: Sorular önceden doğrulanmış 150 soruluk yerel bankadan eşleştirilir; ücretli API kullanılmaz.</p>
+              <p style="font-size:11px;color:var(--text-muted);margin-top:12px;">Not: Sorular önceden doğrulanmış ${QUESTIONS.length} soruluk yerel bankadan eşleştirilir; ücretli API kullanılmaz.</p>
             </div>
           `}
         </div>

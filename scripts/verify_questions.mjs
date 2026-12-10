@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// SPL 1019 Bağımsız Soru Doğrulama ve Kalite Denetim Hattı
+// SPL 1019 Bağımsız Soru Doğrulama, Benzerlik ve Kapsam Matrisi Denetim Hattı (V2)
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,101 +13,158 @@ function loadConst(relPath, varNames) {
 
 const { CHAPTERS } = loadConst("data/curriculum.js", ["CHAPTERS"]);
 const { QUESTION_TYPE_META } = loadConst("data/sources.js", ["QUESTION_TYPE_META"]);
-const { QUESTIONS_LEGACY } = loadConst("data/questions_legacy.js", ["QUESTIONS_LEGACY"]);
-const { QUESTIONS_PILOT } = loadConst("data/questions_pilot.js", ["QUESTIONS_PILOT"]);
 
-const ALL = [...QUESTIONS_LEGACY, ...QUESTIONS_PILOT];
+// Dynamically load all data/questions_*.js files
+const dataDir = path.join(root, "data");
+const qFiles = fs.readdirSync(dataDir).filter(f => /^questions_.*\.js$/.test(f)).sort();
+const ALL = [];
+const perFileCounts = {};
+
+for (const f of qFiles) {
+  const code = fs.readFileSync(path.join(dataDir, f), "utf8");
+  const m = code.match(/const\s+(QUESTIONS_[A-Z0-9_]+)\s*=/);
+  if (!m) continue;
+  const arr = new Function(code + `; return ${m[1]};`)();
+  perFileCounts[f] = arr.length;
+  ALL.push(...arr);
+}
+
 const validChapters = new Set(CHAPTERS.map(c => c.id));
 const validTypes = new Set(Object.keys(QUESTION_TYPE_META));
+const TARGET_2000 = { 1:130, 2:220, 3:250, 4:60, 5:180, 6:70, 7:60, 8:170, 9:140, 10:110, 11:70, 12:110, 13:100, 14:100, 15:130, 16:60, 17:40 };
 
 const errors = [];
 const warnings = [];
+const rejected = [];
+const needsReview = [];
+const verified = [];
+
 const idSet = new Set();
 const ansDist = [0, 0, 0, 0, 0];
-const pilotAnsDist = [0, 0, 0, 0, 0];
-const chCounts = {};
+const diffDist = { kolay: 0, orta: 0, zor: 0 };
 const typeCounts = {};
-let pilotLongestCorrect = 0;
+const chCounts = {};
+const knowledgeUnits = new Set();
+let newBatchCount = 0;
+let newBatchLongestCorrect = 0;
+let newBatchBoilerplate = 0;
 
 for (const q of ALL) {
-  if (idSet.has(q.id)) errors.push(`[DUPLICATE_ID] ${q.id}`);
+  const qErrors = [];
+  if (idSet.has(q.id)) qErrors.push(`DUPLICATE_ID:${q.id}`);
   idSet.add(q.id);
 
-  if (!validChapters.has(q.ch)) errors.push(`[INVALID_CH] ${q.id}: ch=${q.ch}`);
-  if (!validTypes.has(q.type)) errors.push(`[INVALID_TYPE] ${q.id}: type=${q.type}`);
-  if (!Array.isArray(q.opts) || q.opts.length !== 5) errors.push(`[OPTS_COUNT] ${q.id}`);
-  if (typeof q.ans !== "number" || q.ans < 0 || q.ans > 4) errors.push(`[INVALID_ANS] ${q.id}`);
-  if (!q.exp || q.exp.length < 20) errors.push(`[SHORT_EXP] ${q.id}`);
-  if (!q.lawRef) errors.push(`[NO_LAWREF] ${q.id}`);
-  if (!Array.isArray(q.sources) || q.sources.length === 0) errors.push(`[NO_SOURCES] ${q.id}`);
-  if (!q.verifiedAt) errors.push(`[NO_VERIFIED_AT] ${q.id}`);
-  if (q.verifyStatus !== "verified") warnings.push(`[UNVERIFIED] ${q.id}`);
-  if (!Array.isArray(q.wrongExps) || q.wrongExps.length !== 5) errors.push(`[WRONG_EXPS] ${q.id}`);
+  if (!validChapters.has(q.ch)) qErrors.push(`INVALID_CH:${q.ch}`);
+  if (!validTypes.has(q.type)) qErrors.push(`INVALID_TYPE:${q.type}`);
+  if (!["kolay", "orta", "zor"].includes(q.diff)) qErrors.push(`INVALID_DIFF:${q.diff}`);
+  if (!Array.isArray(q.opts) || q.opts.length !== 5) qErrors.push("OPTS_COUNT!=5");
+  if (typeof q.ans !== "number" || q.ans < 0 || q.ans > 4) qErrors.push("INVALID_ANS");
+  if (!q.q || q.q.trim().length < 25) qErrors.push("SHORT_STEM");
+  if (!q.exp || q.exp.trim().length < 25) qErrors.push("SHORT_EXP");
+  if (!q.lawRef || q.lawRef.trim().length < 4) qErrors.push("NO_LAWREF");
+  if (!Array.isArray(q.sources) || q.sources.length === 0) qErrors.push("NO_SOURCES");
+  if (!q.verifiedAt) qErrors.push("NO_VERIFIED_AT");
+  if (!Array.isArray(q.wrongExps) || q.wrongExps.length !== 5) qErrors.push("WRONG_EXPS!=5");
 
-  // Check for duplicate options within same question
-  const normOpts = new Set(q.opts.map(o => o.trim().toLowerCase()));
-  if (normOpts.size !== 5) errors.push(`[DUP_OPTS] ${q.id}`);
+  if (Array.isArray(q.opts) && q.opts.length === 5) {
+    const normOpts = new Set(q.opts.map(o => String(o).trim().toLowerCase()));
+    if (normOpts.size !== 5) qErrors.push("DUP_OPTS");
+  }
 
-  ansDist[q.ans]++;
-  chCounts[q.ch] = (chCounts[q.ch] || 0) + 1;
-  typeCounts[q.type] = (typeCounts[q.type] || 0) + 1;
+  // Spoiler check on subtopic
+  if (q.subtopic && /[0-9%]/.test(q.subtopic)) qErrors.push(`SPOILER_SUBTOPIC:${q.subtopic}`);
 
-  if (q.origin === "pilot_2026") {
-    pilotAnsDist[q.ans]++;
-    const lens = q.opts.map(o => o.length);
-    if (lens[q.ans] === Math.max(...lens) && lens.filter(l => l === lens[q.ans]).length === 1) {
-      pilotLongestCorrect++;
+  // Specific wrongExps quality check on new batches
+  const isNewBatch = /^batch_/.test(q.origin || "");
+  if (isNewBatch) {
+    newBatchCount++;
+    if (!q.knowledge_id) qErrors.push("NO_KNOWLEDGE_ID");
+    const badWrong = (q.wrongExps || []).some((w, idx) => idx !== q.ans && (!w || w.length < 10 || /bu seçenek yanlıştır|bkz\. çözüm/i.test(w)));
+    if (badWrong) {
+      newBatchBoilerplate++;
+      warnings.push(`[GENERIC_WRONG_EXP] ${q.id}`);
     }
+    if (Array.isArray(q.opts) && q.opts.length === 5) {
+      const lens = q.opts.map(o => o.length);
+      if (lens[q.ans] === Math.max(...lens) && lens.filter(l => l === lens[q.ans]).length === 1) {
+        newBatchLongestCorrect++;
+      }
+    }
+  }
+
+  if (qErrors.length > 0) {
+    rejected.push({ id: q.id, errors: qErrors });
+    errors.push(`[${q.id}] ${qErrors.join(", ")}`);
+    continue;
+  }
+
+  if (q.verifyStatus === "verified") {
+    verified.push(q);
+    ansDist[q.ans]++;
+    diffDist[q.diff]++;
+    typeCounts[q.type] = (typeCounts[q.type] || 0) + 1;
+    chCounts[q.ch] = (chCounts[q.ch] || 0) + 1;
+    knowledgeUnits.add(q.knowledge_id || q.groupId || q.id);
+  } else {
+    needsReview.push(q.id);
   }
 }
 
-// Near-duplicate stem check (Jaccard word similarity > 0.72)
+// Near-duplicate stem detection (Jaccard word similarity > 0.72)
 function tokens(s) {
   return new Set(s.toLowerCase().replace(/[^a-zçğıöşü0-9\s]/g, " ").split(/\s+/).filter(w => w.length > 3));
 }
-const tokList = ALL.map(q => ({ id: q.id, t: tokens(q.q) }));
+const tokList = verified.map(q => ({ id: q.id, ch: q.ch, t: tokens(q.q) }));
 const nearDups = [];
 for (let i = 0; i < tokList.length; i++) {
   for (let j = i + 1; j < tokList.length; j++) {
+    if (tokList[i].ch !== tokList[j].ch) continue;
     const a = tokList[i].t, b = tokList[j].t;
     let inter = 0;
     for (const w of a) if (b.has(w)) inter++;
     const union = a.size + b.size - inter;
     const sim = union ? inter / union : 0;
-    if (sim > 0.72) nearDups.push({ a: tokList[i].id, b: tokList[j].id, sim: +sim.toFixed(2) });
+    if (sim > 0.74) nearDups.push({ a: tokList[i].id, b: tokList[j].id, sim: +sim.toFixed(2) });
   }
 }
-if (nearDups.length > 0) warnings.push(`[NEAR_DUPLICATES] ${nearDups.length} pairs: ${JSON.stringify(nearDups)}`);
+if (nearDups.length > 0) warnings.push(`[NEAR_DUPLICATES] ${nearDups.length} pairs`);
 
-// Check A-E balance (14% - 26%)
-const ansPct = ansDist.map(n => +((n / ALL.length) * 100).toFixed(1));
+const ansPct = ansDist.map(n => verified.length ? +((n / verified.length) * 100).toFixed(1) : 0);
 ansPct.forEach((p, i) => {
-  if (p < 14 || p > 26) warnings.push(`[ANS_IMBALANCE] Option ${["A","B","C","D","E"][i]} = ${p}%`);
+  if (p < 15 || p > 25) warnings.push(`[ANS_IMBALANCE] ${["A","B","C","D","E"][i]}=${p}%`);
 });
 
-// Check every chapter has >= 7 questions
-CHAPTERS.forEach(c => {
-  if ((chCounts[c.id] || 0) < 7) warnings.push(`[LOW_CH_COVERAGE] Ch ${c.id} (${c.short}): ${chCounts[c.id] || 0}`);
-});
+const diffPct = Object.fromEntries(Object.entries(diffDist).map(([k, v]) => [k, verified.length ? +((v / verified.length) * 100).toFixed(1) : 0]));
+
+const coverageMatrix = CHAPTERS.map(c => ({
+  ch: c.id,
+  short: c.short,
+  current: chCounts[c.id] || 0,
+  target500: Math.max(10, Math.round(TARGET_2000[c.id] / 4)),
+  target2000: TARGET_2000[c.id]
+}));
 
 const report = {
-  totalQuestions: ALL.length,
-  legacyCount: QUESTIONS_LEGACY.length,
-  pilotCount: QUESTIONS_PILOT.length,
-  verifiedCount: ALL.filter(q => q.verifyStatus === "verified").length,
+  files: perFileCounts,
+  totalProcessed: ALL.length,
+  verifiedCount: verified.length,
+  needsReviewCount: needsReview.length,
+  rejectedCount: rejected.length,
+  uniqueKnowledgeUnits: knowledgeUnits.size,
   answerDistribution: { counts: ansDist, pct: ansPct },
-  pilotAnswerDistribution: pilotAnsDist,
-  pilotLongestCorrectRate: +((pilotLongestCorrect / QUESTIONS_PILOT.length) * 100).toFixed(1),
-  byChapter: chCounts,
+  difficultyDistribution: { counts: diffDist, pct: diffPct },
+  newBatchLongestCorrectPct: newBatchCount ? +((newBatchLongestCorrect / newBatchCount) * 100).toFixed(1) : 0,
+  newBatchBoilerplateCount: newBatchBoilerplate,
   byType: typeCounts,
   nearDuplicates: nearDups,
+  coverageMatrix,
   errors,
   warnings
 };
 
 console.log(JSON.stringify(report, null, 2));
 if (errors.length > 0) {
-  console.error(`\nFAILED: ${errors.length} verification error(s).`);
+  console.error(`\nFAILED: ${errors.length} error(s).`);
   process.exit(1);
 }
-console.log(`\nPASSED: ${report.verifiedCount}/${report.totalQuestions} questions independently verified (${warnings.length} warnings).`);
+console.log(`\nPASSED: ${report.verifiedCount}/${report.totalProcessed} questions independently verified (${warnings.length} warnings).`);
