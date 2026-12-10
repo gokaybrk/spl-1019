@@ -11,13 +11,13 @@ const COURSE_REGISTRY = buildCourseRegistry();
 
 const NAV_TITLES = {
   today: "Bugün",
-  pdf: "PDF Çalışma",
-  curriculum: "Müfredat",
+  curriculum: "Derslerim",
   solve: "Soru Çöz",
-  exams: "Deneme Sınavları",
-  review: "Tekrar Kuyruğu",
+  exams: "Denemeler",
+  review: "Tekrar",
+  pdf: "Notlarım",
+  performance: "İlerlemem",
   tools: "Çalışma Araçları",
-  performance: "Performans",
   sources: "Kaynaklar",
   settings: "Ayarlar"
 };
@@ -1021,147 +1021,202 @@ function renderToday() {
   const measuredChapters = getChapters().map(c => ({ c, s: computeChapterStats(c.id) })).filter(x => x.s.solved > 0);
   const weakestMeasured = measuredChapters.sort((a, b) => a.s.acc - b.s.acc)[0] || null;
   const showOnboarding = !state.onboarded && m.uniqueSolved === 0 && !lastExam;
+  const todayLabel = new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-  let ctaTitle, ctaDesc, ctaLabel, ctaAction;
+  let ctaKicker, ctaTitle, ctaDesc, ctaLabel, ctaAction;
   const sess = state.activeSession;
   if (sess && !sess.finished) {
-    ctaTitle = `Kaldığın yerden devam et: ${sess.title}`;
-    ctaDesc = `${sess.idx + 1} / ${sess.qIds.length}. sorudasın. İlerlemen otomatik kaydedildi.`;
+    ctaKicker = "Kaldığın yerden devam et";
+    ctaTitle = sess.title;
+    ctaDesc = `${sess.idx + 1} / ${sess.qIds.length}. sorudasın. Seçimlerin otomatik kaydedildi.`;
     ctaLabel = "Oturuma Devam Et";
     ctaAction = sess.kind === "official_exam" ? "navigate('exams')" : "uiState.solveView='session'; navigate('solve')";
   } else if (reviewItems.length > 0) {
-    ctaTitle = `${course.code}: ${reviewItems.length} tekrar bekleyen kavram`;
-    ctaDesc = "Yanlış yaptığın konuları farklı soru varyasyonlarıyla pekiştir.";
-    ctaLabel = "Tekrar Kuyruğunu Başlat";
+    ctaKicker = "Kaldığın yerden devam et · Tekrar önceliği";
+    ctaTitle = `${reviewItems.length} kavram tekrar bekliyor`;
+    ctaDesc = `${course.code} içinde yanlış yaptığın bilgileri farklı soru varyasyonlarıyla pekiştir.`;
+    ctaLabel = "Tekrara Başla";
     ctaAction = "uiState.builder.primary='mistakes'; launchBuilderTest()";
   } else if (course.id === "1015" && m.uniqueSolved === 0) {
-    ctaTitle = "SPL 1015 Muhasebe — İlk Konu Testi veya Dinamik Hesaplama";
-    ctaDesc = `${course.questions.length} doğrulanmış soru, 20 parametrik hesaplama şablonu ve 15 yevmiye kaydı senaryosu hazır.`;
-    ctaLabel = "Hesaplama Stüdyosunu Aç";
-    ctaAction = "uiState.acctToolsTab='calc'; navigate('tools')";
+    ctaKicker = "Kaldığın yerden devam et · SPL 1015";
+    ctaTitle = "İnşaat ve Gayrimenkul Muhasebesi çalışmasına başla";
+    ctaDesc = `${course.questions.length} doğrulanmış soru, 20 dinamik hesaplama şablonu ve 15 yevmiye kaydı hazır.`;
+    ctaLabel = "İlk Testi Başlat";
+    ctaAction = "uiState.builder.primary='karma'; uiState.builder.count=10; launchBuilderTest()";
   } else if (m.readChaptersCount < m.totalChapters) {
-    ctaTitle = `Okuma ve konu çalışması: ${activeChapter.splCode} · ${activeChapter.short}`;
-    ctaDesc = `Kaldığın sayfa: s.${printedPage}. Günlük hedef: ${state.dailyPagesGoal || 15} sayfa okuma ve konu testi.`;
-    ctaLabel = "PDF Okumaya Geç";
+    ctaKicker = `Kaldığın yerden devam et · ${course.code}`;
+    ctaTitle = `${activeChapter.splCode} · ${activeChapter.short}`;
+    ctaDesc = `Notlarda s.${printedPage} konumundasın. Bugün ${state.dailyPagesGoal || 15} sayfa okuma ve kısa konu testi öneriliyor.`;
+    ctaLabel = "Okumaya Devam Et";
     ctaAction = "navigate('pdf')";
   } else {
-    ctaTitle = weakestMeasured ? `Geliştirilecek konu: ${weakestMeasured.c.splCode} · ${weakestMeasured.c.short}` : "25 Soruluk Genel e-LS Denemesi";
-    ctaDesc = weakestMeasured ? `Mevcut doğruluk: %${weakestMeasured.s.acc} (${weakestMeasured.s.solved}/${weakestMeasured.s.total} soru).` : "45 dakikalık resmî sınav simülasyonu.";
-    ctaLabel = weakestMeasured ? "Konu Testini Başlat" : "Deneme Başlat";
+    ctaKicker = `Sıradaki adım · ${course.code}`;
+    ctaTitle = weakestMeasured ? `${weakestMeasured.c.splCode} · ${weakestMeasured.c.short}` : "25 Soruluk Genel e-LS Denemesi";
+    ctaDesc = weakestMeasured ? `Mevcut doğruluk %${weakestMeasured.s.acc} (${weakestMeasured.s.solved}/${weakestMeasured.s.total} soru).` : "45 dakikalık resmî SPL sınav simülasyonu.";
+    ctaLabel = weakestMeasured ? "Konu Testine Başla" : "Denemeyi Başlat";
     ctaAction = weakestMeasured ? `launchChapterTest(${weakestMeasured.c.id})` : "launchOfficialExam()";
   }
 
   const activeCourses = ["1019", "1015"];
+  const examDateFormatted = state.examDate ? new Date(state.examDate + "T00:00:00").toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "18 Aralık 2026";
+  const topDue = reviewItems.slice(0, 3);
 
   return `
-    <div class="page-header">
-      <div>
-        <div class="page-eyebrow">SPL Gayrimenkul Değerleme Lisansı · MKT 30.06.2026</div>
-        <h1 class="page-title">Bugün</h1>
+    <header class="today-header">
+      <div class="today-date">
+        <span>${esc(todayLabel)}</span>
+        <span>·</span>
+        <span>${course.code} ${esc(course.shortName)}</span>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn" onclick="navigate('pdf')">PDF Çalışma (s.${printedPage})</button>
-        <button class="btn btn-primary" onclick="navigate('solve')">Test Oluştur</button>
-      </div>
-    </div>
+      <h1 class="today-greeting">Bugün</h1>
+    </header>
 
-    <!-- Çok Dersli Çalışma Alanları (Bağımsız İlerleme) -->
-    <div class="section-block">
-      <h2 class="section-heading">
-        <span>Aktif Dersler</span>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:400;">Yakında: SPL 1014 Değerleme Esasları · SPL 1001 Dar Kapsamlı SPK</span>
-      </h2>
-      <div class="course-grid">
+    ${showOnboarding ? `
+      <form onsubmit="completeOnboarding(event)" class="surface section-block" style="padding:20px 24px;">
+        <div style="font-family:var(--font-serif);font-size:1.15rem;margin-bottom:4px;">${course.code} çalışma planını belirle</div>
+        <p style="margin:0 0 14px;font-size:13.5px;color:var(--text-secondary);">Sınav tarihin ve okuma konumun yalnızca bu tarayıcıda saklanır.</p>
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div><label class="field-label" for="ob-date">Sınav Tarihi</label><input id="ob-date" type="date" class="input" value="${esc(state.examDate)}" /></div>
+          <div><label class="field-label" for="ob-page">Mevcut Sayfa</label><input id="ob-page" type="number" min="1" class="input mono" value="${printedPage}" /></div>
+          <div><label class="field-label" for="ob-mins">Günlük Süre</label><select id="ob-mins" class="select">${[30,45,60,90,120].map(v => `<option value="${v}" ${(state.dailyMinutes || 60) === v ? "selected" : ""}>${v} dk / gün</option>`).join("")}</select></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="state.onboarded=true; saveState(); render();">Şimdi değil</button>
+          <button type="submit" class="btn btn-primary btn-sm">Planı Kaydet</button>
+        </div>
+      </form>
+    ` : ""}
+
+    <!-- 1. Kaldığın yerden devam et -->
+    <section class="resume-band" aria-label="Kaldığın yerden devam et">
+      <div style="min-width:0;flex:1;">
+        <div class="resume-kicker">${esc(ctaKicker)}</div>
+        <h2 class="resume-title">${esc(ctaTitle)}</h2>
+        <p class="resume-desc">${esc(ctaDesc)}</p>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="${ctaAction}">${ctaLabel} →</button>
+    </section>
+
+    <!-- 2. Bugünkü çalışma planı (Things 3 editorial checklist) -->
+    <section class="section-block-lg" aria-label="Bugünkü çalışma planı">
+      <div class="section-heading">
+        <h2>Bugünkü çalışma planı</h2>
+        <span class="mono" style="font-size:13px;color:var(--text-secondary);">${state.dailyMinutes || 60} dk hedef</span>
+      </div>
+      <div class="calm-list">
+        <div class="calm-row calm-row-clickable" onclick="navigate('pdf')">
+          <div class="plan-row-main">
+            <span class="plan-check ${m.readChaptersCount > 0 ? "done" : ""}" aria-hidden="true">${m.readChaptersCount > 0 ? "✓" : ""}</span>
+            <div>
+              <div class="plan-row-title">Okuma · s.${printedPage} → s.${printedPage + (state.dailyPagesGoal || 15)}</div>
+              <div class="plan-row-sub">${activeChapter.splCode} · ${esc(activeChapter.short)}</div>
+            </div>
+          </div>
+          <span class="btn btn-sm btn-ghost">Notları Aç →</span>
+        </div>
+
+        <div class="calm-row calm-row-clickable" onclick="${course.id === "1015" ? "uiState.acctToolsTab='calc'; navigate('tools');" : "uiState.builder.primary='read_pages'; uiState.solveView='builder'; navigate('solve');"}">
+          <div class="plan-row-main">
+            <span class="plan-check ${m.uniqueSolved > 0 ? "done" : ""}" aria-hidden="true">${m.uniqueSolved > 0 ? "✓" : ""}</span>
+            <div>
+              <div class="plan-row-title">${course.id === "1015" ? "Hesaplama ve yevmiye pratiği" : "Okunan sayfalardan pekiştirme testi"}</div>
+              <div class="plan-row-sub">${course.id === "1015" ? "20 parametrik hesaplama şablonu · 15 yevmiye kaydı" : (m.readChaptersCount > 0 ? `${m.readChaptersCount} okunmuş bölüm seçili` : "Sayfa aralığı seçerek 10 soruluk kısa test")}</div>
+            </div>
+          </div>
+          <span class="btn btn-sm btn-ghost">${course.id === "1015" ? "Stüdyo →" : "Başla →"}</span>
+        </div>
+
+        <div class="calm-row calm-row-clickable" onclick="navigate('review')">
+          <div class="plan-row-main">
+            <span class="plan-check ${reviewItems.length === 0 && m.uniqueSolved > 0 ? "done" : ""}" aria-hidden="true">${reviewItems.length === 0 && m.uniqueSolved > 0 ? "✓" : ""}</span>
+            <div>
+              <div class="plan-row-title">Aralıklı tekrar oturumu</div>
+              <div class="plan-row-sub">${reviewItems.length > 0 ? `${reviewItems.length} yanlış kavram tekrar zamanı geldi` : "Şu an bekleyen tekrar yok"}</div>
+            </div>
+          </div>
+          <span class="tag ${reviewItems.length > 0 ? "tag-danger" : ""}">${reviewItems.length > 0 ? `${reviewItems.length} bekliyor` : "Temiz"}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Aktif dersler (Kompakt satırlar — gereksiz stat kartı yok) -->
+    <section class="section-block-lg" aria-label="Aktif dersler">
+      <div class="section-heading">
+        <h2>Aktif dersler</h2>
+        <button class="btn btn-sm btn-ghost" onclick="navigate('curriculum')">Derslerim →</button>
+      </div>
+      <div class="list-clean">
         ${activeCourses.map(cid => {
           const c = COURSE_REGISTRY[cid];
           const cm = computeMetrics(cid);
           const cs = platformState.courses[cid];
-          const cRem = daysUntilExamFor(cs);
           const cRev = getReviewQueueItems(cid).length;
-          const cExam = (cs.examHistory || [])[0];
           const isCur = cid === platformState.activeCourseId;
           return `
-            <div class="course-card ${isCur ? "active-course" : ""}">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <div>
-                  <span class="mono" style="font-size:11px;font-weight:700;color:var(--accent);">${c.code}</span>
-                  <div style="font-size:15px;font-weight:650;">${esc(c.name)}</div>
-                </div>
-                <span class="tag ${isCur ? "tag-accent" : ""}">${isCur ? "Aktif" : `Sınava ${cRem}g`}</span>
+            <div class="course-row ${isCur ? "is-active" : ""}">
+              <div style="min-width:0;">
+                <div class="course-row-name"><span class="course-row-code mono">${c.code}</span>${esc(c.name)}</div>
+                <div class="course-row-meta">${c.chapters.length} bölüm · ${cRev > 0 ? `${cRev} tekrar bekliyor` : "Tekrar kuyruğu temiz"}</div>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12px;padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
-                <div><div style="color:var(--text-muted);font-size:11px;">Soru</div><strong class="mono">${cm.uniqueSolved}/${cm.totalQuestions}</strong></div>
-                <div><div style="color:var(--text-muted);font-size:11px;">Okuma</div><strong class="mono">%${cm.readPct}</strong></div>
-                <div><div style="color:var(--text-muted);font-size:11px;">Son Deneme</div><strong class="mono">${cExam ? cExam.score + "p" : "—"}</strong></div>
+              <div class="course-metric">
+                <div class="course-metric-val">${cm.uniqueSolved} / ${cm.totalQuestions}</div>
+                <div class="course-metric-lbl">Çözülen</div>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-                <span style="color:var(--text-muted);">${cRev > 0 ? `${cRev} tekrar bekliyor` : `Sınava ${cRem} gün`}</span>
-                <button class="btn btn-sm ${isCur ? "btn-primary" : ""}" onclick="switchCourse('${cid}'); ${isCur ? "navigate('solve')" : ""}">${isCur ? "Çalışmaya Devam →" : "Derse Geç"}</button>
+              <div class="course-metric">
+                <div class="course-metric-val">${cm.readChaptersCount > 0 ? `%${cm.readPct}` : "—"}</div>
+                <div class="course-metric-lbl">Okuma</div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;">
+                <button class="btn btn-sm ${isCur ? "btn-primary" : ""}" onclick="switchCourse('${cid}'); ${isCur ? "navigate('solve')" : ""}">${isCur ? "Soru Çöz" : "Derse Geç"}</button>
               </div>
             </div>
           `;
         }).join("")}
       </div>
-    </div>
+      <div style="margin-top:8px;font-size:12px;color:var(--text-secondary);">Yakında eklenecekler: SPL 1014 Gayrimenkul Değerleme Esasları · SPL 1001 Dar Kapsamlı SPK Mevzuatı</div>
+    </section>
 
-    ${showOnboarding ? `
-      <form onsubmit="completeOnboarding(event)" class="surface section-block" style="padding:18px;">
-        <div style="font-weight:600;font-size:14px;margin-bottom:4px;">${course.code} çalışma planını ayarla</div>
-        <div class="form-grid" style="margin:12px 0;">
-          <div><label class="field-label" for="ob-date">Sınav Tarihi</label><input id="ob-date" type="date" class="input" value="${esc(state.examDate)}" /></div>
-          <div><label class="field-label" for="ob-page">Mevcut Sayfa</label><input id="ob-page" type="number" min="1" class="input" value="${printedPage}" /></div>
-          <div><label class="field-label" for="ob-mins">Günlük Süre</label><select id="ob-mins" class="select">${[30,45,60,90,120].map(v => `<option value="${v}" ${(state.dailyMinutes || 60) === v ? "selected" : ""}>${v} dk/gün</option>`).join("")}</select></div>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;">
-          <button type="button" class="btn btn-ghost btn-sm" onclick="state.onboarded=true; saveState(); render();">Kapat</button>
-          <button type="submit" class="btn btn-primary btn-sm">Kaydet</button>
-        </div>
-      </form>
-    ` : ""}
-
-    <div class="hero-action">
-      <div>
-        <h2>${esc(ctaTitle)}</h2>
-        <p>${esc(ctaDesc)}</p>
+    <!-- 4. Tekrar edilmesi gereken yanlışlar -->
+    <section class="section-block-lg" aria-label="Tekrar edilmesi gereken yanlışlar">
+      <div class="section-heading">
+        <h2>Tekrar edilmesi gereken yanlışlar</h2>
+        ${reviewItems.length > 0 ? `<button class="btn btn-sm btn-ghost" onclick="navigate('review')">Tümünü gör (${reviewItems.length}) →</button>` : ""}
       </div>
-      <button class="btn btn-primary btn-lg" onclick="${ctaAction}">${ctaLabel} →</button>
-    </div>
-
-    <div class="grid-2 section-block">
-      <div>
-        <h3 class="section-heading"><span>${course.code} Günlük Akış</span><span class="mono" style="font-size:12px;color:var(--text-muted);">${state.dailyMinutes || 60} dk</span></h3>
-        <div class="list-clean">
-          <div class="list-row list-row-clickable" onclick="navigate('pdf')">
-            <div><div style="font-weight:500;">1. Okuma hedefi (s.${printedPage} → s.${printedPage + (state.dailyPagesGoal || 15)})</div><div style="font-size:12px;color:var(--text-muted);">${activeChapter.splCode} · ${esc(activeChapter.short)}</div></div>
-            <span class="tag tag-accent">PDF Aç</span>
-          </div>
-          ${course.id === "1015" ? `
-            <div class="list-row list-row-clickable" onclick="uiState.acctToolsTab='calc'; navigate('tools');">
-              <div><div style="font-weight:500;">2. Dinamik hesaplama &amp; yevmiye pratiği</div><div style="font-size:12px;color:var(--text-muted);">20 parametrik şablon · 15 yevmiye kaydı</div></div>
-              <span class="tag">Stüdyo</span>
-            </div>
-          ` : `
-            <div class="list-row list-row-clickable" onclick="uiState.builder.primary='read_pages'; uiState.solveView='builder'; navigate('solve');">
-              <div><div style="font-weight:500;">2. Okunan sayfalardan pekiştirme testi</div><div style="font-size:12px;color:var(--text-muted);">${m.readChaptersCount > 0 ? `${m.readChaptersCount} okunmuş bölüm` : "Sayfa aralığı seçerek çöz"}</div></div>
-              <span class="tag">Test</span>
-            </div>
-          `}
-          <div class="list-row list-row-clickable" onclick="navigate('review')">
-            <div><div style="font-weight:500;">3. Tekrar bekleyen yanlışlar</div><div style="font-size:12px;color:var(--text-muted);">${reviewItems.length > 0 ? `${reviewItems.length} soru varyasyonu` : "Aktif yanlış yok"}</div></div>
-            <span class="tag ${reviewItems.length > 0 ? "tag-danger" : "tag-success"}">${reviewItems.length > 0 ? reviewItems.length : "Temiz"}</span>
-          </div>
+      ${topDue.length === 0 ? `
+        <div style="padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:14px;color:var(--text-secondary);">
+          ${m.uniqueSolved === 0 ? "Henüz soru çözülmedi. İlk çalışma oturumunda yanlış yaptığın kavramlar burada öncelik sırasıyla listelenecek." : "Bugün için tekrar bekleyen yanlış kavram yok."}
         </div>
-      </div>
-
-      <div>
-        <h3 class="section-heading"><span>${course.code} Öğrenme Özeti</span><button class="btn btn-ghost btn-sm" onclick="navigate('performance')">Performans →</button></h3>
-        <div class="list-clean">
-          <div class="list-row"><div style="flex:1;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="font-weight:500;">Okuma İlerlemesi</span><span class="mono" style="color:var(--text-muted);">${m.readChaptersCount}/${m.totalChapters} (%${m.readPct})</span></div><div class="bar"><div class="bar-fill" style="width:${m.readPct}%"></div></div></div></div>
-          <div class="list-row"><div style="flex:1;"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;"><span style="font-weight:500;">Soru Bankası Kapsamı</span><span class="mono" style="color:var(--text-muted);">${m.uniqueSolved}/${m.totalQuestions} (%${m.coveragePct})</span></div><div class="bar"><div class="bar-fill success" style="width:${m.coveragePct}%"></div></div></div></div>
-          <div class="list-row"><div><div style="font-weight:500;">Son Deneme &amp; Doğruluk</div><div style="font-size:12px;color:var(--text-muted);">${lastExam ? `${lastExam.score} puan (${lastExam.date})` : "Deneme yok"} · Doğruluk: ${m.accuracy !== null ? "%" + m.accuracy : "Ölçülmedi"}</div></div><span class="mono" style="font-size:11px;color:var(--text-muted);">${state.streak.count}g seri</span></div>
+      ` : `
+        <div class="calm-list">
+          ${topDue.map(item => {
+            const ch = getChapters().find(c => c.id === item.q.ch);
+            return `
+              <div class="calm-row calm-row-clickable" onclick="startSession({title:'Tekrar · ${esc(ch ? ch.short : "")}',mode:'practice',questions:[getQuestions().find(x=>x.id==='${item.q.id}')]})">
+                <div style="min-width:0;">
+                  <div class="plan-row-title">${esc(item.q.subtopic || (ch ? ch.short : ""))}</div>
+                  <div class="plan-row-sub">${esc(item.q.lawRef)} · ${esc(item.reason)}</div>
+                </div>
+                <span class="btn btn-sm">Çöz</span>
+              </div>
+            `;
+          }).join("")}
         </div>
+      `}
+    </section>
+
+    <!-- 5 & 6. Sınav tarihi, ilerleme ve ikincil istatistikler -->
+    <footer class="meta-strip" aria-label="Sınav tarihi ve özet istatistikler">
+      <div class="meta-strip-items">
+        <span>Sınav: <strong>${esc(examDateFormatted)}</strong> (${rem > 0 ? `${rem} gün kaldı` : "Bugün"})</span>
+        <span>Doğruluk: <strong>${m.accuracy !== null ? `%${m.accuracy}` : "Ölçülmedi"}</strong></span>
+        <span>Son deneme: <strong>${lastExam ? `${lastExam.score} puan` : "Henüz yok"}</strong></span>
+        <span>Okuma: <strong>${m.readChaptersCount}/${m.totalChapters} bölüm</strong></span>
       </div>
-    </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        ${state.streak.count > 0 ? `<span class="mono">${state.streak.count} gün seri</span>` : ""}
+        <button class="btn btn-sm btn-ghost" onclick="navigate('performance')">İlerlemem →</button>
+      </div>
+    </footer>
   `;
 }
 
@@ -1344,7 +1399,7 @@ function renderSessionWorkspace(sess) {
   const elimSet = new Set(sess.eliminated[i] || []);
   const progressPct = Math.round(((i + 1) / qs.length) * 100);
   const pRange = getChapterPageRange(q.ch);
-  const pageText = q.splPage ? `SPL s.${q.splPage}` : pRange.calibrated ? `SPL s.${pRange.start}–${pRange.end}` : "SPL sayfa kalibre edilmedi";
+  const pageText = q.splPage ? `SPL s.${q.splPage}` : pRange.calibrated ? `SPL s.${pRange.start}–${pRange.end}` : "Sayfa kalibre edilmedi";
   const srcs = getSources();
   const primarySource = srcs.find(s => s.chapters.includes(q.ch)) || srcs[0];
   const hasSpecificWrongExps = Array.isArray(q.wrongExps) && q.wrongExps.some((w, idx) => idx !== q.ans && w && w !== GENERIC_WRONG_EXP);
@@ -1352,78 +1407,115 @@ function renderSessionWorkspace(sess) {
   const matchingTrap = getTraps().find(t => t.ch === q.ch);
 
   const questionColumn = `
-    <div class="q-card">
+    <article class="q-card" aria-label="Soru alanı">
       <div class="q-stem">${esc(q.q)}</div>
-      <div class="opt-list">
+      <div class="opt-list" role="radiogroup" aria-label="Cevap seçenekleri">
         ${q.opts.map((opt, oi) => {
           const isSel = sel === oi, isElim = elimSet.has(oi);
-          let cls = isChecked ? (oi === q.ans ? "correct" : isSel ? "wrong" : "dimmed") : (isSel ? "selected" : "");
-          return `<div class="opt-row ${isElim ? "opt-eliminated" : ""}"><button class="opt-btn ${cls}" onclick="selectOption(${oi})" ${isChecked ? "disabled" : ""}><span class="opt-key">${LETTERS[oi]}</span><span class="opt-body">${esc(opt)}</span></button>${!isChecked ? `<button class="opt-elim-btn" onclick="toggleEliminate(${oi})" title="Seçeneği ele">✕</button>` : ""}</div>`;
+          const cls = isChecked ? (oi === q.ans ? "correct" : isSel ? "wrong" : "dimmed") : (isSel ? "selected" : "");
+          return `
+            <div class="opt-row ${isElim ? "opt-eliminated" : ""}">
+              <button class="opt-btn ${cls}" onclick="selectOption(${oi})" ${isChecked ? "disabled" : ""} role="radio" aria-checked="${isSel}">
+                <span class="opt-key">${LETTERS[oi]}</span>
+                <span class="opt-body">${esc(opt)}</span>
+              </button>
+              ${!isChecked ? `<button class="opt-elim-btn" onclick="toggleEliminate(${oi})" title="Seçeneği ele" aria-label="${LETTERS[oi]} seçeneğini ele">✕</button>` : ""}
+            </div>
+          `;
         }).join("")}
       </div>
       <div class="q-footer">
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
           <button class="btn" onclick="navSession(-1)" ${i === 0 ? "disabled" : ""}>← Önceki</button>
           ${isPractice && !isChecked ? `<button class="btn btn-primary" onclick="checkPracticeAnswer()" ${sel === null ? "disabled" : ""}>Cevabı Kontrol Et</button>` : ""}
         </div>
-        <div style="font-size:12px;color:var(--text-muted);" class="hidden-mobile"><span class="kbd">A–E</span> seç · <span class="kbd">Enter</span> ${isPractice && !isChecked ? "kontrol" : "sonraki"}</div>
-        <div>${i < qs.length - 1 ? `<button class="btn btn-dark" onclick="navSession(1)">Sonraki →</button>` : `<button class="btn btn-primary" onclick="finishSession()">${isPractice ? "Tamamla" : "Sınavı Bitir"}</button>`}</div>
+        <div style="font-size:12px;color:var(--text-secondary);" class="hidden-mobile"><span class="kbd">A–E</span> seç · <span class="kbd">Enter</span> ${isPractice && !isChecked ? "kontrol" : "sonraki"}</div>
+        <div>${i < qs.length - 1 ? `<button class="btn ${isChecked || !isPractice ? "btn-primary" : "btn-dark"}" onclick="navSession(1)">Sonraki Soru →</button>` : `<button class="btn btn-primary" onclick="finishSession()">${isPractice ? "Oturumu Tamamla" : "Sınavı Bitir"}</button>`}</div>
       </div>
-    </div>
+    </article>
   `;
 
   const explanationColumn = isChecked ? `
-    <div class="exp-panel">
+    <aside class="exp-panel" aria-label="Cevap açıklaması">
       <div class="exp-header ${sel === q.ans ? "ok" : "bad"}">
-        <span>${sel === q.ans ? "Doğru Yanıt" : `Yanlış Yanıt — Doğru: ${LETTERS[q.ans]}`}</span>
-        <span class="mono" style="font-size:11px;">${esc(q.subtopic || "")}</span>
+        <span>${sel === q.ans ? "Doğru yanıt" : `Yanlış yanıt · Doğru cevap ${LETTERS[q.ans]}`}</span>
+        <span style="font-size:12px;font-weight:500;">${esc(q.subtopic || "")}</span>
       </div>
-      <div class="exp-section"><div class="exp-label">1. Doğru Cevap ve Gerekçe</div><div>${esc(q.exp)}</div></div>
-      ${q.tip ? `<div class="exp-section" style="background:var(--accent-soft);"><div class="exp-label" style="color:var(--accent);">2. Bilinmesi Gereken Temel Kural</div><div style="font-weight:500;">${esc(q.tip)}</div></div>` : ""}
+
       <div class="exp-section">
-        <div class="exp-label">3. Diğer Seçenekler Neden Yanlış?</div>
-        ${hasSpecificWrongExps
-          ? `<div style="display:flex;flex-direction:column;gap:6px;">${q.wrongExps.map((w, oi) => oi === q.ans || !w || w === GENERIC_WRONG_EXP ? "" : `<div style="font-size:13px;color:var(--text-secondary);"><strong class="mono">${LETTERS[oi]}:</strong> ${esc(w)}</div>`).join("")}</div>`
-          : `<div style="font-size:13px;color:var(--text-secondary);">Diğer seçenekler ${esc(q.lawRef)} hükmündeki kural veya hesaplama esaslarıyla çelişmektedir.</div>`}
+        <div class="exp-label">Doğru cevap ve gerekçe</div>
+        <div>${esc(q.exp)}</div>
       </div>
-      ${(q.conflictNote || (matchingTrap && matchingTrap.topic && matchingTrap.trap)) ? `
-        <div class="exp-section">
-          <div class="exp-label">4. Sınavda Dikkat Edilecek İstisna / Tuzak</div>
-          ${q.conflictNote ? `<div style="margin-bottom:6px;padding:8px 10px;border-radius:4px;background:var(--warning-soft);border:1px solid var(--warning-border);font-size:12px;">${esc(q.conflictNote)}</div>` : ""}
-          ${(matchingTrap && matchingTrap.topic && matchingTrap.trap) ? `<div style="font-size:12.5px;color:var(--text-secondary);"><strong>${esc(matchingTrap.topic)}${matchingTrap.val ? ` (${esc(matchingTrap.val)})` : ""}:</strong> ${esc(matchingTrap.trap)}</div>` : ""}
+
+      ${q.tip ? `
+        <div class="exp-section exp-section-rule">
+          <div class="exp-label">Temel sınav kuralı</div>
+          <div style="font-weight:500;">${esc(q.tip)}</div>
         </div>
       ` : ""}
+
       <div class="exp-section">
-        <div class="exp-label">5. Standart / Kanun ve Kaynak</div>
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;font-size:12.5px;">
-          <div><strong>${esc(q.lawRef)}</strong> · ${esc(pageText)}${primarySource ? `<div style="margin-top:2px;"><a href="${esc(primarySource.url)}" target="_blank" rel="noopener">${esc(primarySource.type)} ↗</a></div>` : ""}</div>
-          <button class="btn btn-sm" onclick="jumpToPdfForChapter(${q.ch})">PDF Sayfasına Dön</button>
+        <div class="exp-label">Diğer seçenekler neden yanlış?</div>
+        ${hasSpecificWrongExps
+          ? `<div class="exp-wrong-list">${q.wrongExps.map((w, oi) => oi === q.ans || !w || w === GENERIC_WRONG_EXP ? "" : `<div class="exp-wrong-item"><span class="exp-wrong-key mono">${LETTERS[oi]}.</span><span>${esc(w)}</span></div>`).join("")}</div>`
+          : `<div style="font-size:13.5px;color:var(--text-secondary);">Diğer seçenekler ${esc(q.lawRef)} hükmündeki kural veya hesaplama esaslarıyla çelişmektedir.</div>`}
+      </div>
+
+      ${(q.conflictNote || (matchingTrap && matchingTrap.topic && matchingTrap.trap)) ? `
+        <div class="exp-section">
+          <div class="exp-label">İstisna ve dikkat notu</div>
+          ${q.conflictNote ? `<div style="margin-bottom:8px;padding:10px 12px;border-radius:var(--r-sm);background:var(--warning-soft);border:1px solid var(--warning-border);font-size:13px;color:var(--warning);">${esc(q.conflictNote)}</div>` : ""}
+          ${(matchingTrap && matchingTrap.topic && matchingTrap.trap) ? `<div style="font-size:13.5px;color:var(--text-secondary);"><strong>${esc(matchingTrap.topic)}${matchingTrap.val ? ` (${esc(matchingTrap.val)})` : ""}:</strong> ${esc(matchingTrap.trap)}</div>` : ""}
+        </div>
+      ` : ""}
+
+      <div class="exp-section">
+        <div class="exp-label">Mevzuat / Standart ve kaynak</div>
+        <div class="exp-source-row">
+          <div>
+            <strong>${esc(q.lawRef)}</strong> · <span style="color:var(--text-secondary);">${esc(pageText)}</span>
+            ${primarySource ? `<div style="margin-top:3px;"><a href="${esc(primarySource.url)}" target="_blank" rel="noopener">${esc(primarySource.type)} ↗</a></div>` : ""}
+          </div>
+          <button class="btn btn-sm" onclick="jumpToPdfForChapter(${q.ch})">Notlarda Aç</button>
         </div>
       </div>
-      <div class="exp-section" style="background:var(--bg-subtle);display:flex;flex-direction:column;gap:10px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><span class="exp-label" style="margin:0;">6. Pekiştirme</span><button class="btn btn-sm btn-primary" onclick="solveSimilarQuestion('${q.id}')">Benzer Soru Çöz →</button></div>
-        ${sel !== q.ans && lastErr ? `<div><div class="exp-label">Yanlış Nedeni (${lastErr.confirmed ? "Doğrulandı" : "Tahmini"})</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${ERROR_CATEGORIES.map(ec => `<button class="btn btn-sm ${lastErr.cat === ec.id ? "btn-danger" : ""}" onclick="updateErrorCategory('${q.id}','${ec.id}')">${ec.label}</button>`).join("")}</div></div>` : ""}
+
+      <div class="exp-section" style="background:var(--bg-subtle);display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="exp-label" style="margin:0;">Pekiştirme</span>
+          <button class="btn btn-sm btn-primary" onclick="solveSimilarQuestion('${q.id}')">Benzer Soru Çöz →</button>
+        </div>
+        ${sel !== q.ans && lastErr ? `
+          <div>
+            <div class="exp-label">Hata nedeni (${lastErr.confirmed ? "Kaydedildi" : "Tahmini"})</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              ${ERROR_CATEGORIES.map(ec => `<button class="btn btn-sm ${lastErr.cat === ec.id ? "btn-danger" : ""}" onclick="updateErrorCategory('${q.id}','${ec.id}')">${ec.label}</button>`).join("")}
+            </div>
+          </div>
+        ` : ""}
       </div>
-    </div>
+    </aside>
   ` : "";
 
   return `
-    <div class="bar" style="margin-bottom:14px;"><div class="bar-fill" style="width:${progressPct}%"></div></div>
+    <div class="focus-progress" role="progressbar" aria-valuenow="${progressPct}" aria-valuemin="0" aria-valuemax="100">
+      <div class="focus-progress-fill" style="width:${progressPct}%"></div>
+    </div>
     <div class="q-topbar">
       <div class="q-meta">
-        <span class="mono" style="font-weight:600;color:var(--text);">Soru ${i + 1} / ${qs.length}</span>
+        <span class="q-counter">Soru ${i + 1} / ${qs.length}</span>
         <span>·</span>
         <span>${ch ? `${ch.splCode} · ${esc(ch.short)}` : ""}</span>
-        <span class="tag">${isPractice ? "Alıştırma Modu" : "Sınav Modu"}</span>
+        <span class="tag">${isPractice ? "Alıştırma" : "Sınav"}</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         ${!isPractice && sess.remainingSec !== null ? `<span id="session-timer" class="tag tag-accent mono">${formatSec(sess.remainingSec)}</span>` : ""}
-        <button class="btn btn-sm ${isFlagged ? "tag-warning" : ""}" onclick="toggleFlagQuestion('${q.id}')">${isFlagged ? "İşaretli" : "İşaretle"}</button>
+        <button class="btn btn-sm ${isFlagged ? "tag-warning" : "btn-ghost"}" onclick="toggleFlagQuestion('${q.id}')">${isFlagged ? "İşaretli" : "İşaretle"}</button>
         <button class="btn btn-sm btn-ghost" onclick="uiState.reportOpenFor = uiState.reportOpenFor === '${q.id}' ? null : '${q.id}'; render();">Hata Bildir</button>
-        ${sess.kind === "official_exam" ? `<button class="btn btn-sm btn-danger" onclick="finishSession()">Sınavı Bitir</button>` : `<button class="btn btn-sm btn-ghost" onclick="exitSession()">Testten Çık</button>`}
+        ${sess.kind === "official_exam" ? `<button class="btn btn-sm btn-danger" onclick="finishSession()">Sınavı Bitir</button>` : `<button class="btn btn-sm btn-ghost" onclick="exitSession()">Çık</button>`}
       </div>
     </div>
-    ${uiState.reportOpenFor === q.id ? `<div class="surface-subtle" style="padding:12px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input id="issue-note-input" class="input" style="flex:1;min-width:200px;" placeholder="Olası hatayı kısaca belirt..." /><button class="btn btn-sm btn-primary" onclick="submitIssueReport('${q.id}')">Kaydet</button><button class="btn btn-sm btn-ghost" onclick="uiState.reportOpenFor=null; render();">Vazgeç</button></div>` : ""}
+    ${uiState.reportOpenFor === q.id ? `<div class="surface-subtle" style="padding:12px 16px;margin-bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><input id="issue-note-input" class="input" style="flex:1;min-width:200px;" placeholder="Olası hatayı kısaca belirt..." /><button class="btn btn-sm btn-primary" onclick="submitIssueReport('${q.id}')">Kaydet</button><button class="btn btn-sm btn-ghost" onclick="uiState.reportOpenFor=null; render();">Vazgeç</button></div>` : ""}
     <div class="${isChecked ? "solve-split" : ""}">${questionColumn}${explanationColumn}</div>
     ${!isPractice ? `<div class="q-nav-grid">${qs.map((qq, qi) => `<button class="q-nav-dot ${qi === i ? "current" : (state.flaggedQuestions && state.flaggedQuestions[qq.id]) ? "flagged" : sess.selected[qi] !== null ? "answered" : ""}" onclick="jumpSession(${qi})">${qi + 1}</button>`).join("")}</div>` : ""}
   `;
@@ -1455,31 +1547,124 @@ function saveChapterPage(chId, field, val) {
 function renderCurriculum() {
   const course = getActiveCourse();
   const m = computeMetrics();
+  const activeCourses = ["1019", "1015"];
+
   return `
-    <div class="page-header">
-      <div><div class="page-eyebrow">${course.code} Resmî Müfredat (${course.chapters.length} Bölüm)</div><h1 class="page-title">Müfredat</h1><p class="page-subtitle">Okuma ilerlemesi (%${m.readPct}) ile öğrenme performansı ayrı izlenir.</p></div>
-      <button class="btn btn-primary" onclick="uiState.builder.primary='read_pages'; uiState.solveView='builder'; navigate('solve');">Okunan Sayfalardan Test</button>
+    <header class="page-header" style="margin-bottom:20px;">
+      <div>
+        <div class="page-eyebrow">SPL Gayrimenkul Değerleme Lisansı · MKT 30.06.2026</div>
+        <h1 class="page-title">Derslerim</h1>
+        <p class="page-subtitle">Her dersin müfredatı, okuma ilerlemesi ve öğrenme performansı ayrı izlenir.</p>
+      </div>
+      <button class="btn btn-primary" onclick="uiState.builder.primary='read_pages'; uiState.solveView='builder'; navigate('solve');">Okunan Sayfalardan Test →</button>
+    </header>
+
+    <!-- Ders Çalışma Alanı Sekmeleri -->
+    <div class="course-tabs" role="tablist" aria-label="Ders seçimi">
+      ${activeCourses.map(cid => {
+        const c = COURSE_REGISTRY[cid];
+        const isAct = cid === course.id;
+        return `
+          <button class="course-tab ${isAct ? "active" : ""}" role="tab" aria-selected="${isAct}" onclick="switchCourse('${cid}')">
+            <span>${c.code} · ${esc(c.name)}</span>
+            <span class="course-tab-count">(${c.chapters.length} bölüm · ${c.questions.length} soru)</span>
+          </button>
+        `;
+      }).join("")}
     </div>
-    <div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Bölüm</th><th>Okuma</th><th>Çözülen / Toplam</th><th>Doğruluk</th><th>Tekrar</th><th>Durum</th><th style="text-align:right;">İşlem</th></tr></thead>
-      <tbody>
-        ${course.chapters.map(ch => {
-          const s = computeChapterStats(ch.id), isRead = !!(state.readChapters && state.readChapters[ch.id]), p = getChapterPageRange(ch.id), isExp = expandedChapters.has(ch.id);
-          return `
-            <tr class="row-hover">
-              <td><button onclick="toggleChapterExpand(${ch.id})" style="text-align:left;width:100%;display:flex;flex-direction:column;gap:2px;"><span style="font-weight:600;color:var(--text);"><span class="mono" style="color:var(--text-muted);margin-right:6px;white-space:nowrap;">${isExp ? "▾" : "▸"} ${ch.splCode} ·</span>${esc(ch.short)}</span><span style="font-size:12px;color:var(--text-muted);">${esc(ch.lawRef)}${p.calibrated ? ` · s.${p.start}–${p.end}` : ""}</span></button></td>
-              <td><button class="btn btn-sm ${isRead ? "tag-success" : ""}" onclick="toggleChapterRead(${ch.id})">${isRead ? "Okundu" : "Okunmadı"}</button></td>
-              <td class="mono">${s.solved} / ${s.total}</td>
-              <td class="mono">${s.acc !== null ? "%" + s.acc : "Ölçülmedi"}</td>
-              <td class="mono">${s.due > 0 ? `<span class="tag tag-danger">${s.due}</span>` : "0"}</td>
-              <td><span class="tag ${s.statusTone}">${s.status}</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm" onclick="launchChapterTest(${ch.id})">Test Başlat</button></td>
-            </tr>
-            ${isExp ? `<tr class="ch-expand-row"><td colspan="7"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border);"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="font-size:12px;font-weight:600;color:var(--text-muted);">Alt Konular:</span>${(ch.subtopics || []).map(st => `<span class="tag">${esc(st)}</span>`).join("")}</div><div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="color:var(--text-muted);">SPL PDF Sayfa:</span><input type="number" min="1" class="input mono" style="width:68px;height:28px;" placeholder="Baş" value="${p.start || ""}" onchange="saveChapterPage(${ch.id},'start',this.value)" /><span>–</span><input type="number" min="1" class="input mono" style="width:68px;height:28px;" placeholder="Bit" value="${p.end || ""}" onchange="saveChapterPage(${ch.id},'end',this.value)" /></div></div><ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-secondary);line-height:1.55;">${ch.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></td></tr>` : ""}
-          `;
-        }).join("")}
-      </tbody>
-    </table></div>
+
+    <!-- Aktif Ders Özet Şeridi (Okuma ve Öğrenme Ayrı) -->
+    <section class="course-summary-bar" aria-label="Ders özeti">
+      <div class="course-summary-metrics">
+        <div>
+          <div class="cs-stat-lbl">Okuma İlerlemesi</div>
+          <div class="cs-stat-val">${m.readChaptersCount}/${m.totalChapters} bölüm (%${m.readPct})</div>
+        </div>
+        <div>
+          <div class="cs-stat-lbl">Çözülen Soru</div>
+          <div class="cs-stat-val">${m.uniqueSolved} / ${m.totalQuestions}</div>
+        </div>
+        <div>
+          <div class="cs-stat-lbl">Öğrenme Doğruluğu</div>
+          <div class="cs-stat-val">${m.accuracy !== null ? `%${m.accuracy}` : "Ölçülmedi"}</div>
+        </div>
+        <div>
+          <div class="cs-stat-lbl">Tekrar Bekleyen</div>
+          <div class="cs-stat-val">${getReviewQueueItems().length}</div>
+        </div>
+      </div>
+      <div class="course-quick-links">
+        <button class="btn btn-sm" onclick="navigate('tools')">${course.toolsMode === "accounting" ? "Muhasebe Stüdyosu" : "Mevzuat Araçları"}</button>
+        <button class="btn btn-sm" onclick="navigate('sources')">Kaynaklar</button>
+        <button class="btn btn-sm" onclick="navigate('performance')">İlerlemem</button>
+      </div>
+    </section>
+
+    <!-- Genişletilebilir Müfredat Listesi -->
+    <section class="chapter-list" aria-label="${course.code} konu listesi">
+      <div class="chapter-list-head">
+        <span>Bölüm ve Mevzuat Kapsamı</span>
+        <span>Okuma</span>
+        <span>Çözülen</span>
+        <span>Öğrenme</span>
+        <span style="text-align:right;">Çalışma</span>
+      </div>
+      ${course.chapters.map(ch => {
+        const s = computeChapterStats(ch.id);
+        const isRead = !!(state.readChapters && state.readChapters[ch.id]);
+        const p = getChapterPageRange(ch.id);
+        const isExp = expandedChapters.has(ch.id);
+        return `
+          <div class="chapter-item">
+            <div class="chapter-row">
+              <button class="chapter-trigger" onclick="toggleChapterExpand(${ch.id})" aria-expanded="${isExp}">
+                <span class="chapter-title-line">
+                  <span class="chapter-code">${isExp ? "▾" : "▸"} ${ch.splCode}</span>
+                  <span>${esc(ch.short)}</span>
+                </span>
+                <span class="chapter-ref">${esc(ch.lawRef)}${p.calibrated ? ` · s.${p.start}–${p.end}` : ""}</span>
+              </button>
+
+              <div>
+                <button class="read-pill ${isRead ? "is-read" : ""}" onclick="toggleChapterRead(${ch.id})">${isRead ? "Okundu" : "Okunmadı"}</button>
+              </div>
+
+              <div class="mono" style="font-size:13.5px;color:var(--text);">
+                ${s.solved} / ${s.total}
+                ${s.due > 0 ? `<div style="font-size:11px;color:var(--danger);">${s.due} tekrar</div>` : ""}
+              </div>
+
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="mono" style="font-size:13px;font-weight:500;">${s.acc !== null ? `%${s.acc}` : "Ölçülmedi"}</span>
+                ${s.acc !== null ? `<span class="tag ${s.statusTone}">${s.status}</span>` : ""}
+              </div>
+
+              <div style="text-align:right;">
+                <button class="btn btn-sm" onclick="launchChapterTest(${ch.id})">Test Çöz</button>
+              </div>
+            </div>
+
+            ${isExp ? `
+              <div class="chapter-detail">
+                <div class="chapter-detail-top">
+                  <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">Alt konular:</span>
+                    ${(ch.subtopics || []).map(st => `<span class="tag">${esc(st)}</span>`).join("")}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                    <span style="color:var(--text-secondary);">SPL PDF sayfa:</span>
+                    <input type="number" min="1" class="input mono" style="width:68px;height:30px;" placeholder="Baş" value="${p.start || ""}" onchange="saveChapterPage(${ch.id},'start',this.value)" />
+                    <span>–</span>
+                    <input type="number" min="1" class="input mono" style="width:68px;height:30px;" placeholder="Bit" value="${p.end || ""}" onchange="saveChapterPage(${ch.id},'end',this.value)" />
+                  </div>
+                </div>
+                <ul class="chapter-notes">${ch.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("")}
+    </section>
   `;
 }
 

@@ -3,28 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="SPL Gayrimenkul Değerleme Lisansı çok dersli çalışma platformu — SPL 1019 Gayrimenkul Mevzuatı ve SPL 1015 İnşaat ve Gayrimenkul Muhasebesi." />
+  <meta name="description" content="SPL Gayrimenkul Değerleme Lisansı kişisel çalışma ortamı — SPL 1019 Gayrimenkul Mevzuatı ve SPL 1015 İnşaat ve Gayrimenkul Muhasebesi." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SPL Çalışma" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315D50'/%3E%3Ctext x='32' y='40' font-family='Inter,-apple-system,sans-serif' font-size='22' font-weight='700' fill='white' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23315D50'/%3E%3Ctext x='90' y='108' font-family='Inter,-apple-system,sans-serif' font-size='52' font-weight='700' fill='white' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
-  <title>SPL 1019 — Gayrimenkul Mevzuatı | SPL Çalışma Platformu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2352694B'/%3E%3Ctext x='32' y='40' font-family='Inter,-apple-system,sans-serif' font-size='22' font-weight='600' fill='%23FCFBF8' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2352694B'/%3E%3Ctext x='90' y='108' font-family='Inter,-apple-system,sans-serif' font-size='52' font-weight='600' fill='%23FCFBF8' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
+  <title>SPL 1019 — Gayrimenkul Mevzuatı | SPL Çalışma</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles/tokens.css" />
-  <link rel="stylesheet" href="styles/app.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/tokens.css?v=calm1" />
+  <link rel="stylesheet" href="styles/app.css?v=calm1" />
 </head>
 <body>
   <div id="drawer-backdrop" class="drawer-backdrop" onclick="closeMobileMenu()" aria-hidden="true"></div>
 
   <!-- Global Ctrl+K Search Palette -->
-  <div id="cmd-palette" class="cmd-backdrop hidden" onclick="if(event.target===this) closeSearchModal()" role="dialog" aria-modal="true" aria-label="Global mevzuat ve soru araması">
+  <div id="cmd-palette" class="cmd-backdrop hidden" onclick="if(event.target===this) closeSearchModal()" role="dialog" aria-modal="true" aria-label="Ders içinde arama">
     <div class="cmd-modal">
       <div class="cmd-input-row">
-        <label class="sr-only" for="cmd-input">Mevzuat, kanun, süre veya soru ara</label>
-        <input id="cmd-input" class="cmd-input" type="search" placeholder="Kanun, süre, oran, kavram veya soru ara..." oninput="renderSearchResults(this.value)" />
+        <label class="sr-only" for="cmd-input">Kanun, standart, süre, formül veya soru ara</label>
+        <input id="cmd-input" class="cmd-input" type="search" placeholder="Kanun, standart, süre, formül veya soru ara..." oninput="renderSearchResults(this.value)" />
         <button class="btn btn-sm btn-ghost" onclick="closeSearchModal()">Esc</button>
       </div>
       <div id="cmd-results" class="cmd-results"></div>
@@ -32,23 +32,24 @@
   </div>
 
   <div class="app-shell">
-    <!-- Compact Study Editorial Sidebar -->
+    <!-- Calm Study Sidebar -->
     <aside id="app-sidebar" class="sidebar" aria-label="Ana navigasyon">
       <div class="sidebar-brand">
         <div class="brand-mark">
-          <span class="brand-code" id="brand-code">1019</span>
+          <span class="brand-dot" aria-hidden="true"></span>
           <span class="brand-title" id="brand-title">SPL Çalışma</span>
+          <span class="brand-code mono" id="brand-code">1019</span>
         </div>
         <button class="sidebar-close" onclick="closeMobileMenu()" aria-label="Menüyü kapat">Kapat</button>
       </div>
 
       <div class="course-switcher">
-        <label class="sr-only" for="course-select">Aktif dersi seç</label>
+        <label class="switcher-label" for="course-select">Aktif Ders</label>
         <select id="course-select" class="course-select" onchange="switchCourse(this.value)">
-          <option value="1019">SPL 1019 · Gayrimenkul Mevzuatı</option>
-          <option value="1015">SPL 1015 · İnşaat Muhasebesi</option>
-          <option value="1014" disabled>SPL 1014 · Değerleme Esasları (Yakında)</option>
-          <option value="1001" disabled>SPL 1001 · Dar Kapsamlı SPK (Yakında)</option>
+          <option value="1019">1019 · Gayrimenkul Mevzuatı</option>
+          <option value="1015">1015 · İnşaat Muhasebesi</option>
+          <option value="1014" disabled>1014 · Değerleme Esasları (Yakında)</option>
+          <option value="1001" disabled>1001 · Dar Kapsamlı SPK (Yakında)</option>
         </select>
       </div>
 
@@ -57,15 +58,12 @@
         <span class="kbd">Ctrl+K</span>
       </button>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" aria-label="Birincil menü">
         <button data-nav="today" class="nav-item active" onclick="navigate('today')">
           <span>Bugün</span>
         </button>
-        <button data-nav="pdf" class="nav-item" onclick="navigate('pdf')">
-          <span>PDF Çalışma</span>
-        </button>
         <button data-nav="curriculum" class="nav-item" onclick="navigate('curriculum')">
-          <span>Müfredat</span>
+          <span>Derslerim</span>
           <span class="nav-count" id="nav-curr-badge">17</span>
         </button>
         <button data-nav="solve" class="nav-item" onclick="navigate('solve')">
@@ -73,36 +71,39 @@
           <span class="nav-count" id="nav-q-badge">505</span>
         </button>
         <button data-nav="exams" class="nav-item" onclick="navigate('exams')">
-          <span>Deneme Sınavları</span>
+          <span>Denemeler</span>
         </button>
         <button data-nav="review" class="nav-item" onclick="navigate('review')">
-          <span>Tekrar Kuyruğu</span>
+          <span>Tekrar</span>
           <span class="nav-count alert hidden" id="nav-review-badge">0</span>
+        </button>
+        <button data-nav="pdf" class="nav-item" onclick="navigate('pdf')">
+          <span>Notlarım</span>
+        </button>
+        <button data-nav="performance" class="nav-item" onclick="navigate('performance')">
+          <span>İlerlemem</span>
         </button>
 
         <div class="nav-sep"></div>
 
-        <button data-nav="tools" class="nav-item" onclick="navigate('tools')">
+        <button data-nav="tools" class="nav-item nav-secondary" onclick="navigate('tools')">
           <span>Mevzuat Araçları</span>
         </button>
-        <button data-nav="performance" class="nav-item" onclick="navigate('performance')">
-          <span>Performans</span>
-        </button>
-        <button data-nav="sources" class="nav-item" onclick="navigate('sources')">
+        <button data-nav="sources" class="nav-item nav-secondary" onclick="navigate('sources')">
           <span>Kaynaklar</span>
         </button>
-        <button data-nav="settings" class="nav-item" onclick="navigate('settings')">
+        <button data-nav="settings" class="nav-item nav-secondary" onclick="navigate('settings')">
           <span>Ayarlar</span>
         </button>
       </nav>
 
       <div class="sidebar-footer">
         <div class="exam-pill">
-          <span>Sınav</span>
+          <span>Sınava kalan</span>
           <strong class="mono" id="sb-countdown">—</strong>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span>MKT: 30.06.2026</span>
+        <div class="sidebar-meta-row">
+          <span>MKT 30.06.2026</span>
           <span class="mono" id="sb-reading-pos">s.—</span>
         </div>
       </div>
@@ -115,9 +116,9 @@
           <button class="btn btn-sm" onclick="openMobileMenu()" aria-label="Navigasyon menüsünü aç">Menü</button>
           <span id="mobile-view-title" class="mobile-view-title">Bugün</span>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;">
+        <div class="mobile-bar-right">
           <button class="btn btn-sm btn-ghost" onclick="openSearchModal()" aria-label="Ara">Ara</button>
-          <span id="mobile-countdown" class="tag tag-accent mono">—</span>
+          <span id="mobile-countdown" class="meta-pill mono">—</span>
         </div>
       </header>
 
