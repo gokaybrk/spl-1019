@@ -866,3 +866,106 @@ body.focus-mode .mobile-bar {
   .q-stem { font-size: var(--text-base); }
   .opt-btn { padding: 10px 12px; }
 }
+
+/* ==================== MULTI-COURSE & ACCOUNTING STUDIO ADDITIONS ==================== */
+.course-switcher {
+  padding: var(--sp-2) var(--sp-2) 0;
+}
+.course-select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+.course-select:hover { border-color: var(--accent); }
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-6);
+}
+.course-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  transition: border-color 120ms ease;
+}
+.course-card.active-course {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.course-card.coming-soon {
+  opacity: 0.62;
+  background: var(--bg-subtle);
+}
+
+/* Mathematical Fraction Display (Formula Library) */
+.math-box {
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.8;
+  overflow-x: auto;
+}
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 4px;
+  font-size: 0.92em;
+  line-height: 1.25;
+}
+.math-frac > span:first-child {
+  border-bottom: 1px solid var(--text);
+  padding: 0 4px 2px;
+}
+.math-frac > span:last-child {
+  padding: 2px 4px 0;
+}
+
+.studio-split {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+.studio-split > * { min-width: 0; }
+
+.je-row {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 136px 32px;
+  gap: var(--sp-2);
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+@media (max-width: 900px) {
+  .studio-split { grid-template-columns: 1fr; }
+  .studio-split .list-clean { max-height: 240px !important; }
+}
+
+@media (max-width: 768px) {
+  .course-grid { grid-template-columns: 1fr; }
+  .je-row {
+    grid-template-columns: 104px minmax(0, 1fr) 32px;
+    gap: 6px;
+  }
+  .je-row input[type="number"] {
+    grid-column: 1 / -1;
+  }
+}

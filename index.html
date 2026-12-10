@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="SPL 1019 Gayrimenkul Mevzuatı kişisel öğrenme ve sınav hazırlık ortamı — entegre PDF okuyucu, 30.06.2026 MKT güncel mevzuat, aralıklı tekrar ve deneme simülasyonu." />
+  <meta name="description" content="SPL Gayrimenkul Değerleme Lisansı çok dersli çalışma platformu — SPL 1019 Gayrimenkul Mevzuatı ve SPL 1015 İnşaat ve Gayrimenkul Muhasebesi." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SPL 1019" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23315D50'/%3E%3Ctext x='90' y='108' font-family='Inter,-apple-system,sans-serif' font-size='52' font-weight='700' fill='white' text-anchor='middle'%3E1019%3C/text%3E%3C/svg%3E" />
-  <title>SPL 1019 — Gayrimenkul Mevzuatı Öğrenme Ortamı</title>
+  <meta name="apple-mobile-web-app-title" content="SPL Çalışma" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315D50'/%3E%3Ctext x='32' y='40' font-family='Inter,-apple-system,sans-serif' font-size='22' font-weight='700' fill='white' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23315D50'/%3E%3Ctext x='90' y='108' font-family='Inter,-apple-system,sans-serif' font-size='52' font-weight='700' fill='white' text-anchor='middle'%3ESPL%3C/text%3E%3C/svg%3E" />
+  <title>SPL 1019 — Gayrimenkul Mevzuatı | SPL Çalışma Platformu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -35,13 +36,23 @@
     <aside id="app-sidebar" class="sidebar" aria-label="Ana navigasyon">
       <div class="sidebar-brand">
         <div class="brand-mark">
-          <span class="brand-code">1019</span>
-          <span class="brand-title">SPL Mevzuat</span>
+          <span class="brand-code" id="brand-code">1019</span>
+          <span class="brand-title" id="brand-title">SPL Çalışma</span>
         </div>
         <button class="sidebar-close" onclick="closeMobileMenu()" aria-label="Menüyü kapat">Kapat</button>
       </div>
 
-      <button class="sidebar-search-btn" onclick="openSearchModal()" aria-label="Mevzuat ve soru ara">
+      <div class="course-switcher">
+        <label class="sr-only" for="course-select">Aktif dersi seç</label>
+        <select id="course-select" class="course-select" onchange="switchCourse(this.value)">
+          <option value="1019">SPL 1019 · Gayrimenkul Mevzuatı</option>
+          <option value="1015">SPL 1015 · İnşaat Muhasebesi</option>
+          <option value="1014" disabled>SPL 1014 · Değerleme Esasları (Yakında)</option>
+          <option value="1001" disabled>SPL 1001 · Dar Kapsamlı SPK (Yakında)</option>
+        </select>
+      </div>
+
+      <button class="sidebar-search-btn" onclick="openSearchModal()" aria-label="Ders içinde ara">
         <span>Ara...</span>
         <span class="kbd">Ctrl+K</span>
       </button>
@@ -117,7 +128,7 @@
   <!-- PDF.js (Client-side PDF rendering, optional offline graceful fallback) -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
-  <!-- Data Modules -->
+  <!-- SPL 1019 Data Modules -->
   <script src="data/curriculum.js"></script>
   <script src="data/sources.js"></script>
   <script src="data/traps_flashcards.js"></script>
@@ -129,6 +140,20 @@
   <script src="data/questions_batch_3.js"></script>
   <script src="data/questions_batch_4.js"></script>
   <script src="data/questions_batch_5.js"></script>
+
+  <!-- SPL 1015 Data Modules -->
+  <script src="courses/1015/config.js"></script>
+  <script src="courses/1015/formulas.js"></script>
+  <script src="courses/1015/comparisons.js"></script>
+  <script src="courses/1015/calc_engine.js"></script>
+  <script src="courses/1015/journal_entries.js"></script>
+  <script src="courses/1015/questions_1015_b1.js"></script>
+  <script src="courses/1015/questions_1015_b2.js"></script>
+  <script src="courses/1015/questions_1015_b3.js"></script>
+  <script src="courses/1015/questions_1015_b4.js"></script>
+
+  <!-- Multi-Course Registry & Core App -->
+  <script src="courses/registry.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
